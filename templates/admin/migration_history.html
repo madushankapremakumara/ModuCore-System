@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Migrations — {{ mod.name }}{% endblock %}
+{% block page_title %}Migration History: {{ mod.name }}{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="module-icon"><i data-feather="{{ mod.icon }}"></i></div>
+      <div>
+        <div style="font-weight:600">{{ mod.name }}</div>
+        <div style="font-size:12px;color:var(--text-muted)">
+          <code>{{ mod.slug }}</code> · v{{ mod.version }}
+        </div>
+      </div>
+    </div>
+    <a href="{{ url_for('installer.index') }}" class="btn btn-ghost btn-sm">
+      ← Back to Installer
+    </a>
+  </div>
+</div>
+
+<!-- ── Pending migrations ── -->
+{% if pending %}
+<div class="alert alert-warning" style="margin-bottom:16px;background:rgba(251,191,36,0.08);
+     border:1px solid rgba(251,191,36,0.25);border-radius:var(--radius);padding:12px 16px;
+     display:flex;gap:10px;align-items:flex-start;color:var(--warning)">
+  <i data-feather="clock" style="width:15px;height:15px;margin-top:2px;flex-shrink:0"></i>
+  <div>
+    <strong>{{ pending|length }} migration(s) on disk but not yet applied:</strong>
+    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">
+      {% for f in pending %}
+      <code style="background:rgba(0,0,0,0.2);padding:2px 8px;border-radius:4px;font-size:12px">
+        {{ f }}
+      </code>
+      {% endfor %}
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:6px">
+      These will run automatically on the next module install/update.
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Applied migrations table ── -->
+<div class="card">
+  <div class="card-header">
+    <h3><i data-feather="check-circle"></i> Applied Migrations</h3>
+    <span class="badge badge-success">{{ migrations|length }} applied</span>
+  </div>
+  <div class="card-body p0">
+    {% if migrations %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Filename</th>
+          <th>Applied At</th>
+          <th>Checksum (SHA256)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in migrations %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td>
+            <code style="font-size:13px">{{ m.filename }}</code>
+          </td>
+          <td class="text-muted" style="font-size:12px;white-space:nowrap">
+            {{ m.applied_at }}
+          </td>
+          <td>
+            <code style="font-size:11px;color:var(--text-dim)">
+              {{ m.checksum[:16] }}…
+            </code>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="database"></i>
+      <p>No migrations applied yet for this module.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Warning note ── -->
+<div style="margin-top:16px;padding:12px 16px;background:var(--bg3);
+            border:1px solid var(--border);border-radius:var(--radius);
+            font-size:12px;color:var(--text-dim);display:flex;gap:8px;align-items:flex-start">
+  <i data-feather="alert-circle" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"></i>
+  <span>
+    Never edit migration files that have already been applied.
+    The system stores a SHA256 checksum of each file — any modification
+    will be detected and cause a validation error on the next install.
+    To change the schema, add a new numbered migration file instead.
+  </span>
+</div>
+{% endblock %}

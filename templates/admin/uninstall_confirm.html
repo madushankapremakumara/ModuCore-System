@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Uninstall — {{ mod.name }}{% endblock %}
+{% block page_title %}Uninstall Module{% endblock %}
+
+{% block content %}
+<div style="max-width:600px">
+
+  <!-- Module identity -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body" style="display:flex;align-items:center;gap:14px">
+      <div class="module-icon" style="width:48px;height:48px;border-radius:12px">
+        <i data-feather="{{ mod.icon }}" style="width:22px;height:22px"></i>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:600">{{ mod.name }}</div>
+        <div style="font-size:12px;color:var(--text-muted)">
+          <code>{{ mod.slug }}</code> · v{{ mod.version }}
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">
+          {{ mod.description or '' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data summary -->
+  {% if table_info %}
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <h3><i data-feather="database"></i> Module Data</h3>
+    </div>
+    <div class="card-body p0">
+      <table class="table">
+        <thead>
+          <tr><th>Table</th><th>Rows</th></tr>
+        </thead>
+        <tbody>
+          {% for t in table_info %}
+          <tr>
+            <td><code>{{ t.name }}</code></td>
+            <td>
+              <span class="badge {{ 'badge-warning' if t.rows > 0 else 'badge-gray' }}">
+                {{ t.rows }} row{{ 's' if t.rows != 1 else '' }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body" style="display:flex;align-items:center;gap:10px;color:var(--text-muted)">
+      <i data-feather="database" style="width:15px;height:15px"></i>
+      <span>This module has no database tables.</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Choice form -->
+  <form method="POST">
+    <div class="choice-cards">
+
+      <!-- Option 1: Keep data -->
+      <label class="choice-card" id="card-keep">
+        <input type="radio" name="drop_data" value="keep" required id="opt-keep">
+        <div class="choice-card-inner">
+          <div class="choice-icon c-teal">
+            <i data-feather="archive"></i>
+          </div>
+          <div class="choice-body">
+            <div class="choice-title">Disable, keep data</div>
+            <div class="choice-desc">
+              The module is disabled and removed from the sidebar.
+              All database tables and data are preserved.
+              You can re-enable it or re-install a new version later
+              and the data will still be there.
+            </div>
+            <span class="choice-badge badge-success">Recommended · Reversible</span>
+          </div>
+        </div>
+      </label>
+
+      <!-- Option 2: Drop everything -->
+      <label class="choice-card" id="card-drop">
+        <input type="radio" name="drop_data" value="drop" id="opt-drop">
+        <div class="choice-card-inner">
+          <div class="choice-icon c-red">
+            <i data-feather="trash-2"></i>
+          </div>
+          <div class="choice-body">
+            <div class="choice-title">Remove completely, drop all data</div>
+            <div class="choice-desc">
+              The module folder is deleted from disk.
+              {% if table_info %}
+              All {{ table_info|length }} table(s) are permanently dropped
+              including every row of data they contain.
+              {% endif %}
+              This <strong>cannot be undone</strong>.
+              A restart is required to fully deregister the blueprint.
+            </div>
+            <span class="choice-badge badge-danger">Irreversible · Data loss</span>
+          </div>
+        </div>
+      </label>
+
+    </div>
+
+    <!-- Confirm name for destructive action -->
+    <div id="confirm-name-wrap" style="display:none;margin-top:16px">
+      <div class="card" style="border-color:rgba(248,113,113,0.3)">
+        <div class="card-body">
+          <label style="font-size:13px;font-weight:500;color:var(--danger)">
+            Type the module slug <code>{{ mod.slug }}</code> to confirm permanent deletion:
+          </label>
+          <input type="text" id="confirm-slug" class="form-control"
+                 style="margin-top:8px;border-color:rgba(248,113,113,0.4)"
+                 placeholder="{{ mod.slug }}" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions" style="margin-top:20px">
+      <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+        Confirm Uninstall
+      </button>
+      <a href="{{ url_for('installer.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<style>
+.choice-cards { display:flex; flex-direction:column; gap:12px; }
+.choice-card  {
+  cursor:pointer;
+  display:block;
+}
+.choice-card input[type=radio] { display:none; }
+.choice-card-inner {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:16px 18px;
+  border:2px solid var(--border);
+  border-radius:var(--radius-lg);
+  transition:all 0.15s;
+  background: var(--bg2);
+}
+.choice-card:has(input:checked) .choice-card-inner {
+  border-color: var(--accent);
+  background: var(--bg3);
+}
+#card-drop:has(input:checked) .choice-card-inner {
+  border-color: var(--danger);
+}
+.choice-icon {
+  width:40px; height:40px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.choice-icon svg { width:18px; height:18px; }
+.c-teal { background:rgba(52,211,153,0.12); color:var(--success); }
+.c-red  { background:rgba(248,113,113,0.12); color:var(--danger); }
+.choice-title { font-weight:600; font-size:14px; margin-bottom:4px; }
+.choice-desc  { font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:8px; }
+.choice-badge { font-size:11px; font-weight:500; padding:2px 8px;
+                border-radius:20px; display:inline-block; }
+</style>
+
+{% block scripts %}
+<script>
+const optKeep   = document.getElementById('opt-keep');
+const optDrop   = document.getElementById('opt-drop');
+const confirmW  = document.getElementById('confirm-name-wrap');
+const slugInput = document.getElementById('confirm-slug');
+const submitBtn = document.getElementById('submit-btn');
+const realSlug  = "{{ mod.slug }}";
+
+function updateState() {
+  const isDrop = optDrop.checked;
+  confirmW.style.display = isDrop ? 'block' : 'none';
+  if (!isDrop && optKeep.checked) {
+    submitBtn.disabled = false;
+    submitBtn.className = 'btn btn-primary';
+  } else {
+    checkSlug();
+  }
+}
+
+function checkSlug() {
+  if (optDrop.checked) {
+    const match = slugInput.value.trim() === realSlug;
+    submitBtn.disabled = !match;
+    submitBtn.className = match ? 'btn btn-danger-ghost' : 'btn btn-primary';
+    submitBtn.style.background = match ? '' : '';
+  }
+}
+
+optKeep.addEventListener('change', updateState);
+optDrop.addEventListener('change', updateState);
+slugInput.addEventListener('input', checkSlug);
+
+// Enable submit for keep immediately when selected
+optKeep.addEventListener('change', () => { submitBtn.disabled = false; });
+</script>
+{% endblock %}
+{% endblock %}

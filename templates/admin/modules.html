@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Modules{% endblock %}
+{% block page_title %}Module Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <p class="text-muted">Enable or disable modules system-wide. Drop a new folder in <code>modules/</code> and restart the app to discover it.</p>
+  </div>
+  <div class="card-body p0">
+    <table class="table">
+      <thead>
+        <tr><th>Module</th><th>Slug</th><th>Version</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for mod in modules %}
+        <tr>
+          <td>
+            <div class="module-cell">
+              <i data-feather="{{ mod.icon }}"></i>
+              <div>
+                <strong>{{ mod.name }}</strong>
+                <div class="text-muted" style="font-size:12px">{{ mod.description }}</div>
+              </div>
+            </div>
+          </td>
+          <td><code>{{ mod.slug }}</code></td>
+          <td class="text-muted">{{ mod.version }}</td>
+          <td>
+            {% if mod.is_enabled %}
+              <span class="badge badge-success">Enabled</span>
+            {% else %}
+              <span class="badge badge-danger">Disabled</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_module_view', module_id=mod.id) }}">
+              <input type="hidden" name="enabled" value="{{ '0' if mod.is_enabled else '1' }}">
+              <button type="submit" class="btn btn-sm {{ 'btn-danger-ghost' if mod.is_enabled else 'btn-ghost' }}">
+                {{ 'Disable' if mod.is_enabled else 'Enable' }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

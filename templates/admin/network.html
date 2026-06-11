@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Network Nodes{% endblock %}
+{% block page_title %}Network Nodes{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('network.add_node') }}" class="btn btn-primary">
+  <i data-feather="plus"></i> Add Node
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stats row ── -->
+<div class="node-stats-row">
+  <a href="?status=" class="node-stat-card {% if not status_filter %}active{% endif %}">
+    <div class="ns-icon ns-all"><i data-feather="server"></i></div>
+    <div class="ns-num">{{ stats.total }}</div>
+    <div class="ns-label">Total Nodes</div>
+  </a>
+  <a href="?status=active" class="node-stat-card {% if status_filter == 'active' %}active{% endif %}">
+    <div class="ns-icon ns-active"><i data-feather="check-circle"></i></div>
+    <div class="ns-num ns-green">{{ stats.active }}</div>
+    <div class="ns-label">Active</div>
+  </a>
+  <a href="?status=pending" class="node-stat-card {% if status_filter == 'pending' %}active{% endif %}">
+    <div class="ns-icon ns-pending"><i data-feather="clock"></i></div>
+    <div class="ns-num ns-yellow">{{ stats.pending }}</div>
+    <div class="ns-label">Pending</div>
+  </a>
+  <a href="?status=blocked" class="node-stat-card {% if status_filter == 'blocked' %}active{% endif %}">
+    <div class="ns-icon ns-blocked"><i data-feather="x-circle"></i></div>
+    <div class="ns-num ns-red">{{ stats.blocked }}</div>
+    <div class="ns-label">Blocked</div>
+  </a>
+</div>
+
+<!-- ── Server info banner ── -->
+<div class="server-info-bar">
+  <i data-feather="monitor"></i>
+  <span>This server is reachable on your local network at:&nbsp;</span>
+  <code>http://{{ server_ip }}:5000</code>
+  <button onclick="navigator.clipboard.writeText('http://{{ server_ip }}:5000')"
+          class="btn btn-sm btn-ghost" title="Copy URL" style="margin-left:8px">
+    <i data-feather="copy"></i>
+  </button>
+</div>
+
+<!-- ── Nodes table ── -->
+<div class="card" style="margin-top:16px">
+  <div class="card-body p0">
+    {% if nodes %}
+    <table class="table nodes-table">
+      <thead>
+        <tr>
+          <th>Node</th>
+          <th>IP Address</th>
+          <th>MAC</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Last Seen</th>
+          <th>Registered By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for node in nodes %}
+        <tr class="node-row {% if node.status == 'blocked' %}row-blocked{% elif node.status == 'pending' %}row-pending{% endif %}">
+          <td>
+            <div class="node-cell">
+              <div class="node-dot dot-{{ node.status }}"></div>
+              <div>
+                <div class="node-name">{{ node.name }}</div>
+                {% if node.description %}
+                <div class="node-desc">{{ node.description }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td><code class="ip-code">{{ node.ip_address }}</code></td>
+          <td class="text-muted">{{ node.mac_address or '—' }}</td>
+          <td>
+            <span class="badge
+              {% if node.node_role == 'trusted' %}badge-purple
+              {% elif node.node_role == 'viewer' %}badge-blue
+              {% else %}badge-gray{% endif %}">
+              {{ node.node_role | title }}
+            </span>
+          </td>
+          <td>
+            {% if node.status == 'active' %}
+              <span class="badge badge-success">Active</span>
+            {% elif node.status == 'blocked' %}
+              <span class="badge badge-danger">Blocked</span>
+            {% else %}
+              <span class="badge badge-warning">Pending</span>
+            {% endif %}
+          </td>
+          <td class="text-muted" style="font-size:12px;white-space:nowrap">
+            {{ node.last_seen or 'Never' }}
+          </td>
+          <td class="text-muted">{{ node.registered_by_name or 'Auto' }}</td>
+          <td>
+            <div class="action-btns">
+
+              <!-- Quick status buttons -->
+              {% if node.status != 'active' %}
+              <form method="POST" action="{{ url_for('network.change_status', node_id=node.id) }}" style="display:inline">
+                <input type="hidden" name="status" value="active">
+                <button type="submit" class="btn btn-sm btn-ghost" title="Approve / Activate"
+                        style="color:var(--success)">
+                  <i data-feather="check"></i>
+                </button>
+              </form>
+              {% endif %}
+
+              {% if node.status != 'blocked' %}
+              <form method="POST" action="{{ url_for('network.change_status', node_id=node.id) }}" style="display:inline">
+                <input type="hidden" name="status" value="blocked">
+                <button type="submit" class="btn btn-sm btn-ghost" title="Block this node"
+                        style="color:var(--danger)"
+                        onclick="return confirm('Block {{ node.ip_address }}?')">
+                  <i data-feather="slash"></i>
+                </button>
+              </form>
+              {% endif %}
+
+              <a href="{{ url_for('network.edit_node', node_id=node.id) }}"
+                 class="btn btn-sm btn-ghost" title="Edit">
+                <i data-feather="edit-2"></i>
+              </a>
+
+              <form method="POST" action="{{ url_for('network.remove_node', node_id=node.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-sm btn-danger-ghost" title="Remove"
+                        onclick="return confirm('Remove node {{ node.ip_address }} permanently?')">
+                  <i data-feather="trash-2"></i>
+                </button>
+              </form>
+
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="wifi-off"></i>
+      <p>No nodes found{% if status_filter %} with status "{{ status_filter }}"{% endif %}.</p>
+      <a href="{{ url_for('network.add_node') }}" class="btn btn-primary" style="margin-top:12px">
+        <i data-feather="plus"></i> Add First Node
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Live refresh ── -->
+<div style="margin-top:12px;display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:12px">
+  <i data-feather="refresh-cw" style="width:13px;height:13px" id="refresh-icon"></i>
+  <span id="refresh-label">Auto-refreshes every 30 seconds</span>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let countdown = 30;
+  const label = document.getElementById('refresh-label');
+  const icon  = document.getElementById('refresh-icon');
+
+  setInterval(() => {
+    countdown--;
+    label.textContent = `Auto-refreshes in ${countdown}s`;
+    if (countdown <= 0) {
+      icon.style.animation = 'spin 0.6s linear';
+      window.location.reload();
+    }
+  }, 1000);
+</script>
+<style>
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+</style>
+{% endblock %}

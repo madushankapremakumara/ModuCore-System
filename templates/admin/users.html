@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('admin.create_user_view') }}" class="btn btn-primary">
+  <i data-feather="user-plus"></i> New User
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form method="GET" class="search-form">
+      <div class="input-icon">
+        <i data-feather="search"></i>
+        <input type="text" name="q" value="{{ search }}" placeholder="Search by username or email…">
+      </div>
+      <button type="submit" class="btn btn-ghost">Search</button>
+      {% if search %}<a href="{{ url_for('admin.users') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+    <span class="text-muted">{{ total }} user(s)</span>
+  </div>
+
+  <div class="card-body p0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Username</th><th>Email</th><th>Role</th>
+          <th>Status</th><th>Last Login</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="avatar-sm">{{ user.username[0].upper() }}</div>
+              <strong>{{ user.username }}</strong>
+            </div>
+          </td>
+          <td class="text-muted">{{ user.email }}</td>
+          <td>
+            <span class="badge {% if user.role_name == 'super_admin' %}badge-purple{% elif user.role_name == 'admin' %}badge-blue{% else %}badge-gray{% endif %}">
+              {{ (user.role_name or 'No role') | replace('_',' ') | title }}
+            </span>
+          </td>
+          <td>
+            {% if user.is_active %}
+              <span class="badge badge-success">Active</span>
+            {% else %}
+              <span class="badge badge-danger">Inactive</span>
+            {% endif %}
+            {% if user.must_change_pw %}
+              <span class="badge badge-warning">Must change PW</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{{ user.last_login or 'Never' }}</td>
+          <td>
+            <div class="action-btns">
+              <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-ghost" title="Edit">
+                <i data-feather="edit-2"></i>
+              </a>
+              {% if user.id != current_user.id %}
+              <form method="POST" action="{{ url_for('admin.toggle_active', user_id=user.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-sm btn-ghost"
+                        title="{{ 'Deactivate' if user.is_active else 'Activate' }}"
+                        onclick="return confirm('Are you sure?')">
+                  <i data-feather="{{ 'user-x' if user.is_active else 'user-check' }}"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="text-muted">{{ total }} total entries</span>
+    <div>
+      {% if page > 1 %}
+      <a href="?page={{ page - 1 }}" class="btn btn-ghost btn-sm">← Prev</a>
+      {% endif %}
+      {% if (page * limit) < total %}
+      <a href="?page={{ page + 1 }}" class="btn btn-ghost btn-sm">Next →</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body p0">
+    <table class="table">
+      <thead>
+        <tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Detail</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="text-muted" style="white-space:nowrap;font-size:12px">{{ e.timestamp }}</td>
+          <td><strong>{{ e.username or '—' }}</strong></td>
+          <td>
+            <code class="action-badge {% if 'fail' in e.action or 'delete' in e.action %}danger{% elif 'login' in e.action %}success{% else %}neutral{% endif %}">
+              {{ e.action }}
+            </code>
+          </td>
+          <td class="text-muted">{{ e.target or '—' }}</td>
+          <td class="text-muted">{{ e.detail or '—' }}</td>
+          <td class="text-muted" style="font-size:12px">{{ e.ip_address or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

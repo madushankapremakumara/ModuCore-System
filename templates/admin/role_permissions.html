@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Permissions — {{ role.name }}{% endblock %}
+{% block page_title %}Permissions: {{ role.name | replace('_',' ') | title }}{% endblock %}
+
+{% block content %}
+<form method="POST">
+  <div class="card">
+    <div class="card-header">
+      <p class="text-muted">
+        Toggle access per module and per action.
+        <strong>View</strong> must be enabled to grant any other action.
+      </p>
+    </div>
+    <div class="card-body p0">
+      <table class="table perm-table">
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th class="perm-col">View</th>
+            <th class="perm-col">Create</th>
+            <th class="perm-col">Edit</th>
+            <th class="perm-col">Delete</th>
+            <th class="perm-col">Admin</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for mod in modules %}
+          <tr>
+            <td>
+              <div class="module-cell">
+                <i data-feather="{{ mod.icon }}"></i>
+                <strong>{{ mod.name }}</strong>
+              </div>
+            </td>
+            {% for action in ['view','create','edit','delete','admin'] %}
+            <td class="perm-col">
+              <label class="perm-check">
+                <input type="checkbox"
+                       name="perm_{{ mod.id }}_{{ action }}"
+                       {% if action in mod.actions %}checked{% endif %}
+                       {% if action == 'admin' and current_user.role_name != 'super_admin' %}disabled{% endif %}>
+              </label>
+            </td>
+            {% endfor %}
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted">No enabled modules.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-actions" style="margin-top:16px">
+    <button type="submit" class="btn btn-primary">Save Permissions</button>
+    <a href="{{ url_for('admin.roles') }}" class="btn btn-ghost">Cancel</a>
+  </div>
+</form>
+
+<script>
+// Auto-uncheck dependent actions if view is unchecked
+document.querySelectorAll('input[name$="_view"]').forEach(viewBox => {
+  viewBox.addEventListener('change', function() {
+    const parts = this.name.split('_');
+    const modId = parts[1];
+    if (!this.checked) {
+      ['create','edit','delete','admin'].forEach(action => {
+        const box = document.querySelector(`input[name="perm_${modId}_${action}"]`);
+        if (box) box.checked = false;
+      });
+    }
+  });
+});
+// Auto-check view if any other action is checked
+['create','edit','delete','admin'].forEach(action => {
+  document.querySelectorAll(`input[name$="_${action}"]`).forEach(box => {
+    box.addEventListener('change', function() {
+      if (this.checked) {
+        const parts = this.name.split('_');
+        const modId = parts[1];
+        const viewBox = document.querySelector(`input[name="perm_${modId}_view"]`);
+        if (viewBox) viewBox.checked = true;
+      }
+    });
+  });
+});
+</script>
+{% endblock %}
