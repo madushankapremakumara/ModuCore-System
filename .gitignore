@@ -1,1 +1,10 @@
-Nothing needs to be added to .gitignore since only a markdown documentation file (DEVELOPMENT_GUIDE.md) was added, which is a source/config file and should not be ignored.
+__pycache__
+.venv
+core,db,modules
+db/__pycache__
+core/__pycache__
+# modules/*
+!modules/__init__.py
+routes/__pycache__
+static/production_images
+db/app.db
