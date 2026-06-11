@@ -1,10 +1,1 @@
-__pycache__
-.venv
-core,db,modules
-db/__pycache__
-core/__pycache__
-# modules/*
-!modules/__init__.py
-routes/__pycache__
-static/production_images
-db/app.db
+Nothing should be ignored in this case, as the changes only include source files (.py and .html) without any build artifacts, dependencies, or temporary files.

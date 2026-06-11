@@ -216,6 +216,7 @@ def _get_prod_order(prod_order_id):
         SELECT po.*,
                ps.name AS status_name, ps.color AS status_color,
                s.*, st.name AS sale_status_name,
+               s.production_module_no, s.production_image,
                c.name AS customer_name, c.phone AS customer_phone,
                c.email AS customer_email, c.company AS customer_company,
                c.address AS customer_address,
