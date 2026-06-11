@@ -122,7 +122,36 @@
                     </a>
                 </div>
                 <div class="card-body">
+                    <table class="table table-sm">
+                        <!-- Module Number from Sale -->
+                        <tr>
+                            <th style="width: 40%;">Module Number:</th>
+                            <td>
+                                {% if order.production_module_no %}
+                                {{ order.production_module_no }}
+                                {% else %}
+                                <span class="text-muted">Not set</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <!-- Module Image from Sale -->
+                        <tr>
+                            <th>Module Image:</th>
+                            <td>
+                                {% if order.production_image %}
+                                <a href="{{ url_for('sales_force.production_image', filename=order.production_image) }}" target="_blank">
+                                    <img src="{{ url_for('sales_force.production_image', filename=order.production_image) }}" 
+                                         alt="Module Image" class="img-fluid" style="max-height: 150px;">
+                                </a>
+                                {% else %}
+                                <span class="text-muted">Not set</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
                     {% if order.form_fields %}
+                    <hr>
+                    <h6 class="mb-2"><strong>Additional Production Data:</strong></h6>
                     <table class="table table-sm">
                         {% for field in order.form_fields %}
                         <tr>
@@ -140,8 +169,6 @@
                         </tr>
                         {% endfor %}
                     </table>
-                    {% else %}
-                    <p class="text-muted">No production details entered yet.</p>
                     {% endif %}
                 </div>
             </div>
