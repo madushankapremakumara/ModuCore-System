@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Production Orders{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2><i class="fe fe-settings"></i> Production Orders</h2>
+        </div>
+        <div class="col-md-6 text-right">
+            <a href="{{ url_for('production.pending') }}" class="btn btn-warning">
+                <i class="fe fe-clock"></i> Pending Confirmation
+            </a>
+            {% if g.user.role_slug in ['admin', 'super_admin', 'production_manager'] %}
+            <a href="{{ url_for('production.configure_form') }}" class="btn btn-secondary">
+                <i class="fe fe-sliders"></i> Configure Form
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="GET" class="form-inline">
+                <label class="mr-2">Filter by Status:</label>
+                <select name="status" class="form-control mr-2" onchange="this.form.submit()">
+                    <option value="">All Orders</option>
+                    {% for status in statuses %}
+                    <option value="{{ status.name }}" {% if current_status == status.name %}selected{% endif %}>
+                        {{ status.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <!-- Production Orders Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sale Ref</th>
+                            <th>Customer</th>
+                            <th>Sale Name</th>
+                            <th>Status</th>
+                            <th>Confirmed By</th>
+                            <th>Last Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.sale_ref or 'N/A' }}</strong></td>
+                            <td>{{ order.customer_name or 'N/A' }}<br>
+                                <small class="text-muted">{{ order.customer_phone or '' }}</small>
+                            </td>
+                            <td>{{ order.sale_name }}</td>
+                            <td>
+                                {% if order.status_color %}
+                                <span class="badge" style="background-color: {{ order.status_color }}; color: white;">
+                                    {{ order.status_name or 'No Status' }}
+                                </span>
+                                {% else %}
+                                <span class="badge badge-secondary">No Status</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.confirmed_by_name or 'Not confirmed' }}</td>
+                            <td>{{ order.last_updated }}</td>
+                            <td>
+                                <a href="{{ url_for('production.view_order', prod_order_id=order.id) }}" 
+                                   class="btn btn-sm btn-info">
+                                    <i class="fe fe-eye"></i> View
+                                </a>
+                                <a href="{{ url_for('production.edit_order', prod_order_id=order.id) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fe fe-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No production orders found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

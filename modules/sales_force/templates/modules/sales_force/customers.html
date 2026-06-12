@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Customers — Sales Force{% endblock %}
+
+{% block content %}
+<style>
+.sf-wrap {
+  --c-card:   var(--card-bg, #1e2532);
+  --c-surf:   var(--surface-alt, rgba(255,255,255,.04));
+  --c-text:   var(--text-primary, #e2e8f0);
+  --c-muted:  var(--text-muted, #94a3b8);
+  --c-border: var(--border-color, rgba(255,255,255,.1));
+  --c-input:  var(--input-bg, rgba(255,255,255,.07));
+  --c-hover:  var(--hover-bg, rgba(255,255,255,.05));
+  --c-blue:   #3b82f6; --c-green: #22c55e;
+}
+.sf-wrap { color: var(--c-text); }
+.sf-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.sf-card-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--c-border); flex-wrap:wrap; gap:10px; }
+.sf-card-header h3 { margin:0; font-size:14px; font-weight:600; color:var(--c-text); }
+.sf-table { width:100%; border-collapse:collapse; }
+.sf-table th { text-align:left; padding:10px 14px; font-size:10px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--c-muted); border-bottom:1px solid var(--c-border); white-space:nowrap; }
+.sf-table td { padding:12px 14px; border-bottom:1px solid var(--c-border); font-size:13px; vertical-align:middle; color:var(--c-text); }
+.sf-table tr:last-child td { border-bottom:none; }
+.sf-table tbody tr:hover td { background:var(--c-hover); }
+.btn-sf { display:inline-flex; align-items:center; gap:5px; padding:8px 16px; border-radius:7px; border:none; cursor:pointer; font-size:13px; font-weight:500; text-decoration:none; transition:.15s; white-space:nowrap; }
+.btn-primary   { background:var(--c-blue); color:#fff; } .btn-primary:hover { filter:brightness(1.1); color:#fff; }
+.btn-secondary { background:var(--c-surf); color:var(--c-text); border:1px solid var(--c-border); } .btn-secondary:hover { background:var(--c-hover); }
+.btn-sm { padding:5px 11px; font-size:12px; }
+.sf-search-input { flex:1; min-width:180px; max-width:280px; padding:7px 12px; background:var(--c-input); color:var(--c-text); border:1px solid var(--c-border); border-radius:7px; font-size:13px; }
+.sf-search-input:focus { outline:none; border-color:var(--c-blue); }
+.sf-search-input::placeholder { color:var(--c-muted); }
+.avatar { width:36px; height:36px; border-radius:50%; background:var(--c-blue); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+.sale-count { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 8px; background:rgba(59,130,246,.15); color:var(--c-blue); border-radius:20px; font-size:12px; font-weight:700; border:1px solid rgba(59,130,246,.25); }
+.sf-empty { text-align:center; padding:52px 20px; color:var(--c-muted); }
+.sf-empty p:first-of-type { font-size:15px; font-weight:600; color:var(--c-text); }
+</style>
+
+<div class="sf-wrap">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:var(--c-muted);">
+  <a href="{{ url_for('sales_force.index') }}" style="text-decoration:none;color:inherit;">Sales Force</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
+  <span>Customers</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <h2 style="margin:0;font-size:21px;font-weight:700;color:var(--c-text);">Customers</h2>
+  <a href="{{ url_for('sales_force.customer_add') }}" class="btn-sf btn-primary">
+    <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add Customer
+  </a>
+</div>
+
+<div class="sf-card">
+  <div class="sf-card-header">
+    <h3>All Customers <span style="font-weight:400;color:var(--c-muted);">({{ customers|length }})</span></h3>
+    <form method="get" style="display:flex;gap:8px;align-items:center;">
+      <input class="sf-search-input" type="text" name="q" value="{{ search }}"
+             placeholder="Search name, phone, email, company…">
+      <button type="submit" class="btn-sf btn-secondary btn-sm">
+        <i data-feather="search" style="width:13px;height:13px;"></i>
+      </button>
+      {% if search %}
+      <a href="{{ url_for('sales_force.customers') }}" class="btn-sf btn-secondary btn-sm">✕</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if customers %}
+  <div style="overflow-x:auto;">
+    <table class="sf-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Company</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Sales</th>
+          <th>Added</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="avatar">{{ c.name[0].upper() }}</span>
+              <div>
+                <div style="font-weight:600;color:var(--c-text);">{{ c.name }}</div>
+                {% if c.address %}
+                <div style="font-size:11px;color:var(--c-muted);">{{ c.address[:45] }}{% if c.address|length > 45 %}…{% endif %}</div>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--c-text);">{{ c.company or '—' }}</td>
+          <td style="color:var(--c-text);">{{ c.phone or '—' }}</td>
+          <td style="font-size:12px;color:var(--c-text);">{{ c.email or '—' }}</td>
+          <td>
+            {% if c.sale_count > 0 %}
+            <span class="sale-count">{{ c.sale_count }}</span>
+            {% else %}<span style="color:var(--c-muted);">0</span>{% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--c-muted);">{{ c.created_at[:10] if c.created_at else '—' }}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ url_for('sales_force.sale_add', customer_id=c.id) }}"
+                 class="btn-sf btn-primary btn-sm" title="New sale">
+                <i data-feather="plus" style="width:12px;height:12px;"></i> Sale
+              </a>
+              <a href="{{ url_for('sales_force.customer_edit', cid=c.id) }}"
+                 class="btn-sf btn-secondary btn-sm">
+                <i data-feather="edit-2" style="width:12px;height:12px;"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="sf-empty">
+    <i data-feather="users" style="width:42px;height:42px;opacity:.25;display:block;margin:0 auto 14px;"></i>
+    <p>No customers found</p>
+    <p style="font-size:13px;margin-top:4px;">{% if search %}Try a different search term.{% else %}Add your first customer.{% endif %}</p>
+    <a href="{{ url_for('sales_force.customer_add') }}" class="btn-sf btn-primary" style="margin-top:14px;">
+      <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add Customer
+    </a>
+  </div>
+  {% endif %}
+</div>
+</div>
+<script>if (typeof feather !== 'undefined') feather.replace();</script>
+{% endblock %}
