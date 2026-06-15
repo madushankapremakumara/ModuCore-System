@@ -32,7 +32,7 @@
                     <h6 class="mb-0"><i data-feather="message-square"></i> Conversation</h6>
                     <span class="badge bg-secondary" id="messageCount">{{ messages|length }} messages</span>
                 </div>
-                <div class="card-body p-0" id="messagesContainer" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                <div class="card-body p-0" id="messagesContainer" style="height: 500px; overflow-y: auto; background-color: #e9ecef;">
                     {% if messages %}
                         <div class="p-3">
                             {% for message in messages %}
@@ -142,15 +142,15 @@
         width: 8px;
     }
     #messagesContainer::-webkit-scrollbar-track {
-        background: #f1f1f1;
+        background: #dee2e6;
         border-radius: 4px;
     }
     #messagesContainer::-webkit-scrollbar-thumb {
-        background: #c1c1c1;
+        background: #adb5bd;
         border-radius: 4px;
     }
     #messagesContainer::-webkit-scrollbar-thumb:hover {
-        background: #a8a8a8;
+        background: #6c757d;
     }
     .message {
         animation: fadeIn 0.3s ease-in;
