@@ -1,4 +1,14 @@
 ```
+#Important
+core,db,modules
+db/__pycache__
+core/__pycache__
+# modules/*
+!modules/__init__.py
+routes/__pycache__
+static/production_images
+db/app.db
+
 # Compiled and build artifacts
 *.pyc
 __pycache__/
