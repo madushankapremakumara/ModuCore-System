@@ -210,5 +210,112 @@
     
     // Focus on message input on page load
     messageContent.focus();
+    
+    // ─── Auto-refresh messages every 1 second (only message area) ─────────────
+    const conversationId = {{ conversation.id }};
+    const currentUserId = {{ current_user.id }};
+    let lastMessageCount = {{ messages|length }};
+    let scrollPosition = 0;
+    let isUserScrolling = false;
+    
+    // Track if user has manually scrolled up (to avoid forcing scroll down)
+    container.addEventListener('scroll', function() {
+        const maxScroll = this.scrollHeight - this.clientHeight;
+        const isNearBottom = Math.abs(this.scrollTop - maxScroll) < 50;
+        isUserScrolling = !isNearBottom;
+    });
+    
+    // Function to fetch and update messages
+    async function refreshMessages() {
+        try {
+            const response = await fetch(`/m/inter_com/api/messages/${conversationId}?limit=50`);
+            if (!response.ok) throw new Error('Failed to fetch messages');
+            
+            const data = await response.json();
+            const newMessages = data.messages || [];
+            
+            // Only update if there are new messages
+            if (newMessages.length !== lastMessageCount) {
+                const messagesHtml = renderMessages(newMessages);
+                document.querySelector('#messagesContainer .p-3').innerHTML = messagesHtml;
+                lastMessageCount = newMessages.length;
+                
+                // Update message count badge
+                document.getElementById('messageCount').textContent = `${newMessages.length} messages`;
+                
+                // Re-initialize feather icons
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                }
+                
+                // Scroll to bottom only if user wasn't scrolled up
+                if (!isUserScrolling) {
+                    container.scrollTop = container.scrollHeight;
+                }
+            }
+        } catch (error) {
+            console.error('Error refreshing messages:', error);
+        }
+    }
+    
+    // Function to render messages HTML
+    function renderMessages(messages) {
+        if (!messages || messages.length === 0) {
+            return `
+                <div class="text-center text-muted py-5">
+                    <i data-feather="message-square" style="width: 64px; height: 64px; opacity: 0.3;"></i>
+                    <h5 class="mt-3 text-muted">No messages yet</h5>
+                    <p class="text-muted">Start the conversation!</p>
+                </div>
+            `;
+        }
+        
+        return messages.map(msg => {
+            const isOwnMessage = msg.sender_id == currentUserId;
+            const alignmentClass = isOwnMessage ? 'text-end' : '';
+            const bubbleClass = isOwnMessage ? 'bg-primary text-white' : 'bg-white border';
+            const textColor = isOwnMessage ? 'text-light' : 'text-muted';
+            const senderName = !isOwnMessage ? `
+                <div class="fw-bold text-primary mb-1" style="font-size: 0.85rem;">
+                    ${msg.sender_name}
+                </div>
+            ` : '';
+            const readStatus = isOwnMessage ? `
+                <small class="text-light" style="font-size: 0.7rem;">
+                    ${msg.is_read ? '<i data-feather="check"></i><i data-feather="check"></i> Read' : '<i data-feather="check"></i> Sent'}
+                </small>
+            ` : '';
+            
+            return `
+                <div class="message ${alignmentClass} mb-3">
+                    <div class="d-inline-block ${bubbleClass} rounded p-3 shadow-sm" 
+                         style="max-width: 70%; text-align: left; position: relative;">
+                        ${senderName}
+                        <p class="mb-1" style="white-space: pre-wrap; word-wrap: break-word;">${escapeHtml(msg.content)}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <small class="${textColor}" style="font-size: 0.7rem;">
+                                <i data-feather="clock"></i> ${msg.created_at}
+                                ${msg.is_edited ? ' • <em>edited</em>' : ''}
+                            </small>
+                            ${readStatus}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // Helper to escape HTML to prevent XSS
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Start auto-refresh every 1 second
+    setInterval(refreshMessages, 1000);
+    
+    // Initial scroll to bottom
+    container.scrollTop = container.scrollHeight;
 </script>
 {% endblock %}
