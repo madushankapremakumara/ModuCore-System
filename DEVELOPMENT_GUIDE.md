@@ -135,6 +135,10 @@ The application will start on:
 |----------|----------|-------|
 | `superadmin` | `Admin@1234` | Forced password change on first login |
 
+**Important:** The application runs on port **8000** by default:
+- Local access: http://127.0.0.1:8000
+- Network access: http://\<your-ip\>:8000
+
 ### Environment Variables
 
 | Variable | Default | Description |
