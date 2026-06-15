@@ -16,7 +16,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Visit: http://localhost:5000
+Visit: http://localhost:8000
 
 **Default credentials:**
 - Username: `superadmin`
@@ -39,6 +39,8 @@ modular_auth_system/
 │   ├── user_manager.py       # CRUD: users
 │   ├── role_manager.py       # CRUD: roles + permissions
 │   ├── module_loader.py      # Dynamic module discovery + registration
+│   ├── module_installer.py   # Module install/update/uninstall
+│   ├── network_manager.py    # IP/MAC access control
 │   └── audit.py              # Audit log writer
 │
 ├── db/
@@ -49,11 +51,14 @@ modular_auth_system/
 ├── routes/
 │   ├── auth_routes.py        # /login  /logout  /change-password
 │   ├── dashboard_routes.py   # /
-│   └── admin_routes.py       # /admin/*
+│   ├── admin_routes.py       # /admin/*
+│   ├── network_routes.py     # Network node management
+│   └── installer_routes.py   # Module installation UI
 │
 ├── modules/                  # Pluggable feature modules
-│   ├── reports/              # Example: Reports module
-│   └── sample_inventory/     # Example: Inventory module
+│   ├── production/           # Production management module
+│   ├── sales_force/          # Sales force module
+│   └── inter_com/            # Internal communication module
 │
 ├── templates/                # Jinja2 templates
 │   ├── base.html             # Shell (sidebar, topbar, flash)
