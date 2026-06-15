@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ target_user.username }} - Inter-Com{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Chat Header -->
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><i data-feather="message-circle"></i> Chat with {{ target_user.username }}</h4>
+                        <small class="text-muted">{{ target_user.email }}</small>
+                    </div>
+                    <a href="{{ url_for('inter_com.index') }}" class="btn btn-sm btn-secondary">
+                        <i data-feather="arrow-left"></i> Back to Inbox
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Messages Area -->
+            <div class="card mb-3">
+                <div class="card-body" id="messagesContainer" style="max-height: 500px; overflow-y: auto;">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="message {% if message.sender_id == current_user.id %}text-end{% endif %} mb-3">
+                            <div class="d-inline-block {% if message.sender_id == current_user.id %}bg-primary text-white{% else %}bg-light{% endif %} rounded p-3" 
+                                 style="max-width: 70%; text-align: left;">
+                                <p class="mb-1">{{ message.content }}</p>
+                                <small class="{% if message.sender_id == current_user.id %}text-light{% else %}text-muted{% endif %}" style="font-size: 0.75rem;">
+                                    {{ message.created_at }}
+                                    {% if message.is_edited %} (edited){% endif %}
+                                </small>
+                                {% if message.sender_id == current_user.id and message.is_read %}
+                                <br><small class="text-light" style="font-size: 0.7rem;">✓ Read</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i data-feather="message-square" style="width: 48px; height: 48px;"></i>
+                            <p class="mt-3">No messages yet. Start the conversation!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Message Input -->
+            <div class="card">
+                <div class="card-body">
+                    <form action="{{ url_for('inter_com.send_direct_message', user_id=target_user.id) }}" 
+                          method="POST" enctype="multipart/form-data" id="messageForm">
+                        <div class="row">
+                            <div class="col-md-10">
+                                <textarea name="content" id="messageContent" class="form-control" 
+                                          rows="2" placeholder="Type your message..." required></textarea>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column justify-content-between">
+                                <button type="submit" class="btn btn-primary mb-2">
+                                    <i data-feather="send"></i> Send
+                                </button>
+                                <div>
+                                    <label for="attachment" class="btn btn-outline-secondary btn-sm w-100">
+                                        <i data-feather="paperclip"></i> Attach
+                                    </label>
+                                    <input type="file" id="attachment" name="attachment" class="d-none">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    
+    // Auto-scroll to bottom of messages
+    const container = document.getElementById('messagesContainer');
+    container.scrollTop = container.scrollHeight;
+    
+    // Auto-submit on Ctrl+Enter
+    document.getElementById('messageContent').addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+            document.getElementById('messageForm').submit();
+        }
+    });
+    
+    // Show attachment filename when selected
+    document.getElementById('attachment').addEventListener('change', function(e) {
+        const fileName = e.target.files[0] ? e.target.files[0].name : '';
+        if (fileName) {
+            this.previousElementSibling.innerHTML = '<i data-feather="file"></i> ' + fileName;
+            feather.replace();
+        }
+    });
+    
+    // Refresh page every 10 seconds to check for new messages (simple polling)
+    // In production, consider using WebSockets for real-time updates
+    setTimeout(function() {
+        location.reload();
+    }, 10000);
+</script>
+{% endblock %}

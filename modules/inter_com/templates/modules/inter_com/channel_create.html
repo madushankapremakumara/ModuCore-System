@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Create Channel - Inter-Com{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i data-feather="plus-circle"></i> Create New Channel</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Channel Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" required 
+                                   placeholder="e.g., Project Alpha, Marketing Team">
+                            <small class="text-muted">Choose a clear, descriptive name</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                      placeholder="What is this channel about?"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="channel_type" class="form-label">Channel Type</label>
+                            <select class="form-select" id="channel_type" name="channel_type">
+                                <option value="public">Public - Anyone can join</option>
+                                <option value="private">Private - Invite only</option>
+                                <option value="restricted">Restricted - Request to join</option>
+                            </select>
+                            <small class="text-muted">
+                                <strong>Public:</strong> Visible to all users, anyone can join<br>
+                                <strong>Private:</strong> Only invited members can see and join<br>
+                                <strong>Restricted:</strong> Visible but requires approval to join
+                            </small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('inter_com.channel_list') }}" class="btn btn-secondary">
+                                <i data-feather="arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="check"></i> Create Channel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+</script>
+{% endblock %}
