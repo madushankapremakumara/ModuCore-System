@@ -8,12 +8,21 @@ __pycache__/
 *.swp
 .DS_Store
 Thumbs.db
+core,db,modules
 .env
 .env.local
 .env.*
 node_modules/
 venv/
 .venv/
+db/__pycache__
+core/__pycache__
+# modules/
+!modules/__init__.py
+modules/__pycache__
+routes/__pycache__
+static/production_images
+db/app.db
 .mypy_cache/
 .pytest_cache/
 .coverage
