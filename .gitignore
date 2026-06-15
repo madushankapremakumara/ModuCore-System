@@ -1,15 +1,19 @@
-```
-#Important
-core,db,modules
-db/__pycache__
-core/__pycache__
+# ==========================================
+# Project Specific Rules
+# ==========================================
+core, db, modules
+
+# Keep modules directory structure but ignore contents (except init)
 # modules/*
 !modules/__init__.py
-routes/__pycache__
+
+# Specific project files/folders
 static/production_images
 db/app.db
 
+# ==========================================
 # Compiled and build artifacts
+# ==========================================
 *.pyc
 __pycache__/
 *.o
@@ -23,7 +27,9 @@ build/
 *.a
 *.out
 
+# ==========================================
 # Dependencies
+# ==========================================
 .venv/
 venv/
 node_modules/
@@ -32,31 +38,43 @@ node_modules/
 target/
 .gradle/
 
+# ==========================================
 # Logs and temp files
+# ==========================================
 *.log
 *.tmp
 *.swp
 *.swo
 
-# Environment
+# ==========================================
+# Environment variables
+# ==========================================
 .env
 .env.local
 *.env.*
 
-# Editors
+# ==========================================
+# Editors and IDEs
+# ==========================================
 .vscode/
 .idea/
 
+# ==========================================
 # System files
+# ==========================================
 .DS_Store
 Thumbs.db
 
+# ==========================================
 # Coverage
+# ==========================================
 coverage/
 htmlcov/
 .coverage
 
+# ==========================================
 # Compressed files
+# ==========================================
 *.zip
 *.gz
 *.tar
@@ -79,4 +97,3 @@ htmlcov/
 *.tar.bz2
 *.tar.xz
 *.tar.zst
-```
