@@ -163,39 +163,337 @@
 {% endblock %}
 
 {% block scripts %}
+<!-- Socket.IO Client Library -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
 <script>
     feather.replace();
-    
+
     // Auto-scroll to bottom of messages
     const container = document.getElementById('messagesContainer');
     container.scrollTop = container.scrollHeight;
+
+    // ────────────────────────────────────────────────────────────────
+    // REAL-TIME CHAT WITH SOCKET.IO
+    // ────────────────────────────────────────────────────────────────
     
-    // Auto-submit on Ctrl+Enter
-    document.getElementById('messageContent').addEventListener('keydown', function(e) {
-        if (e.ctrlKey && e.key === 'Enter') {
-            e.preventDefault();
-            document.getElementById('messageForm').submit();
+    const currentUserId = {{ current_user.id }};
+    const targetUserId = {{ target_user.id }};
+    const conversationId = {{ conversation.id }};
+    
+    // Connect to Socket.IO server
+    const socket = io();
+    
+    // Authentication state
+    let isAuthenticated = false;
+    
+    // Connection event handlers
+    socket.on('connect', () => {
+        console.log('[SocketIO] Connected:', socket.id);
+        // Authenticate with the server
+        socket.emit('auth', { user_id: currentUserId });
+    });
+    
+    socket.on('disconnect', () => {
+        console.log('[SocketIO] Disconnected');
+        isAuthenticated = false;
+        updateConnectionStatus(false);
+    });
+    
+    socket.on('auth_success', (data) => {
+        console.log('[SocketIO] Authenticated as', data.username);
+        isAuthenticated = true;
+        updateConnectionStatus(true);
+        // Join the conversation room
+        socket.emit('join_conversation', {
+            user_id: currentUserId,
+            conversation_id: conversationId
+        });
+    });
+    
+    socket.on('auth_error', (data) => {
+        console.error('[SocketIO] Auth error:', data.message);
+    });
+    
+    socket.on('joined_room', (data) => {
+        console.log('[SocketIO] Joined room:', data.room);
+    });
+    
+    // Handle incoming messages
+    socket.on('new_message', (message) => {
+        console.log('[SocketIO] New message received:', message);
+        
+        // Only add message if it's not from current user (they see it via form submit)
+        if (message.sender_id !== currentUserId) {
+            appendMessage(message);
+            scrollToBottom();
+            
+            // Play notification sound if available
+            playNotificationSound();
+            
+            // Mark message as read
+            setTimeout(() => {
+                socket.emit('mark_read', {
+                    user_id: currentUserId,
+                    message_ids: [message.id],
+                    conversation_id: conversationId
+                });
+            }, 1000);
+        } else {
+            // Update the sent message with full data
+            updateSentMessage(message);
         }
     });
     
-    // Show attachment filename when selected
+    socket.on('message_sent', (data) => {
+        console.log('[SocketIO] Message confirmed sent:', data.message);
+        if (data.success) {
+            updateSentMessage(data.message);
+        }
+    });
+    
+    socket.on('message_error', (data) => {
+        console.error('[SocketIO] Message error:', data.message);
+        showErrorMessage('Failed to send message: ' + data.message);
+    });
+    
+    // Handle typing indicators
+    let typingTimeout = null;
+    
+    socket.on('user_typing', (data) => {
+        if (data.user_id !== currentUserId && data.conversation_id === conversationId) {
+            if (data.is_typing) {
+                showTypingIndicator(data.username || 'Someone');
+            } else {
+                hideTypingIndicator();
+            }
+        }
+    });
+    
+    // Handle read receipts
+    socket.on('messages_read', (data) => {
+        if (data.conversation_id === conversationId) {
+            console.log('[SocketIO] Messages read by user:', data.user_id);
+            updateReadStatus(data.user_id);
+        }
+    });
+    
+    // Handle online/offline status
+    socket.on('user_online', (data) => {
+        if (data.user_id === targetUserId) {
+            console.log('[SocketIO] User is online:', data.username);
+            updateUserOnlineStatus(true);
+        }
+    });
+    
+    socket.on('user_offline', (data) => {
+        if (data.user_id === targetUserId) {
+            console.log('[SocketIO] User is offline:', data.user_id);
+            updateUserOnlineStatus(false);
+        }
+    });
+    
+    // ────────────────────────────────────────────────────────────────
+    // HELPER FUNCTIONS
+    // ────────────────────────────────────────────────────────────────
+    
+    function appendMessage(message) {
+        const isCurrentUser = message.sender_id === currentUserId;
+        const messageHtml = `
+            <div class="message ${isCurrentUser ? 'text-end' : ''} mb-3" data-message-id="${message.id}">
+                <div class="d-inline-block ${isCurrentUser ? 'bg-primary text-white' : 'bg-white border'} rounded p-3 shadow-sm"
+                     style="max-width: 70%; text-align: left; position: relative;">
+                    ${!isCurrentUser ? `
+                    <div class="fw-bold text-primary mb-1" style="font-size: 0.85rem;">
+                        ${escapeHtml(message.sender_name)}
+                    </div>
+                    ` : ''}
+                    <p class="mb-1" style="white-space: pre-wrap; word-wrap: break-word;">${escapeHtml(message.content)}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="${isCurrentUser ? 'text-light' : 'text-muted'}" style="font-size: 0.7rem;">
+                            <i data-feather="clock"></i> ${message.created_at}
+                            ${message.is_edited ? ' • <em>edited</em>' : ''}
+                        </small>
+                        ${isCurrentUser ? `
+                        <small class="text-light" style="font-size: 0.7rem;">
+                            <i data-feather="check"></i> Sent
+                        </small>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        const messagesDiv = container.querySelector('.p-3') || createMessagesContainer();
+        messagesDiv.insertAdjacentHTML('beforeend', messageHtml);
+        feather.replace();
+    }
+    
+    function createMessagesContainer() {
+        const div = document.createElement('div');
+        div.className = 'p-3';
+        container.appendChild(div);
+        return div;
+    }
+    
+    function updateSentMessage(message) {
+        const msgElement = container.querySelector(`[data-message-id="${message.id}"]`);
+        if (msgElement) {
+            const checkIcon = msgElement.querySelector('.text-light small:last-child');
+            if (checkIcon) {
+                checkIcon.innerHTML = '<i data-feather="check"></i><i data-feather="check"></i> Delivered';
+                feather.replace();
+            }
+        }
+    }
+    
+    function scrollToBottom() {
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function showTypingIndicator(username) {
+        let indicator = document.getElementById('typingIndicator');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.id = 'typingIndicator';
+            indicator.className = 'text-muted small fst-italic px-3 py-2';
+            indicator.innerHTML = `<i data-feather="edit-3"></i> ${escapeHtml(username)} is typing...`;
+            document.getElementById('messagesContainer').insertAdjacentElement('beforeend', indicator);
+            feather.replace();
+        }
+        indicator.style.display = 'block';
+        scrollToBottom();
+    }
+    
+    function hideTypingIndicator() {
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) {
+            indicator.style.display = 'none';
+        }
+    }
+    
+    function updateReadStatus(userId) {
+        console.log('Messages read by user:', userId);
+    }
+    
+    function updateUserOnlineStatus(isOnline) {
+        const statusElement = document.getElementById('userOnlineStatus');
+        if (statusElement) {
+            statusElement.className = `badge ${isOnline ? 'bg-success' : 'bg-secondary'}`;
+            statusElement.textContent = isOnline ? 'Online' : 'Offline';
+        }
+    }
+    
+    function updateConnectionStatus(connected) {
+        const statusElement = document.getElementById('connectionStatus');
+        if (statusElement) {
+            statusElement.className = `badge ${connected ? 'bg-success' : 'bg-danger'}`;
+            statusElement.textContent = connected ? 'Connected' : 'Disconnected';
+        }
+    }
+    
+    function showErrorMessage(message) {
+        alert('Error: ' + message);
+    }
+    
+    function playNotificationSound() {
+        // Optional: Add notification sound here
+    }
+    
+    // ────────────────────────────────────────────────────────────────
+    // FORM SUBMISSION WITH AJAX (REAL-TIME)
+    // ────────────────────────────────────────────────────────────────
+    
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageContent');
+    
+    messageForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const content = messageInput.value.trim();
+        if (!content) return;
+        
+        if (isAuthenticated && socket.connected) {
+            socket.emit('send_message', {
+                user_id: currentUserId,
+                content: content,
+                conversation_id: conversationId
+            });
+            
+            messageInput.value = '';
+            localStorage.removeItem('chat_draft_{{ target_user.id }}');
+            
+            const tempId = 'temp-' + Date.now();
+            const tempMessageHtml = `
+                <div class="message text-end mb-3" data-temp-id="${tempId}">
+                    <div class="d-inline-block bg-primary text-white rounded p-3 shadow-sm"
+                         style="max-width: 70%; text-align: left; position: relative;">
+                        <p class="mb-1" style="white-space: pre-wrap; word-wrap: break-word;">${escapeHtml(content)}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <small class="text-light" style="font-size: 0.7rem;">
+                                <i data-feather="clock"></i> Just now
+                            </small>
+                            <small class="text-light" style="font-size: 0.7rem;">
+                                <i data-feather="loader"></i> Sending...
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `;
+            const messagesDiv = container.querySelector('.p-3') || createMessagesContainer();
+            messagesDiv.insertAdjacentHTML('beforeend', tempMessageHtml);
+            feather.replace();
+            scrollToBottom();
+        } else {
+            messageForm.submit();
+        }
+    });
+    
+    messageInput.addEventListener('input', function() {
+        if (isAuthenticated && socket.connected) {
+            socket.emit('typing_start', {
+                user_id: currentUserId,
+                username: '{{ current_user.username }}',
+                conversation_id: conversationId
+            });
+            
+            if (typingTimeout) clearTimeout(typingTimeout);
+            
+            typingTimeout = setTimeout(() => {
+                socket.emit('typing_stop', {
+                    user_id: currentUserId,
+                    conversation_id: conversationId
+                });
+            }, 2000);
+        }
+    });
+    
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+            e.preventDefault();
+            messageForm.dispatchEvent(new Event('submit'));
+        }
+    });
+    
     document.getElementById('attachment').addEventListener('change', function(e) {
         const fileName = e.target.files[0] ? e.target.files[0].name : '';
         document.getElementById('fileName').textContent = fileName ? '📎 ' + fileName : '';
     });
     
-    // Save draft to localStorage to prevent data loss on refresh
-    const messageContent = document.getElementById('messageContent');
     const DRAFT_KEY = 'chat_draft_{{ target_user.id }}';
     
-    // Load saved draft on page load
     const savedDraft = localStorage.getItem(DRAFT_KEY);
     if (savedDraft) {
-        messageContent.value = savedDraft;
+        messageInput.value = savedDraft;
     }
     
-    // Save draft on input
-    messageContent.addEventListener('input', function() {
+    messageInput.addEventListener('input', function() {
         if (this.value.trim()) {
             localStorage.setItem(DRAFT_KEY, this.value);
         } else {
@@ -203,12 +501,6 @@
         }
     });
     
-    // Clear draft after successful form submission
-    document.getElementById('messageForm').addEventListener('submit', function() {
-        localStorage.removeItem(DRAFT_KEY);
-    });
-    
-    // Focus on message input on page load
-    messageContent.focus();
+    messageInput.focus();
 </script>
 {% endblock %}

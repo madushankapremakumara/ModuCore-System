@@ -14,6 +14,7 @@ Features:
   - Message threading
   - Read receipts
   - File attachments support
+  - Real-time chat with Socket.IO
 """
 
 import os
@@ -44,6 +45,19 @@ blueprint = Blueprint(
     "inter_com", __name__,
     template_folder="templates"
 )
+
+# Socket.IO instance for real-time features
+_socketio = None
+
+
+def init_socketio(socketio):
+    """Initialize Socket.IO for the Inter-Com module."""
+    global _socketio
+    _socketio = socketio
+    
+    # Import and initialize socket events
+    from modules.inter_com.socketio_events import init_socketio as init_socket_events
+    init_socket_events(socketio)
 
 
 # ─── Permission decorator ────────────────────────────────────────────────────

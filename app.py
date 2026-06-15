@@ -1,8 +1,9 @@
 """
-app.py — Flask application factory
+app.py — Flask application factory with Socket.IO support for real-time chat
 """
 import os, socket
 from flask import Flask, g, render_template, request
+from flask_socketio import SocketIO
 from config import Config
 from db.database import init_db
 from core.auth import load_current_user
@@ -88,6 +89,10 @@ def create_app(config=Config) -> Flask:
     return app
 
 
+# Create Socket.IO instance
+socketio = SocketIO()
+
+
 if __name__ == "__main__":
     def get_local_ip():
         try:
@@ -100,10 +105,23 @@ if __name__ == "__main__":
             return "127.0.0.1"
 
     application = create_app()
+    
+    # Initialize Socket.IO with the Flask app
+    socketio.init_app(application, cors_allowed_origins="*", async_mode='eventlet')
+    
+    # Initialize Inter-Com module's Socket.IO handlers
+    try:
+        from modules.inter_com import init_socketio as init_intercom_socketio
+        init_intercom_socketio(socketio)
+        print("  ✓ Inter-Com Socket.IO handlers initialized")
+    except Exception as e:
+        print(f"  ⚠ Could not initialize Inter-Com Socket.IO: {e}")
+    
     local_ip = get_local_ip()
     print("\n" + "="*52)
     print("  ModuCore is running!")
-    print(f"  Local:    http://127.0.0.1:5000")
-    print(f"  Network:  http://{local_ip}:5000")
+    print(f"  Local:    http://127.0.0.1:8000")
+    print(f"  Network:  http://{local_ip}:8000")
+    print("  Real-time Chat: Enabled (Socket.IO)")
     print("="*52 + "\n")
-    application.run(debug=False, host="0.0.0.0", port=8000)
+    socketio.run(application, debug=False, host="0.0.0.0", port=8000)
