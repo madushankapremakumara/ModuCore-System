@@ -188,7 +188,7 @@ def _init_tables():
         CREATE TABLE IF NOT EXISTS sf_invoices (
             id               INTEGER PRIMARY KEY AUTOINCREMENT,
             sale_id          INTEGER NOT NULL REFERENCES sf_sales(id),
-            invoice_no       TEXT UNIQUE,
+            invoice_no       TEXT,
             requested_by     INTEGER NOT NULL,
             requested_at     TEXT DEFAULT (datetime('now','localtime')),
             status           TEXT DEFAULT 'pending',
@@ -197,6 +197,70 @@ def _init_tables():
             rejection_reason TEXT
         )
     """)
+    # Migration: drop the UNIQUE constraint on invoice_no so that multiple
+    # invoice rows for the same sale can share one invoice number.
+    # SQLite does not support DROP CONSTRAINT, so we recreate the table.
+    try:
+        cols = query("PRAGMA table_info(sf_invoices)")
+        col_names = [c['name'] for c in cols] if cols else []
+        if col_names:
+            # Detect whether the UNIQUE index still exists
+            idxs = query("PRAGMA index_list(sf_invoices)")
+            unique_on_inv_no = any(
+                i['unique'] and
+                query(f"PRAGMA index_info({i['name']})")
+                and query(f"PRAGMA index_info({i['name']})")[0]['name'] == 'invoice_no'
+                for i in (idxs or [])
+            )
+            if unique_on_inv_no:
+                execute("ALTER TABLE sf_invoices RENAME TO sf_invoices_old")
+                execute("""
+                    CREATE TABLE sf_invoices (
+                        id               INTEGER PRIMARY KEY AUTOINCREMENT,
+                        sale_id          INTEGER NOT NULL REFERENCES sf_sales(id),
+                        invoice_no       TEXT,
+                        requested_by     INTEGER NOT NULL,
+                        requested_at     TEXT DEFAULT (datetime('now','localtime')),
+                        status           TEXT DEFAULT 'pending',
+                        approved_by      INTEGER,
+                        approved_at      TEXT,
+                        rejection_reason TEXT,
+                        invoice_type     TEXT DEFAULT 'final',
+                        deposit_amount   REAL DEFAULT 0,
+                        deposit_pct      REAL DEFAULT 50
+                    )
+                """)
+                execute("""
+                    INSERT INTO sf_invoices
+                        (id, sale_id, invoice_no, requested_by, requested_at,
+                         status, approved_by, approved_at, rejection_reason,
+                         invoice_type, deposit_amount, deposit_pct)
+                    SELECT id, sale_id, invoice_no, requested_by, requested_at,
+                           status, approved_by, approved_at, rejection_reason,
+                           COALESCE(invoice_type,'final'),
+                           COALESCE(deposit_amount,0),
+                           COALESCE(deposit_pct,50)
+                    FROM sf_invoices_old
+                """)
+                execute("DROP TABLE sf_invoices_old")
+    except Exception:
+        pass  # table not yet created — CREATE TABLE above will handle it
+    # Data migration: normalise any sales that already have multiple different
+    # invoice numbers — unify them all to the earliest invoice_no for that sale.
+    try:
+        execute("""
+            UPDATE sf_invoices
+            SET invoice_no = (
+                SELECT invoice_no FROM sf_invoices i2
+                WHERE i2.sale_id = sf_invoices.sale_id
+                  AND i2.invoice_no IS NOT NULL
+                ORDER BY i2.id ASC
+                LIMIT 1
+            )
+            WHERE invoice_no IS NOT NULL
+        """)
+    except Exception:
+        pass
     execute("""
         CREATE TABLE IF NOT EXISTS sf_notifications (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -586,8 +650,11 @@ def sale_add():
                 except (ValueError, TypeError):
                     dep_pct = 50
                 dep_pct = max(1.0, min(100.0, dep_pct))
-                _, inv_no = _make_invoice(new_sale, 'proforma', g.user['id'], dep_pct)
-                flash(f"Deposit invoice {inv_no} ({dep_pct:g}%) requested — awaiting admin approval.", "info")
+                try:
+                    _, inv_no = _make_invoice(new_sale, 'proforma', g.user['id'], dep_pct)
+                    flash(f"Deposit invoice {inv_no} ({dep_pct:g}%) requested — awaiting admin approval.", "info")
+                except ValueError as e:
+                    flash(str(e), "warning")
         return redirect(url_for("sales_force.sale_detail", sale_id=sid))
     preselect_customer = None
     if cid := request.args.get('customer_id'):
@@ -966,25 +1033,61 @@ def invoices():
                            unread=_sf_unread(g.user["id"]))
 
 
+def _invoice_exists(sale_id, invoice_type):
+    """
+    Return the existing invoice row if an active (non-rejected) invoice of
+    this type already exists for the sale, otherwise None.
+    """
+    rows = query(
+        "SELECT * FROM sf_invoices WHERE sale_id=? AND invoice_type=? AND status != 'rejected'",
+        (sale_id, invoice_type)
+    )
+    return dict(rows[0]) if rows else None
+
+
 def _make_invoice(sale, invoice_type, requested_by, deposit_pct=50):
     """
     Create an invoice record and notify admins.
     invoice_type : "final"    -> full total amount
                    "proforma" -> deposit_pct % of total
     deposit_pct  : 1-100, default 50
-    Returns (inv_id, inv_no).
+
+    One invoice number per sale — all invoice types for the same sale share
+    the same invoice_no (derived from the sale_ref on first creation,
+    e.g. INV-SALE-0012).  Subsequent invoices on the same sale reuse it.
+    Returns (inv_id, inv_no), or raises ValueError if a non-rejected
+    invoice of this type already exists for the sale.
     """
+    # Guard: one active invoice per type per sale
+    existing = _invoice_exists(sale["id"], invoice_type)
+    if existing:
+        raise ValueError(
+            f"An active {invoice_type} invoice ({existing['invoice_no']}) already exists "
+            f"for this sale."
+        )
+
     deposit_pct    = max(1.0, min(100.0, float(deposit_pct)))
     total          = sale["total_amount"] or 0
     deposit_amount = round(total * deposit_pct / 100, 2) if invoice_type == "proforma" else total
 
-    inv_id = execute(
-        "INSERT INTO sf_invoices (sale_id, requested_by, invoice_type, deposit_amount, deposit_pct) "
-        "VALUES (?,?,?,?,?)",
-        (sale["id"], requested_by, invoice_type, deposit_amount, deposit_pct)
+    # Reuse the invoice number already assigned to this sale (if any),
+    # otherwise derive a new one from the sale_ref so every invoice for
+    # the same sale shares a single number (e.g. INV-SALE-0012).
+    prior = query(
+        "SELECT invoice_no FROM sf_invoices WHERE sale_id=? AND invoice_no IS NOT NULL LIMIT 1",
+        (sale["id"],)
     )
-    inv_no = f"INV-{datetime.now().year}-{inv_id:04d}"
-    execute("UPDATE sf_invoices SET invoice_no=? WHERE id=?", (inv_no, inv_id))
+    if prior:
+        inv_no = prior[0]["invoice_no"]
+    else:
+        sale_ref = sale.get("sale_ref") or f"SALE-{sale['id']:04d}"
+        inv_no   = f"INV-{sale_ref}"
+
+    inv_id = execute(
+        "INSERT INTO sf_invoices (sale_id, requested_by, invoice_type, deposit_amount, deposit_pct, invoice_no) "
+        "VALUES (?,?,?,?,?,?)",
+        (sale["id"], requested_by, invoice_type, deposit_amount, deposit_pct, inv_no)
+    )
 
     pct_str    = f"{deposit_pct:g}%"
     type_label = f"Deposit ({pct_str})" if invoice_type == "proforma" else "Final"
@@ -1010,7 +1113,11 @@ def invoice_request(sale_id):
     except (ValueError, TypeError):
         deposit_pct = 50
     deposit_pct = max(1.0, min(100.0, deposit_pct))
-    _, inv_no = _make_invoice(sale, invoice_type, g.user['id'], deposit_pct)
+    try:
+        _, inv_no = _make_invoice(sale, invoice_type, g.user['id'], deposit_pct)
+    except ValueError as e:
+        flash(str(e), "warning")
+        return redirect(url_for("sales_force.sale_detail", sale_id=sale_id))
     pct_str = f"{deposit_pct:g}%"
     label = f"Deposit ({pct_str}) invoice" if invoice_type == 'proforma' else "Invoice"
     flash(f"{label} {inv_no} requested — awaiting admin approval.", "success")
@@ -1038,7 +1145,7 @@ def invoice_view(inv_id):
 
 
 @blueprint.route("/invoices/<int:inv_id>/approve", methods=["POST"])
-@_sf_require("admin")
+@_sf_require("edit")
 def invoice_approve(inv_id):
     inv = query("SELECT * FROM sf_invoices WHERE id=?", (inv_id,))
     if not inv:
@@ -1055,7 +1162,7 @@ def invoice_approve(inv_id):
 
 
 @blueprint.route("/invoices/<int:inv_id>/reject", methods=["POST"])
-@_sf_require("admin")
+@_sf_require("edit")
 def invoice_reject(inv_id):
     inv = query("SELECT * FROM sf_invoices WHERE id=?", (inv_id,))
     if not inv:
@@ -1076,7 +1183,7 @@ def invoice_reject(inv_id):
 
 
 @blueprint.route("/invoices/<int:inv_id>/delete", methods=["POST"])
-@_sf_require("admin")
+@_sf_require("delete")
 def invoice_delete(inv_id):
     inv = query("SELECT * FROM sf_invoices WHERE id=?", (inv_id,))
     if not inv:
