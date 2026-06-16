@@ -293,9 +293,12 @@ def audit_log(request):
     )
     total = AuditLog.objects.count()
 
+    has_next_page = (page*limit) < total
+
     return render(request, "admin/audit_log.html", {
         "entries": entries,
         "total":   total,
         "page":    page,
         "limit":   limit,
+        "has_next_page": has_next_page,
     })
