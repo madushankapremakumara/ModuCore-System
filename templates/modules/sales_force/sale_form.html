@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+{% load sf_tags %}
+{% block title %}{% if action == 'edit' %}Edit Sale{% else %}New Sale{% endif %} — Sales Force{% endblock %}
+
+{% block content %}
+<style>
+.sf-wrap {
+  --c-card:#fff; --c-surf:#f8fafc; --c-text:#0f172a; --c-sub:#475569;
+  --c-muted:#94a3b8; --c-border:#e2e8f0; --c-input:#fff;
+  --c-blue:#2563eb; --c-green:#16a34a; --c-red:#dc2626; --c-amber:#d97706;
+}
+.sf-wrap { color:var(--c-text); }
+.sf-form-card { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; max-width:740px; box-shadow:0 2px 12px rgba(0,0,0,.07); }
+.sf-form-hd   { padding:18px 24px; border-bottom:1px solid var(--c-border); display:flex; align-items:center; gap:10px; }
+.sf-form-hd h3{ margin:0; font-size:16px; font-weight:700; color:var(--c-text); }
+.sf-form-bd   { padding:24px; }
+.sf-form-ft   { padding:14px 24px; border-top:1px solid var(--c-border); display:flex; gap:8px; justify-content:flex-end; }
+.sf-sec       { margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--c-border); }
+.sf-sec:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+.sf-sec-lbl   { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:var(--c-muted); margin-bottom:14px; display:flex; align-items:center; gap:6px; }
+.sf-field     { margin-bottom:14px; }
+.sf-field:last-child { margin-bottom:0; }
+.sf-field label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--c-sub); margin-bottom:5px; }
+.sf-field input,.sf-field textarea,.sf-field select {
+  width:100%; padding:9px 12px; background:var(--c-input); color:var(--c-text);
+  border:1px solid var(--c-border); border-radius:7px; font-size:14px; box-sizing:border-box; transition:.14s;
+}
+.sf-field select option { background:#fff; color:#0f172a; }
+.sf-field input::placeholder,.sf-field textarea::placeholder { color:var(--c-muted); }
+.sf-field input:focus,.sf-field textarea:focus,.sf-field select:focus { outline:none; border-color:var(--c-blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+.sf-field textarea { resize:vertical; min-height:72px; }
+.sf-field .hint { font-size:11px; color:var(--c-muted); margin-top:3px; }
+.req { color:#ef4444; margin-left:2px; }
+.sf-g2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+.sf-g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 12px; }
+@media(max-width:540px){ .sf-g2,.sf-g3 { grid-template-columns:1fr; } }
+
+/* Discount toggle */
+.disc-wrap { display:flex; }
+.disc-wrap input { flex:1; border-radius:7px 0 0 7px !important; border-right:none !important; min-width:0; }
+.disc-toggle { display:flex; flex-shrink:0; border:1px solid var(--c-border); border-radius:0 7px 7px 0; overflow:hidden; background:var(--c-surf); }
+.disc-toggle button { padding:0 12px; font-size:12px; font-weight:700; border:none; cursor:pointer; background:transparent; color:var(--c-muted); transition:.12s; }
+.disc-toggle button.on { background:var(--c-blue); color:#fff; }
+.disc-toggle button:not(.on):hover { background:#e2e8f0; color:var(--c-text); }
+.disc-toggle button:first-child { border-right:1px solid var(--c-border); }
+
+/* Calc box */
+.sf-calc { background:var(--c-surf); border:1px solid var(--c-border); border-radius:10px; padding:14px 16px; margin-top:14px; }
+.sf-calc-ttl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--c-muted); margin-bottom:10px; }
+.sf-calc-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--c-border); font-size:13px; }
+.sf-calc-row:last-child { border-bottom:none; }
+.sf-calc-row .cl { color:var(--c-sub); }
+.sf-calc-row .cv { font-family:monospace; font-weight:600; color:var(--c-text); }
+.sf-calc-row.disc .cv { color:var(--c-red); }
+.sf-calc-row.charges .cv { color:var(--c-amber); }
+.sf-calc-row.grand { padding-top:8px; border-top:2px solid var(--c-border); margin-top:2px; }
+.sf-calc-row.grand .cl { font-weight:700; font-size:14px; color:var(--c-text); }
+.sf-calc-row.grand .cv { font-size:16px; font-weight:700; color:var(--c-blue); }
+
+/* Additional charges */
+.charge-row { display:grid; grid-template-columns:1fr 120px 80px 100px 36px; gap:6px; align-items:center; margin-bottom:8px; }
+@media(max-width:600px){ .charge-row { grid-template-columns:1fr 1fr 36px; } }
+.charge-row input { padding:8px 10px; background:var(--c-input); color:var(--c-text); border:1px solid var(--c-border); border-radius:6px; font-size:13px; width:100%; box-sizing:border-box; }
+.charge-row input:focus { outline:none; border-color:var(--c-blue); }
+.charge-row input::placeholder { color:var(--c-muted); }
+.charge-amt { font-family:monospace; font-size:13px; font-weight:600; color:var(--c-amber); text-align:right; padding:0 4px; white-space:nowrap; }
+.charge-del { width:32px; height:32px; border-radius:6px; border:1px solid #fecaca; background:transparent; cursor:pointer; color:#dc2626; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.charge-del:hover { background:#fef2f2; }
+.charge-hdr { display:grid; grid-template-columns:1fr 120px 80px 100px 36px; gap:6px; margin-bottom:6px; }
+@media(max-width:600px){ .charge-hdr { display:none; } }
+.charge-hdr span { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--c-muted); }
+.charges-total { display:flex; justify-content:flex-end; align-items:center; gap:10px; padding:10px 0 0; border-top:1px solid var(--c-border); margin-top:4px; font-size:13px; }
+.charges-total .lbl { color:var(--c-sub); font-weight:600; }
+.charges-total .val { font-family:monospace; font-weight:700; color:var(--c-amber); }
+
+/* Production image preview */
+.prod-img-preview { display:flex; align-items:center; gap:10px; margin-top:8px; padding:10px; background:var(--c-surf); border:1px solid var(--c-border); border-radius:8px; }
+.prod-img-preview img { width:60px; height:60px; object-fit:cover; border-radius:6px; border:1px solid var(--c-border); }
+.prod-img-preview .inf { flex:1; font-size:12px; color:var(--c-sub); }
+.prod-img-preview a { color:var(--c-blue); text-decoration:none; font-size:11px; font-weight:600; }
+
+/* Manual total */
+#manual-wrap { display:none; margin-top:14px; }
+
+/* Buttons */
+.btn-sf { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:7px; border:none; cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; transition:.14s; white-space:nowrap; }
+.bp { background:var(--c-blue); color:#fff; } .bp:hover { background:#1d4ed8; color:#fff; }
+.bs { background:var(--c-surf); color:var(--c-text); border:1px solid var(--c-border); } .bs:hover { background:#f1f5f9; }
+.btn-add-charge { display:inline-flex; align-items:center; gap:5px; padding:7px 14px; border-radius:7px; border:1.5px dashed var(--c-border); background:transparent; cursor:pointer; font-size:12px; font-weight:600; color:var(--c-muted); transition:.14s; }
+.btn-add-charge:hover { border-color:var(--c-blue); color:var(--c-blue); background:rgba(37,99,235,.04); }
+
+/* Customer search */
+.cs-wrap { position:relative; }
+.cs-drop { position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:300; background:#fff; border:1px solid var(--c-border); border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.1); max-height:220px; overflow-y:auto; display:none; }
+.cs-item { padding:10px 13px; cursor:pointer; border-bottom:1px solid var(--c-border); }
+.cs-item:last-child { border-bottom:none; }
+.cs-item:hover { background:var(--c-surf); }
+.cs-item .n { font-weight:600; font-size:13px; color:var(--c-text); }
+.cs-item .m { font-size:11px; color:var(--c-muted); margin-top:2px; }
+.cs-empty { padding:12px; font-size:13px; color:var(--c-muted); text-align:center; }
+.cs-sel { display:none; align-items:center; gap:10px; margin-top:8px; padding:10px 13px; background:rgba(37,99,235,.06); border:1.5px solid rgba(37,99,235,.25); border-radius:8px; }
+.cs-sel .av { width:30px; height:30px; border-radius:50%; background:var(--c-blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.cs-sel .inf { flex:1; }
+.cs-sel .inf .n { font-weight:600; font-size:13px; color:var(--c-text); }
+.cs-sel .inf .m { font-size:11px; color:var(--c-muted); }
+.cs-sel .clr { background:none; border:none; cursor:pointer; color:var(--c-muted); font-size:16px; padding:0 4px; }
+.cs-sel .clr:hover { color:#ef4444; }
+.cs-hint { font-size:12px; color:var(--c-muted); margin-top:7px; }
+.cs-hint a { color:var(--c-blue); text-decoration:none; font-weight:500; }
+.sf-bc { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--c-muted); margin-bottom:14px; }
+.sf-bc a { text-decoration:none; color:inherit; } .sf-bc a:hover { color:var(--c-blue); }
+</style>
+
+<div class="sf-wrap">
+<div class="sf-bc">
+  <a href="{% url 'sf_index'  %}">Sales Force</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
+  {% if action == 'edit' %}
+  <a href="{% url 'sf_sale_detail' sale.id  %}">{{ sale.sale_ref }}</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i><span>Edit</span>
+  {% else %}<span>New Sale</span>{% endif %}
+</div>
+
+<div class="sf-form-card">
+  <div class="sf-form-hd">
+    <i data-feather="{% if action == 'edit' %}edit-2{% else %}plus-circle{% endif %}"
+       style="width:18px;height:18px;color:var(--c-blue);flex-shrink:0;"></i>
+    <h3>{% if action == 'edit' %}Edit — {{ sale.sale_ref }}{% else %}Create New Sale{% endif %}</h3>
+  </div>
+
+  <form id="sf-form" method="post" enctype="multipart/form-data"
+    action="{% if action == 'edit' %}{% url 'sf_sale_edit' sale.id  %}{% else %}{% url 'sf_sale_add'  %}{% endif %}">
+        {% csrf_token %}
+
+    <div class="sf-form-bd">
+
+      <!-- ── Customer ── -->
+      <div class="sf-sec">
+        <div class="sf-sec-lbl"><i data-feather="user" style="width:11px;height:11px;"></i> Customer</div>
+        <input type="hidden" name="customer_id" id="customer_id" value="{{ form.customer_id }}">
+        <div class="sf-field">
+          <label>Search Existing Customer <span class="req">*</span></label>
+          <div class="cs-wrap">
+            <input type="text" id="cs_inp" placeholder="Type name, phone, email or company…"
+                   autocomplete="off" data-url="{% url 'sf_customer_search' %}">
+            <div class="cs-drop" id="cs_drop"></div>
+          </div>
+          <div class="cs-sel" id="cs_sel">
+            <div class="av" id="cs_av"></div>
+            <div class="inf"><div class="n" id="cs_name"></div><div class="m" id="cs_meta"></div></div>
+            <button type="button" class="clr" onclick="csClear()">✕</button>
+          </div>
+          <p class="cs-hint">No customer yet? <a href="{% url 'sf_customer_add'  %}">Add new →</a></p>
+        </div>
+      </div>
+
+      <!-- ── Sale Details ── -->
+      <div class="sf-sec">
+        <div class="sf-sec-lbl"><i data-feather="file-text" style="width:11px;height:11px;"></i> Sale Details</div>
+        <div class="sf-g2">
+          <div class="sf-field">
+            <label>Sale Name <span class="req">*</span></label>
+            <input type="text" name="name" value="{{ form.name }}" placeholder="e.g. Logo Design Package" required>
+          </div>
+          <div class="sf-field">
+            <label>Type / Category</label>
+            <input type="text" name="item_type" value="{{ form.item_type }}"
+                   placeholder="e.g. Design, Printing" list="type-list">
+            <datalist id="type-list">
+              <option value="Bottom">
+              <option value="Design charge">
+              <option value="Pique 220GSM 65/35 Polyester Cotton (Sri lanka fabric)">
+              <option value="Pique 220GSM 65/35 Polyester Cotton (Pakistan fabric)">
+              <option value="Wetlook S/S">
+              <option value="WetLook L/S">
+              <option value="Baby Pique">
+              <option value="Shorts">
+              <option value="Closehole">
+              <option value="Wrist Band">
+              <option value="Honeycomb full sublimation">
+              <option value="Flag">
+              <option value="Paper Band">
+              <option value="Tyvek Non printed">
+              <option value="Tyvek Printed">
+              <option value="Cap">
+            </datalist>
+          </div>
+        </div>
+        <div class="sf-field">
+          <label>Description</label>
+          <textarea name="description" placeholder="Brief description…">{{ form.description }}</textarea>
+        </div>
+      </div>
+
+      <!-- ── Pricing ── -->
+      <div class="sf-sec">
+        <div class="sf-sec-lbl"><i data-feather="tag" style="width:11px;height:11px;"></i> Pricing</div>
+        <div class="sf-g3">
+          <div class="sf-field">
+            <label>Unit Price ({{ currency }})</label>
+            <input type="number" id="unit_price" name="unit_price" step="0.01" min="0"
+                   value="{{ form.unit_price }}" placeholder="0.00" oninput="sfCalc()">
+            <p class="hint">Price per unit</p>
+          </div>
+          <div class="sf-field">
+            <label>Quantity</label>
+            <input type="number" id="quantity" name="quantity" step="1" min="1"
+                   value="{{ form.quantity|default:1 }}" placeholder="1" oninput="sfCalc()">
+            <p class="hint">Number of units</p>
+          </div>
+          <div class="sf-field">
+            <label>Discount <span id="disc-lbl-type" style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--c-muted);"></span></label>
+            <div class="disc-wrap">
+              <input type="text" id="disc_display" placeholder="e.g. 10% or 5000"
+                     oninput="sfParseDisc(this.value)" autocomplete="off">
+              <div class="disc-toggle">
+                <button type="button" id="btn-pct" class="on" onclick="sfSetDiscType('percent')">%</button>
+                <button type="button" id="btn-fix"        onclick="sfSetDiscType('fixed')">{{ currency }}</button>
+              </div>
+            </div>
+            <input type="hidden" id="discount"      name="discount"      value="{{ form.discount|default:0 }}">
+            <input type="hidden" id="discount_type" name="discount_type" value="{{ form.discount_type|default:'percent' }}">
+          </div>
+        </div>
+
+        <!-- Live breakdown -->
+        <div class="sf-calc" id="sf-calc-box" style="display:none;">
+          <div class="sf-calc-ttl">Price Breakdown</div>
+          <div class="sf-calc-row"><span class="cl">Unit Price × Qty</span><span class="cv" id="calc-sub">{{ currency }} 0.00</span></div>
+          <div class="sf-calc-row disc" id="calc-disc-row"><span class="cl" id="calc-disc-lbl">Discount</span><span class="cv" id="calc-disc-val">− {{ currency }} 0.00</span></div>
+          <div class="sf-calc-row charges" id="calc-charges-row" style="display:none;"><span class="cl">Additional Charges</span><span class="cv" id="calc-charges-val">+ {{ currency }} 0.00</span></div>
+          <div class="sf-calc-row grand"><span class="cl">Grand Total</span><span class="cv" id="calc-grand">{{ currency }} 0.00</span></div>
+        </div>
+
+        <!-- Manual total -->
+        <div id="manual-wrap">
+          <div class="sf-field" style="margin-top:14px;">
+            <label>Total Amount ({{ currency }}) <span class="req">*</span></label>
+            <input type="number" id="total_manual" name="total_amount" step="0.01" min="0"
+                   value="{{ form.total_amount }}" placeholder="Enter total manually">
+            <p class="hint">Fill Unit Price + Quantity above for auto-calculation</p>
+          </div>
+        </div>
+        <input type="hidden" id="total_auto" name="total_amount" value="{{ form.total_amount }}">
+      </div>
+
+      <!-- ── Additional Charges ── -->
+      <div class="sf-sec">
+        <div class="sf-sec-lbl"><i data-feather="plus-square" style="width:11px;height:11px;"></i> Additional Charges</div>
+        <div class="charge-hdr">
+          <span>Description</span><span>Unit Price</span><span>Qty</span><span style="text-align:right;">Amount</span><span></span>
+        </div>
+        <div id="charges-list">
+          {% for c in existing_charges %}
+          <div class="charge-row" id="cr-{{ forloop.counter }}">
+            <input type="text"   name="charges_desc[]"  value="{{ c.description|default:'' }}" placeholder="e.g. Delivery fee">
+            <input type="number" name="charges_price[]" value="{{ c.unit_price }}"  step="0.01" min="0" placeholder="0.00" oninput="sfCalc()">
+            <input type="number" name="charges_qty[]"   value="{{ c.quantity|floatformat:"0" }}" step="1"    min="1"    placeholder="1"   oninput="sfCalc()">
+            <div class="charge-amt">{{ currency }} {{ c.amount|currency_fmt2 }}</div>
+            <button type="button" class="charge-del" onclick="this.closest('.charge-row').remove(); sfCalc();">×</button>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
+          <button type="button" class="btn-add-charge" onclick="addCharge()">
+            <i data-feather="plus" style="width:12px;height:12px;"></i> Add Charge
+          </button>
+          <div class="charges-total">
+            <span class="lbl">Charges Total:</span>
+            <span class="val" id="charges-total-display">{{ currency }} 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Production Module ── -->
+      <div class="sf-sec">
+        <div class="sf-sec-lbl"><i data-feather="cpu" style="width:11px;height:11px;"></i> Production Module</div>
+        <div class="sf-g2">
+          <div class="sf-field">
+            <label>Module Number</label>
+            <input type="text" name="production_module_no"
+                   value="{{ form.production_module_no }}"
+                   placeholder="e.g. MOD-001, PM-2025-05"
+                   id="prod_no_inp">
+            <p class="hint">Used as the image filename when saved</p>
+          </div>
+          <div class="sf-field">
+            <label>Module Image {% if form.production_image %}(replace){% endif %}</label>
+            <input type="file" name="production_image" accept="image/*" id="prod_img_inp"
+                   style="padding:6px 10px;" onchange="previewProdImg(this)">
+            {% if form.production_image %}
+            <div class="prod-img-preview" id="prod-img-preview">
+              <img src="{% url 'sf_prod_image' form.production_image  %}"
+                   alt="Production image" onerror="this.parentElement.style.display='none'">
+              <div class="inf">
+                <strong style="color:var(--c-text);">{{ form.production_module_no }}</strong><br>
+                {{ form.production_image }}<br>
+                <a href="{% url 'sf_prod_image' form.production_image  %}"
+                   target="_blank">View full image ↗</a>
+              </div>
+            </div>
+            {% else %}
+            <div class="prod-img-preview" id="prod-img-preview" style="display:none;">
+              <img id="prod-img-thumb" src="" alt="Preview" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">
+              <div class="inf" id="prod-img-name" style="font-size:12px;color:var(--c-sub);"></div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Status ── -->
+      <div>
+        <div class="sf-sec-lbl" style="margin-bottom:10px;"><i data-feather="circle" style="width:11px;height:11px;"></i> Status</div>
+        <div class="sf-field" style="max-width:260px;">
+          <select name="status_id">
+            <option value="">— No Status —</option>
+            {% for st in statuses %}
+            <option value="{{ st.id }}" {% if form.status_id|stringformat:'s' == st.id|stringformat:'s' %}selected{% endif %}>{{ st.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      {% if action == 'add' %}
+      <!-- ── Deposit invoice option (new sales only) ── -->
+      <div style="margin-top:6px;" id="deposit-wrap">
+        <div style="padding:14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+            <input type="checkbox" name="auto_deposit_invoice" value="1" id="dep-chk"
+                   style="width:16px;height:16px;margin-top:2px;flex-shrink:0;accent-color:#16a34a;"
+                   onchange="document.getElementById('dep-pct-row').style.display=this.checked?'flex':'none'">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:#15803d;">Request Deposit Invoice on creation</div>
+              <div style="font-size:11px;color:#16a34a;margin-top:2px;">
+                Creates a proforma invoice for the percentage you set below.
+                Admin approval required before download.
+              </div>
+            </div>
+          </label>
+          <!-- Percentage input — shown when checkbox is ticked -->
+          <div id="dep-pct-row" style="display:none;align-items:center;gap:8px;margin-top:12px;">
+            <label style="font-size:12px;font-weight:700;color:#15803d;white-space:nowrap;">Deposit %</label>
+            <input type="number" name="deposit_pct" id="dep-pct-inp"
+                   value="50" min="1" max="100" step="1"
+                   style="width:80px;padding:7px 10px;border:1.5px solid #86efac;border-radius:7px;
+                          font-size:14px;font-weight:700;color:#15803d;background:#fff;
+                          text-align:center;"
+                   oninput="document.getElementById('dep-pct-lbl').textContent=this.value">
+            <span style="font-size:13px;font-weight:700;color:#15803d;">%</span>
+            <span style="font-size:12px;color:#16a34a;">
+              = <strong id="dep-pct-lbl">50</strong>% of total will be invoiced
+            </span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="sf-form-ft">
+      <a href="{% url 'sf_index'  %}" class="btn-sf bs">Cancel</a>
+      <button type="submit" class="btn-sf bp">
+        <i data-feather="save" style="width:14px;height:14px;"></i>
+        {% if action == 'edit' %}Save Changes{% else %}Create Sale{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+</div>
+
+<script>
+const CUR = '{{ currency }}';
+const fmt = n => CUR + ' ' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let discValue = parseFloat('{{ form.discount|default:0 }}') || 0;
+let discType  = '{{ form.discount_type|default:"percent" }}';
+let chargeIdx = {{ existing_charges|length }};
+
+/* ── Init discount display ── */
+(function(){
+  if(discValue>0) document.getElementById('disc_display').value = discType==='percent' ? discValue+'%' : String(discValue);
+  sfUpdateDiscBtns();
+  sfCalc();
+})();
+
+/* ── Discount ── */
+function sfParseDisc(raw){
+  const s = raw.trim();
+  if(s.endsWith('%')){ discType='percent'; discValue=parseFloat(s)||0; }
+  else { discValue=parseFloat(s)||0; }
+  sfUpdateDiscBtns(); sfCalc();
+}
+function sfSetDiscType(t){
+  discType=t;
+  const raw=document.getElementById('disc_display').value.replace('%','').trim();
+  discValue=parseFloat(raw)||0;
+  document.getElementById('disc_display').value = (t==='percent'&&discValue>0)?discValue+'%':(discValue>0?String(discValue):'');
+  sfUpdateDiscBtns(); sfCalc();
+}
+function sfUpdateDiscBtns(){
+  document.getElementById('btn-pct').classList.toggle('on', discType==='percent');
+  document.getElementById('btn-fix').classList.toggle('on', discType==='fixed');
+  document.getElementById('disc-lbl-type').textContent = discType==='percent'?'(%)':'('+CUR+')';
+}
+
+/* ── Additional charges ── */
+function addCharge(){
+  chargeIdx++;
+  const row = document.createElement('div');
+  row.className='charge-row'; row.id='cr-'+chargeIdx;
+  row.innerHTML=`
+    <input type="text"   name="charges_desc[]"  placeholder="Description e.g. Delivery fee">
+    <input type="number" name="charges_price[]" placeholder="0.00" step="0.01" min="0" oninput="sfCalc()">
+    <input type="number" name="charges_qty[]"   placeholder="1"    step="1"    min="1"    value="1" oninput="sfCalc()">
+    <div class="charge-amt">–</div>
+    <button type="button" class="charge-del" onclick="this.closest('.charge-row').remove(); sfCalc();">×</button>`;
+  document.getElementById('charges-list').appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function getChargesTotal(){
+  let total=0;
+  document.querySelectorAll('.charge-row').forEach(row=>{
+    const p=parseFloat(row.querySelector('[name="charges_price[]"]').value)||0;
+    const q=parseFloat(row.querySelector('[name="charges_qty[]"]').value)||1;
+    const amt=p*q; total+=amt;
+    const d=row.querySelector('.charge-amt');
+    if(d) d.textContent = p>0 ? fmt(amt) : '–';
+  });
+  return total;
+}
+
+/* ── Main calculator ── */
+function sfCalc(){
+  const up  = parseFloat(document.getElementById('unit_price').value)||0;
+  const qty = parseFloat(document.getElementById('quantity').value)||0;
+  const hasPrice = up>0 && qty>0;
+  const chargesTotal = getChargesTotal();
+  const chargesTotalDisplay = document.getElementById('charges-total-display');
+  if(chargesTotalDisplay) chargesTotalDisplay.textContent = fmt(chargesTotal);
+
+  document.getElementById('discount').value      = discValue;
+  document.getElementById('discount_type').value = discType;
+
+  const manWrap  = document.getElementById('manual-wrap');
+  const calcBox  = document.getElementById('sf-calc-box');
+  const autoHid  = document.getElementById('total_auto');
+  const manInp   = document.getElementById('total_manual');
+
+  if(hasPrice){
+    const sub=up*qty;
+    let dAmt=0;
+    if(discType==='percent') dAmt=sub*Math.min(discValue,100)/100;
+    else dAmt=Math.min(discValue,sub);
+    const baseTotal=sub-dAmt;
+    const grand=baseTotal+chargesTotal;
+
+    document.getElementById('calc-sub').textContent      = fmt(sub);
+    document.getElementById('calc-disc-lbl').textContent = discType==='percent' ? `Discount (${discValue}%)` : 'Discount (fixed)';
+    document.getElementById('calc-disc-val').textContent = '− '+fmt(dAmt);
+    document.getElementById('calc-disc-row').style.opacity = dAmt>0?'1':'.3';
+    const chRow=document.getElementById('calc-charges-row');
+    if(chargesTotal>0){ chRow.style.display='flex'; document.getElementById('calc-charges-val').textContent='+ '+fmt(chargesTotal); }
+    else { chRow.style.display='none'; }
+    document.getElementById('calc-grand').textContent = fmt(grand);
+
+    calcBox.style.display='block'; manWrap.style.display='none';
+    manInp.removeAttribute('name'); autoHid.value=grand.toFixed(2);
+  } else {
+    // Even in manual mode, add charges to whatever the user typed
+    const manVal = parseFloat(manInp&&manInp.value||0)||0;
+    calcBox.style.display='none'; manWrap.style.display='block';
+    manInp.setAttribute('name','total_amount'); autoHid.removeAttribute('name');
+  }
+}
+
+/* ── Production image preview ── */
+function previewProdImg(input){
+  if(!input.files||!input.files[0]) return;
+  const file=input.files[0];
+  const preview=document.getElementById('prod-img-preview');
+  const thumb=document.getElementById('prod-img-thumb');
+  const nameEl=document.getElementById('prod-img-name');
+  if(preview) preview.style.display='flex';
+  if(thumb) thumb.src=URL.createObjectURL(file);
+  if(nameEl) nameEl.textContent=file.name;
+}
+
+/* ── Customer search ── */
+(function(){
+  const inp=document.getElementById('cs_inp'), hid=document.getElementById('customer_id');
+  const drop=document.getElementById('cs_drop'), sel=document.getElementById('cs_sel');
+  const av=document.getElementById('cs_av'), nm=document.getElementById('cs_name'), mt=document.getElementById('cs_meta');
+  const url=inp.dataset.url; let tmr;
+  {% if form.customer_name %}
+  csShow({id:'{{ form.customer_id }}',name:'{{ form.customer_name }}',company:'{{ form.customer_company }}',phone:'{{ form.customer_phone }}'});
+  {% elif preselect_customer %}
+  csShow({id:'{{ preselect_customer.id }}',name:'{{ preselect_customer.name }}',company:'{{ preselect_customer.company|default:'' }}',phone:'{{ preselect_customer.phone|default:'' }}'});
+  {% endif %}
+  inp.addEventListener('input',function(){
+    clearTimeout(tmr); const q=this.value.trim();
+    if(q.length<1){drop.style.display='none';return;}
+    tmr=setTimeout(()=>fetch(`${url}?q=${encodeURIComponent(q)}`).then(r=>r.json()).then(render),260);
+  });
+  function render(items){
+    drop.innerHTML=items.length?items.map(c=>`<div class="cs-item" onclick='csSelect(${JSON.stringify(c).replace(/'/g,"&#39;")})'><div class="n">${c.name}</div><div class="m">${[c.company,c.phone,c.email].filter(Boolean).join(' · ')}</div></div>`).join(''):'<div class="cs-empty">No customers found</div>';
+    drop.style.display='block';
+  }
+  window.csSelect=c=>{hid.value=c.id;csShow(c);drop.style.display='none';inp.value='';};
+  window.csShow=c=>{av.textContent=c.name.charAt(0).toUpperCase();nm.textContent=c.name;mt.textContent=[c.company,c.phone].filter(Boolean).join(' · ');hid.value=c.id;sel.style.display='flex';inp.style.display='none';};
+  window.csClear=()=>{hid.value='';sel.style.display='none';inp.style.display='';inp.value='';inp.focus();};
+  document.addEventListener('click',e=>{if(!e.target.closest('.cs-wrap'))drop.style.display='none';});
+})();
+
+if(typeof feather!=='undefined') feather.replace();
+</script>
+{% endblock %}

@@ -1,0 +1,136 @@
+"""
+modules/sales_force/views/admin_views.py
+Status management and bank accounts — admin-only views.
+"""
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.db.models import Max
+
+from core.decorators import require_permission
+from modules.sales_force.models import SfStatus, SfBankAccount, SfPayment, CURRENCY
+from modules.sales_force.helpers import sf_unread
+
+
+# ── Bank accounts ─────────────────────────────────────────────────────────────
+
+@require_permission("sales_force", "admin")
+def admin_banks(request):
+    banks = SfBankAccount.objects.order_by("bank_name")
+    return render(request, "modules/sales_force/admin_banks.html", {
+        "banks":  banks,
+        "unread": sf_unread(request.user.id),
+    })
+
+
+@require_permission("sales_force", "admin")
+def bank_add(request):
+    if request.method == "POST":
+        bank_name = request.POST.get("bank_name", "").strip()
+        if not bank_name:
+            messages.error(request, "Bank name is required.")
+            return redirect("/m/sales_force/admin/banks/")
+        SfBankAccount.objects.create(
+            bank_name    = bank_name,
+            account_name = request.POST.get("account_name", "").strip(),
+            account_no   = request.POST.get("account_no", "").strip(),
+            branch       = request.POST.get("branch", "").strip(),
+            added_by     = request.user,
+        )
+        messages.success(request, f"Bank account '{bank_name}' added.")
+    return redirect("/m/sales_force/admin/banks/")
+
+
+@require_permission("sales_force", "admin")
+def bank_toggle(request, bid):
+    if request.method == "POST":
+        bank = get_object_or_404(SfBankAccount, pk=bid)
+        bank.is_active = not bank.is_active
+        bank.save(update_fields=["is_active"])
+        verb = "activated" if bank.is_active else "deactivated"
+        messages.success(request, f"Bank account {verb}.")
+    return redirect("/m/sales_force/admin/banks/")
+
+
+@require_permission("sales_force", "admin")
+def bank_delete(request, bid):
+    if request.method == "POST":
+        bank = get_object_or_404(SfBankAccount, pk=bid)
+        if SfPayment.objects.filter(bank_account=bank).exists():
+            messages.error(request, "Cannot delete: this account is linked to existing payments.")
+        else:
+            bank.delete()
+            messages.warning(request, "Bank account deleted.")
+    return redirect("/m/sales_force/admin/banks/")
+
+
+# ── Statuses ──────────────────────────────────────────────────────────────────
+
+@require_permission("sales_force", "admin")
+def admin_statuses(request):
+    statuses = SfStatus.objects.order_by("order_index")
+    return render(request, "modules/sales_force/admin_statuses.html", {"statuses": statuses})
+
+
+@require_permission("sales_force", "admin")
+def status_add(request):
+    if request.method == "POST":
+        name  = request.POST.get("name", "").strip()
+        color = request.POST.get("color", "#6c757d").strip()
+        if not name:
+            messages.error(request, "Status name is required.")
+            return redirect("/m/sales_force/admin/statuses/")
+        if SfStatus.objects.filter(name=name).exists():
+            messages.error(request, f"'{name}' already exists.")
+            return redirect("/m/sales_force/admin/statuses/")
+        max_order = SfStatus.objects.aggregate(m=Max("order_index"))["m"] or 0
+        SfStatus.objects.create(name=name, color=color, order_index=max_order + 1, is_system=False)
+        messages.success(request, f"Status '{name}' added.")
+    return redirect("/m/sales_force/admin/statuses/")
+
+
+@require_permission("sales_force", "admin")
+def status_edit(request, sid):
+    if request.method == "POST":
+        st    = get_object_or_404(SfStatus, pk=sid)
+        name  = request.POST.get("name", "").strip()
+        color = request.POST.get("color", "#6c757d").strip()
+        if not name:
+            messages.error(request, "Status name is required.")
+            return redirect("/m/sales_force/admin/statuses/")
+        if SfStatus.objects.filter(name=name).exclude(pk=sid).exists():
+            messages.error(request, f"'{name}' already exists.")
+            return redirect("/m/sales_force/admin/statuses/")
+        st.name  = name
+        st.color = color
+        st.save(update_fields=["name", "color"])
+        messages.success(request, f"Status updated to '{name}'.")
+    return redirect("/m/sales_force/admin/statuses/")
+
+
+@require_permission("sales_force", "admin")
+def status_move(request, sid):
+    if request.method == "POST":
+        direction = request.POST.get("direction", "up")
+        cur = get_object_or_404(SfStatus, pk=sid)
+        if direction == "up":
+            nb = SfStatus.objects.filter(order_index__lt=cur.order_index).order_by("-order_index").first()
+        else:
+            nb = SfStatus.objects.filter(order_index__gt=cur.order_index).order_by("order_index").first()
+        if nb:
+            cur.order_index, nb.order_index = nb.order_index, cur.order_index
+            SfStatus.objects.bulk_update([cur, nb], ["order_index"])
+    return redirect("/m/sales_force/admin/statuses/")
+
+
+@require_permission("sales_force", "admin")
+def status_delete(request, sid):
+    if request.method == "POST":
+        st = get_object_or_404(SfStatus, pk=sid)
+        if st.is_system:
+            messages.error(request, "Built-in statuses cannot be deleted.")
+        elif st.sales.exists():
+            messages.error(request, "Cannot delete: status is in use.")
+        else:
+            st.delete()
+            messages.warning(request, "Status deleted.")
+    return redirect("/m/sales_force/admin/statuses/")

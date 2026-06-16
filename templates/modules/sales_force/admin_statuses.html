@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% load sf_tags %}
+{% block title %}Manage Statuses — Sales Force{% endblock %}
+
+{% block content %}
+<style>
+.sf-wrap {
+  --c-card:   var(--card-bg, #1e2532);
+  --c-surf:   var(--surface-alt, rgba(255,255,255,.04));
+  --c-text:   var(--text-primary, #e2e8f0);
+  --c-muted:  var(--text-muted, #94a3b8);
+  --c-border: var(--border-color, rgba(255,255,255,.1));
+  --c-input:  var(--input-bg, rgba(255,255,255,.07));
+  --c-hover:  var(--hover-bg, rgba(255,255,255,.05));
+  --c-blue:   #3b82f6;
+  --c-green:  #22c55e;
+  --c-red:    #f87171;
+}
+.sf-wrap { color: var(--c-text); }
+
+.sf-card { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.15); margin-bottom:20px; }
+.sf-card-header { display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid var(--c-border); }
+.sf-card-header h3 { margin:0; font-size:14px; font-weight:600; color:var(--c-text); }
+
+/* Table */
+.sf-table { width:100%; border-collapse:collapse; }
+.sf-table th { text-align:left; padding:10px 16px; font-size:10px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--c-muted); border-bottom:1px solid var(--c-border); white-space:nowrap; }
+.sf-table td { padding:12px 16px; border-bottom:1px solid var(--c-border); font-size:13px; vertical-align:middle; color:var(--c-text); }
+.sf-table tr.data-row:last-of-type td,
+.sf-table tr.edit-row:last-of-type td { border-bottom:none; }
+.sf-table tbody tr.data-row:hover td { background:var(--c-hover); }
+
+/* Edit row */
+.sf-table tr.edit-row td {
+  background:rgba(59,130,246,.06);
+  border-left:3px solid var(--c-blue);
+  padding:16px;
+}
+
+/* Badge */
+.sf-badge { display:inline-block; padding:4px 13px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; letter-spacing:.2px; }
+
+/* Lock label */
+.sf-lock { display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--c-muted); }
+
+/* Order buttons */
+.sf-order { display:flex; flex-direction:column; gap:2px; }
+.sf-order button {
+  background:var(--c-surf); border:1px solid var(--c-border); border-radius:5px;
+  cursor:pointer; padding:3px 8px; font-size:11px; color:var(--c-muted);
+  line-height:1.3; transition:.12s;
+}
+.sf-order button:hover:not(:disabled) { background:rgba(59,130,246,.15); border-color:rgba(59,130,246,.4); color:var(--c-blue); }
+.sf-order button:disabled { opacity:.25; cursor:default; }
+
+/* Inline edit grid */
+.edit-grid { display:grid; grid-template-columns:1fr 80px auto; gap:12px; align-items:flex-end; }
+@media(max-width:560px){ .edit-grid { grid-template-columns:1fr; } }
+.edit-grid label { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--c-muted); margin-bottom:5px; }
+.edit-grid input[type=text] {
+  width:100%; padding:9px 11px;
+  background:var(--c-input); color:var(--c-text);
+  border:1px solid var(--c-border); border-radius:7px; font-size:13px; box-sizing:border-box;
+}
+.edit-grid input[type=text]::placeholder { color:var(--c-muted); opacity:.7; }
+.edit-grid input[type=text]:focus { outline:none; border-color:var(--c-blue); box-shadow:0 0 0 3px rgba(59,130,246,.18); }
+.edit-grid input[type=color] { width:100%; height:38px; padding:2px 4px; border:1px solid var(--c-border); border-radius:7px; cursor:pointer; background:var(--c-input); }
+
+/* Add grid */
+.add-grid { display:grid; grid-template-columns:1fr 88px auto; gap:12px; align-items:flex-end; }
+@media(max-width:540px){ .add-grid { grid-template-columns:1fr; } }
+.add-grid label { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--c-muted); margin-bottom:5px; }
+.add-grid input[type=text] {
+  width:100%; padding:10px 13px;
+  background:var(--c-input); color:var(--c-text);
+  border:1px solid var(--c-border); border-radius:7px; font-size:14px; box-sizing:border-box;
+}
+.add-grid input[type=text]::placeholder { color:var(--c-muted); opacity:.7; }
+.add-grid input[type=text]:focus { outline:none; border-color:var(--c-blue); box-shadow:0 0 0 3px rgba(59,130,246,.18); }
+.add-grid input[type=color] { width:100%; height:42px; padding:2px 4px; border:1px solid var(--c-border); border-radius:7px; cursor:pointer; }
+
+/* Buttons */
+.btn-sf { display:inline-flex; align-items:center; gap:5px; padding:8px 16px; border-radius:7px; border:none; cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; transition:.15s; white-space:nowrap; }
+.btn-primary  { background:var(--c-blue);  color:#fff; } .btn-primary:hover  { filter:brightness(1.12); color:#fff; }
+.btn-success  { background:var(--c-green); color:#fff; } .btn-success:hover  { filter:brightness(.9);  color:#fff; }
+.btn-danger   { background:transparent; color:var(--c-red); border:1px solid rgba(248,113,113,.3); }
+.btn-danger:hover   { background:rgba(248,113,113,.1); }
+.btn-secondary{ background:var(--c-surf); color:var(--c-text); border:1px solid var(--c-border); } .btn-secondary:hover { background:var(--c-hover); }
+.btn-sm { padding:4px 10px; font-size:12px; }
+
+/* Info notice */
+.sf-notice {
+  border-left:3px solid var(--c-blue); padding:12px 16px;
+  background:rgba(59,130,246,.08); border-radius:0 8px 8px 0;
+  font-size:13px; color:var(--c-text); line-height:1.6;
+  display:flex; gap:10px; align-items:flex-start; margin-bottom:20px;
+}
+.sf-notice i { flex-shrink:0; color:var(--c-blue); margin-top:1px; }
+
+.sf-breadcrumb { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; color:var(--c-muted); }
+.sf-breadcrumb a { text-decoration:none; color:inherit; } .sf-breadcrumb a:hover { color:var(--c-blue); }
+</style>
+
+<div class="sf-wrap">
+
+<div class="sf-breadcrumb">
+  <a href="{% url 'sf_index'  %}">Sales Force</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
+  <span>Manage Statuses</span>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <h2 style="margin:0;font-size:21px;font-weight:700;color:var(--c-text);">Sale Statuses</h2>
+  <div style="display:flex;gap:8px;">
+    <a href="{% url 'sf_admin_banks'  %}" class="btn-sf btn-secondary btn-sm">
+      <i data-feather="credit-card" style="width:12px;height:12px;"></i> Bank Accounts
+    </a>
+    <a href="{% url 'sf_index'  %}" class="btn-sf btn-secondary btn-sm">
+      <i data-feather="arrow-left" style="width:13px;height:13px;"></i> Back to Sales
+    </a>
+  </div>
+</div>
+
+<div class="sf-notice">
+  <i data-feather="info" style="width:15px;height:15px;"></i>
+  <div>
+    <strong>Built-in statuses (🔒)</strong> can have their name and colour edited but cannot be deleted.
+    Use <strong>▲ ▼</strong> to reorder. Custom statuses can only be deleted when no sales are using them.
+  </div>
+</div>
+
+<!-- Status table -->
+<div class="sf-card">
+  <div class="sf-card-header">
+    <h3>All Statuses <span style="font-weight:400;color:var(--c-muted);">({{ statuses|length }})</span></h3>
+  </div>
+  <table class="sf-table">
+    <thead>
+      <tr>
+        <th style="width:42px;">Order</th>
+        <th>Preview</th>
+        <th>Name</th>
+        <th>Colour</th>
+        <th>Type</th>
+        <th style="text-align:right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for st in statuses %}
+      <!-- Data row -->
+      <tr class="data-row" id="row-{{ st.id }}">
+        <td>
+          <div class="sf-order">
+            <form method="post" action="{% url 'sf_status_move' st.id  %}">
+        {% csrf_token %}
+              <input type="hidden" name="direction" value="up">
+              <button type="submit" {% if forloop.first %}disabled{% endif %} title="Move up">▲</button>
+            </form>
+            <form method="post" action="{% url 'sf_status_move' st.id  %}">
+        {% csrf_token %}
+              <input type="hidden" name="direction" value="down">
+              <button type="submit" {% if forloop.last %}disabled{% endif %} title="Move down">▼</button>
+            </form>
+          </div>
+        </td>
+        <td>
+          <span class="sf-badge" style="background:{{ st.color }};">{{ st.name }}</span>
+        </td>
+        <td style="font-weight:600;color:var(--c-text);">{{ st.name }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span style="display:inline-block;width:22px;height:22px;border-radius:5px;background:{{ st.color }};border:1px solid rgba(255,255,255,.15);flex-shrink:0;"></span>
+            <span style="font-family:monospace;font-size:12px;color:var(--c-muted);">{{ st.color }}</span>
+          </div>
+        </td>
+        <td>
+          {% if st.is_system %}
+          <span class="sf-lock">
+            <i data-feather="lock" style="width:11px;height:11px;"></i> Built-in
+          </span>
+          {% else %}
+          <span style="font-size:11px;color:var(--c-green);font-weight:600;">Custom</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex;gap:6px;align-items:center;">
+            <button type="button" class="btn-sf btn-secondary btn-sm"
+                    onclick="sfEditOpen({{ st.id }})">
+              <i data-feather="edit-2" style="width:12px;height:12px;"></i> Edit
+            </button>
+            {% if not st.is_system %}
+            <form method="post" action="{% url 'sf_status_delete' st.id  %}"
+                  onsubmit="return confirm('Delete \'{{ st.name }}\'? This cannot be undone.');">
+        {% csrf_token %}
+              <button type="submit" class="btn-sf btn-danger btn-sm">
+                <i data-feather="trash-2" style="width:12px;height:12px;"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+
+      <!-- Inline edit row (hidden) -->
+      <tr class="edit-row" id="edit-{{ st.id }}" style="display:none;">
+        <td colspan="6">
+          <form method="post" action="{% url 'sf_status_edit' st.id  %}">
+        {% csrf_token %}
+            <div class="edit-grid">
+              <div>
+                <label>Status Name *</label>
+                <input type="text" name="name" id="en-{{ st.id }}"
+                       value="{{ st.name }}" required placeholder="Status name">
+              </div>
+              <div>
+                <label>Colour</label>
+                <input type="color" name="color" id="ec-{{ st.id }}" value="{{ st.color }}">
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="submit" class="btn-sf btn-success btn-sm">
+                  <i data-feather="check" style="width:13px;height:13px;"></i> Save
+                </button>
+                <button type="button" class="btn-sf btn-secondary btn-sm"
+                        onclick="sfEditClose({{ st.id }})">Cancel</button>
+              </div>
+            </div>
+            <!-- Live preview -->
+            <div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+              <span style="font-size:11px;color:var(--c-muted);text-transform:uppercase;letter-spacing:.5px;">Preview:</span>
+              <span class="sf-badge" id="eprev-{{ st.id }}" style="background:{{ st.color }};">{{ st.name }}</span>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Add new status -->
+<div class="sf-card">
+  <div class="sf-card-header">
+    <h3><i data-feather="plus-circle" style="width:14px;height:14px;vertical-align:middle;margin-right:6px;color:var(--c-green);"></i>Add Custom Status</h3>
+  </div>
+  <div style="padding:20px 24px;">
+    <form method="post" action="{% url 'sf_status_add'  %}">
+        {% csrf_token %}
+      <div class="add-grid">
+        <div>
+          <label>Status Name *</label>
+          <input type="text" name="name" id="new-name"
+                 placeholder="e.g. On Hold, Revision, Delivered…" required>
+        </div>
+        <div>
+          <label>Colour</label>
+          <input type="color" name="color" id="new-color" value="#6366f1">
+        </div>
+        <div>
+          <label style="visibility:hidden;">Add</label>
+          <button type="submit" class="btn-sf btn-primary" style="width:100%;justify-content:center;">
+            <i data-feather="plus" style="width:14px;height:14px;"></i> Add
+          </button>
+        </div>
+      </div>
+      <!-- Live preview for new status -->
+      <div style="margin-top:14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:11px;color:var(--c-muted);text-transform:uppercase;letter-spacing:.5px;">Preview:</span>
+        <span class="sf-badge" id="new-preview" style="background:#6366f1;">New Status</span>
+      </div>
+      <p style="font-size:12px;color:var(--c-muted);margin:10px 0 0;">
+        New statuses are appended after existing ones and appear immediately in all dropdowns and status tabs.
+      </p>
+    </form>
+  </div>
+</div>
+
+</div><!-- /sf-wrap -->
+
+<script>
+/* ── Edit row toggle ── */
+function sfEditOpen(id) {
+  document.querySelectorAll('.edit-row').forEach(r => r.style.display = 'none');
+  document.getElementById('edit-' + id).style.display = 'table-row';
+  document.getElementById('en-' + id).focus();
+  // Wire up live preview for this row
+  const nameIn  = document.getElementById('en-' + id);
+  const colorIn = document.getElementById('ec-' + id);
+  const prev    = document.getElementById('eprev-' + id);
+  const update  = () => {
+    prev.textContent       = nameIn.value  || 'Preview';
+    prev.style.background  = colorIn.value;
+  };
+  nameIn.addEventListener('input',  update);
+  colorIn.addEventListener('input', update);
+}
+function sfEditClose(id) {
+  document.getElementById('edit-' + id).style.display = 'none';
+}
+
+/* ── New status live preview ── */
+const newName  = document.getElementById('new-name');
+const newColor = document.getElementById('new-color');
+const newPrev  = document.getElementById('new-preview');
+if(newName && newColor && newPrev){
+  const upd = () => {
+    newPrev.textContent      = newName.value  || 'New Status';
+    newPrev.style.background = newColor.value;
+  };
+  newName.addEventListener('input',  upd);
+  newColor.addEventListener('input', upd);
+}
+
+if(typeof feather !== 'undefined') feather.replace();
+</script>
+{% endblock %}

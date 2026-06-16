@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load sf_tags %}
+{% block title %}Finished Sales — Sales Force{% endblock %}
+{% block content %}
+<style>
+.sf-wrap{--c-card:#fff;--c-surf:#f8fafc;--c-text:#0f172a;--c-sub:#475569;--c-muted:#94a3b8;--c-border:#e2e8f0;--c-input:#fff;--c-blue:#2563eb;--c-green:#16a34a;--c-red:#dc2626;--c-amber:#d97706;}
+.sf-wrap{color:var(--c-text);}
+.sf-nav{display:flex;gap:4px;margin-bottom:22px;border-bottom:2px solid var(--c-border);padding-bottom:0;}
+.sf-nav a{padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:var(--c-muted);border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;transition:.15s;display:flex;align-items:center;gap:6px;}
+.sf-nav a:hover{color:var(--c-text);background:var(--c-surf);}
+.sf-nav a.active{color:var(--c-blue);border-bottom-color:var(--c-blue);}
+.sf-card{background:var(--c-card);border:1px solid var(--c-border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:16px;}
+.sf-card-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--c-border);flex-wrap:wrap;gap:10px;}
+.sf-card-hd h3{margin:0;font-size:14px;font-weight:700;color:var(--c-text);}
+.sf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media(max-width:1000px){.sf-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.sf-grid{grid-template-columns:1fr;gap:8px;}}
+.sf-sale-card{background:var(--c-card);border:1px solid var(--c-border);border-top:3px solid #343a40;border-radius:10px;padding:12px 14px 10px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .16s,box-shadow .16s;-webkit-tap-highlight-color:transparent;}
+.sf-sale-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1);}
+.sc-top{display:flex;justify-content:space-between;margin-bottom:6px;}
+.sc-ref{font-family:monospace;font-size:10px;font-weight:700;color:var(--c-muted);}
+.sc-date{font-size:10px;color:var(--c-muted);}
+.sc-name{font-size:14px;font-weight:700;color:var(--c-text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sc-cust{font-size:12px;color:var(--c-sub);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sc-div{height:1px;background:var(--c-border);margin-bottom:10px;}
+.sc-amts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;}
+.sc-a .al{font-size:9px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;color:var(--c-muted);margin-bottom:2px;}
+.sc-a .av{font-size:12px;font-weight:700;font-family:monospace;color:var(--c-text);}
+.sc-a.tot .av{color:var(--c-blue);}.sc-a.pad .av{color:var(--c-green);}
+.sc-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;}
+.sc-badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;color:#fff;}
+.btn-sf{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:600;text-decoration:none;transition:.14s;}
+.bp{background:var(--c-blue);color:#fff;}.bp:hover{background:#1d4ed8;color:#fff;}
+.bs{background:var(--c-surf);color:var(--c-sub);border:1px solid var(--c-border);}.bs:hover{background:#f1f5f9;}
+.sf-search-inp{padding:7px 10px 7px 30px;background:var(--c-card);color:var(--c-text);border:1px solid var(--c-border);border-radius:7px;font-size:13px;width:200px;}
+.sf-empty{text-align:center;padding:52px;background:var(--c-card);border:1px solid var(--c-border);border-radius:12px;}
+.sf-empty h3{margin:14px 0 6px;font-size:16px;font-weight:700;color:var(--c-text);}
+.sf-empty p{margin:0;font-size:13px;color:var(--c-muted);}
+.notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;background:#dc2626;color:#fff;border-radius:9px;font-size:10px;font-weight:800;margin-left:4px;}
+</style>
+<div class="sf-wrap">
+<div class="sf-nav">
+  <a href="{% url 'sf_index' %}"><i data-feather="briefcase" style="width:13px;height:13px;"></i> Sales</a>
+  <a href="{% url 'sf_customers' %}"><i data-feather="users" style="width:13px;height:13px;"></i> Customers</a>
+  <a href="{% url 'sf_finished' %}" class="active"><i data-feather="check-circle" style="width:13px;height:13px;"></i> Finished</a>
+  <a href="{% url 'sf_leaderboard' %}"><i data-feather="bar-chart-2" style="width:13px;height:13px;"></i> Leaderboard</a>
+  <a href="{% url 'sf_invoices' %}"><i data-feather="file-text" style="width:13px;height:13px;"></i> Invoices{% if unread > 0 %}<span class="notif-badge">{{ unread }}</span>{% endif %}</a>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+  <div><h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Finished Sales</h2>
+  <p style="margin:0;font-size:13px;color:var(--c-muted);">Completed orders</p></div>
+</div>
+<div class="sf-card">
+  <div class="sf-card-hd">
+    <h3>{{ sales|length }} sale{{ sales|length|pluralize }}</h3>
+    <form method="get" style="display:flex;gap:8px;align-items:center;position:relative;">
+      <input class="sf-search-inp" type="text" name="q" value="{{ search }}" placeholder="Search…">
+      <button type="submit" class="btn-sf bs" style="padding:7px 10px;"><i data-feather="search" style="width:13px;height:13px;"></i></button>
+      {% if search %}<a href="{% url 'sf_finished' %}" class="btn-sf bs" style="padding:7px 10px;">✕</a>{% endif %}
+    </form>
+  </div>
+  <div style="padding:16px;">
+    {% if sales %}
+    <div class="sf-grid">
+      {% for sale in sales %}
+      {% pct_of sale.paid_amount sale.total_amount as pct %}
+      <a href="{% url 'sf_sale_detail' sale.id %}" class="sf-sale-card">
+        <div class="sc-top"><span class="sc-ref">{{ sale.sale_ref|default:'—' }}</span><span class="sc-date">{{ sale.updated_at|date:"Y-m-d" }}</span></div>
+        <div class="sc-name">{{ sale.name }}</div>
+        <div class="sc-cust">{{ sale.customer.name|default:'No customer' }}{% if sale.customer.company %} · {{ sale.customer.company }}{% endif %}</div>
+        <div class="sc-div"></div>
+        <div class="sc-amts">
+          <div class="sc-a tot"><div class="al">Total</div><div class="av">{{ sale.total_amount|currency_fmt }}</div></div>
+          <div class="sc-a pad"><div class="al">Paid</div><div class="av">{{ sale.paid_amount|currency_fmt }}</div></div>
+          <div class="sc-a"><div class="al">Balance</div><div class="av">{{ sale.balance|currency_fmt }}</div></div>
+        </div>
+        <div class="sc-foot">
+          <span style="font-size:10px;color:var(--c-muted);">{% if is_manager %}{{ sale.assigned_to.username|default:'—' }}{% else %}{{ pct|floatformat:0 }}% collected{% endif %}</span>
+          <span class="sc-badge" style="background:#343a40;">Finished</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sf-empty">
+      <i data-feather="check-circle" style="width:44px;height:44px;opacity:.15;display:block;margin:0 auto;"></i>
+      <h3>No finished sales{% if search %} matching "{{ search }}"{% endif %}</h3>
+      <p>Completed sales will appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</div>
+<script>if(typeof feather!=='undefined')feather.replace();</script>
+{% endblock %}
