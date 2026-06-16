@@ -1,0 +1,850 @@
+{% extends "base.html" %}
+{% load sf_tags %}
+{% block title %}{{ sale.sale_ref }} — Sales Force{% endblock %}
+
+{% block content %}
+<style>
+.sf-wrap {
+  --c-card:   var(--card-bg, #1e2532);
+  --c-surf:   var(--surface-alt, rgba(255,255,255,.04));
+  --c-text:   var(--text-primary, #e2e8f0);
+  --c-muted:  var(--text-muted, #94a3b8);
+  --c-border: var(--border-color, rgba(255,255,255,.1));
+  --c-input:  var(--input-bg, rgba(255,255,255,.07));
+  --c-hover:  var(--hover-bg, rgba(255,255,255,.05));
+  --c-blue:   #3b82f6;
+  --c-green:  #22c55e;
+  --c-red:    #f87171;
+}
+.sf-wrap { color: var(--c-text); }
+
+/* ── Grid ── */
+.sf-detail-grid { display:grid; grid-template-columns:1fr 320px; gap:18px; align-items:start; }
+@media(max-width:860px){ .sf-detail-grid { grid-template-columns:1fr; } }
+
+/* ── Cards ── */
+.sf-card { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.15); margin-bottom:16px; }
+.sf-card-header { display:flex; justify-content:space-between; align-items:center; padding:13px 18px; border-bottom:1px solid var(--c-border); }
+.sf-card-header h4 { margin:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--c-muted); display:flex; align-items:center; gap:6px; }
+.sf-card-body { padding:18px; }
+
+/* ── Sale hero card ── */
+.sf-hero { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; padding:22px 24px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+.sf-badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; letter-spacing:.2px; }
+
+/* ── Amount boxes ── */
+.sf-amounts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:20px; }
+.sf-abox {
+  padding:14px 16px; border-radius:10px; text-align:center;
+  background:var(--c-surf);
+  border:1px solid var(--c-border);
+  border-top:3px solid var(--c-border);
+}
+.sf-abox .al { font-size:10px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--c-muted); margin-bottom:6px; }
+.sf-abox .av { font-size:19px; font-weight:700; font-family:monospace; color:var(--c-text); line-height:1.1; }
+.sf-abox .as { font-size:11px; color:var(--c-muted); margin-top:3px; }
+.sf-abox.ab-blue  { border-top-color:var(--c-blue);  } .sf-abox.ab-blue  .av { color:var(--c-blue);  }
+.sf-abox.ab-green { border-top-color:var(--c-green); } .sf-abox.ab-green .av { color:var(--c-green); }
+.sf-abox.ab-red   { border-top-color:var(--c-red);   } .sf-abox.ab-red   .av { color:var(--c-red);   }
+.sf-abox.ab-zero  { border-top-color:var(--c-green); } .sf-abox.ab-zero  .av { color:var(--c-green); }
+
+/* ── Progress bar ── */
+.sf-prog { height:7px; background:rgba(255,255,255,.08); border-radius:4px; margin-top:16px; overflow:hidden; }
+.sf-prog-bar { height:100%; background:var(--c-green); border-radius:4px; transition:width .5s cubic-bezier(.4,0,.2,1); }
+.sf-prog-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--c-muted); margin-top:5px; }
+
+/* ── Tables ── */
+.sf-table { width:100%; border-collapse:collapse; }
+.sf-table th { text-align:left; padding:9px 12px; font-size:10px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--c-muted); border-bottom:1px solid var(--c-border); white-space:nowrap; }
+.sf-table td { padding:11px 12px; border-bottom:1px solid var(--c-border); font-size:13px; vertical-align:middle; color:var(--c-text); }
+.sf-table tr:last-child td { border-bottom:none; }
+.sf-table tbody tr:hover td { background:var(--c-hover); }
+
+/* ── Info list (right sidebar) ── */
+.sf-info { list-style:none; margin:0; padding:0; }
+.sf-info li { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--c-border); font-size:13px; }
+.sf-info li:last-child { border-bottom:none; }
+.sf-info .k { color:var(--c-muted); font-size:12px; flex-shrink:0; padding-top:1px; }
+.sf-info .v { font-weight:600; text-align:right; color:var(--c-text); word-break:break-all; }
+
+/* ── Inline forms ── */
+.sf-iform label { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--c-muted); margin-bottom:5px; }
+.sf-iform input, .sf-iform textarea, .sf-iform select {
+  width:100%; padding:8px 11px;
+  background:var(--c-input); color:var(--c-text);
+  border:1px solid var(--c-border); border-radius:7px;
+  font-size:13px; box-sizing:border-box; transition:.15s;
+}
+.sf-iform input::placeholder, .sf-iform textarea::placeholder { color:var(--c-muted); opacity:.7; }
+.sf-iform input:focus, .sf-iform textarea:focus, .sf-iform select:focus { outline:none; border-color:var(--c-blue); box-shadow:0 0 0 3px rgba(59,130,246,.18); }
+.sf-iform select option { background:var(--c-card,#1e2532); color:var(--c-text,#e2e8f0); }
+.sf-iform textarea { resize:vertical; }
+.sf-frow { margin-bottom:10px; }
+.sf-fgrid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media(max-width:540px){ .sf-fgrid2 { grid-template-columns:1fr; } }
+
+/* ── Notes timeline ── */
+.sf-note { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--c-border); }
+.sf-note:last-child { border-bottom:none; padding-bottom:0; }
+.sf-note-dot { width:8px; height:8px; border-radius:50%; background:var(--c-blue); flex-shrink:0; margin-top:5px; }
+.sf-note-body { flex:1; }
+.sf-note-meta { font-size:11px; color:var(--c-muted); margin-bottom:4px; }
+.sf-note-text { font-size:13px; line-height:1.6; white-space:pre-wrap; color:var(--c-text); }
+
+/* ── Buttons ── */
+.btn-sf { display:inline-flex; align-items:center; gap:5px; padding:8px 16px; border-radius:7px; border:none; cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; transition:.15s; white-space:nowrap; }
+.btn-primary  { background:var(--c-blue);  color:#fff; } .btn-primary:hover  { filter:brightness(1.12); color:#fff; }
+.btn-success  { background:var(--c-green); color:#fff; } .btn-success:hover  { filter:brightness(.9);  color:#fff; }
+.btn-danger   { background:transparent; color:var(--c-red); border:1px solid rgba(248,113,113,.35); }
+.btn-danger   { background:transparent; color:var(--c-red); border:1px solid rgba(248,113,113,.35); }
+.btn-danger:hover   { background:rgba(248,113,113,.12); }
+.btn-secondary{ background:var(--c-surf); color:var(--c-text); border:1px solid var(--c-border); } .btn-secondary:hover { background:var(--c-hover); }
+.btn-sm { padding:4px 10px; font-size:12px; }
+.btn-icon { padding:5px 8px; }
+.btn-full { width:100%; justify-content:center; }
+
+/* ── Fully paid banner ── */
+.sf-paid-banner { padding:13px 18px; background:rgba(34,197,94,.1); border-top:1px solid var(--c-border); text-align:center; font-size:13px; font-weight:600; color:var(--c-green); display:flex; align-items:center; justify-content:center; gap:6px; }
+
+/* ── Empty ── */
+.sf-empty-sm { text-align:center; padding:26px; color:var(--c-muted); font-size:13px; }
+
+.sf-breadcrumb { display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:13px; color:var(--c-muted); }
+.sf-breadcrumb a { text-decoration:none; color:inherit; } .sf-breadcrumb a:hover { color:var(--c-blue); }
+</style>
+
+<div class="sf-wrap">
+
+<!-- Nav -->
+<div style="display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid var(--c-border);flex-wrap:wrap;">
+  <a href="{% url 'sf_index' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="briefcase" style="width:12px;height:12px;"></i> Sales</a>
+  <a href="{% url 'sf_customers' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="users" style="width:12px;height:12px;"></i> Customers</a>
+  <a href="{% url 'sf_finished' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="check-circle" style="width:12px;height:12px;"></i> Finished</a>
+  <a href="{% url 'sf_leaderboard' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="bar-chart-2" style="width:12px;height:12px;"></i> Leaderboard</a>
+  <a href="{% url 'sf_invoices' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="file-text" style="width:12px;height:12px;"></i> Invoices{% if unread and unread > 0 %}<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;background:#dc2626;color:#fff;border-radius:8px;font-size:9px;font-weight:800;">{{ unread }}</span>{% endif %}</a>
+</div>
+
+<div class="sf-breadcrumb">
+  <a href="{% url 'sf_index'  %}">Sales Force</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
+  <span>{{ sale.sale_ref }}</span>
+</div>
+
+<!-- Hero card -->
+<div class="sf-hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;">
+    <div style="flex:1;min-width:0;">
+      <div style="font-family:monospace;font-size:12px;color:var(--c-muted);font-weight:700;margin-bottom:6px;">
+        {{ sale.sale_ref }}
+      </div>
+      <h2 style="margin:0 0 10px;font-size:22px;font-weight:700;color:var(--c-text);word-break:break-word;">
+        {{ sale.name }}
+      </h2>
+      {% if sale.status.name %}
+      <span class="sf-badge" style="background:{{ sale.status.color|default:'#e2e8f0' }};">{{ sale.status.name }}</span>
+      {% endif %}
+      {% if sale.description %}
+      <p style="margin:12px 0 0;font-size:13px;color:var(--c-muted);line-height:1.6;max-width:580px;">
+        {{ sale.description }}
+      </p>
+      {% endif %}
+
+      <!-- Item detail chips -->
+      {% if sale.item_type or sale.unit_price %}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        {% if sale.item_type %}
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;background:rgba(37,99,235,.1);color:var(--c-blue);border-radius:20px;font-size:11px;font-weight:700;border:1px solid rgba(37,99,235,.2);">
+          <i data-feather="tag" style="width:10px;height:10px;"></i>{{ sale.item_type }}
+        </span>
+        {% endif %}
+        {% if sale.quantity and sale.quantity > 0 %}
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;background:rgba(255,255,255,.06);color:var(--c-muted);border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--c-border);">
+          <i data-feather="hash" style="width:10px;height:10px;"></i>Qty {{ sale.quantity|floatformat:"-2" }}
+        </span>
+        {% endif %}
+        {% if sale.unit_price and sale.unit_price > 0 %}
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;background:rgba(255,255,255,.06);color:var(--c-muted);border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--c-border);">
+          {{ currency }} {{ sale.unit_price|floatformat:2 }}/unit
+        </span>
+        {% endif %}
+        {% if sale.discount and sale.discount > 0 %}
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;background:rgba(220,38,38,.08);color:var(--c-red);border-radius:20px;font-size:11px;font-weight:700;border:1px solid rgba(220,38,38,.2);">
+          {% if sale.discount_type == 'fixed' %}
+            − {{ currency }} {{ sale.discount|floatformat:2 }}
+          {% else %}
+            {{ sale.discount|floatformat:"-2" }}% off
+          {% endif %}
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+      <a href="{% url 'sf_sale_edit' sale.id  %}" class="btn-sf btn-secondary btn-sm">
+        <i data-feather="edit-2" style="width:13px;height:13px;"></i> Edit
+      </a>
+    </div>
+  </div>
+
+  <!-- Amount boxes -->
+  {% pct_of sale.paid_amount sale.total_amount as pct %}
+  <div class="sf-amounts">
+    <div class="sf-abox ab-blue">
+      <div class="al">Total</div>
+      <div class="av">{{ sale.total_amount|floatformat:2 }}</div>
+      <div class="as">{{ currency }}</div>
+    </div>
+    <div class="sf-abox ab-green">
+      <div class="al">Paid</div>
+      <div class="av">{{ sale.paid_amount|floatformat:2 }}</div>
+      <div class="as">{{ currency }}</div>
+    </div>
+    <div class="sf-abox {% if sale.balance <= 0 %}ab-zero{% else %}ab-red{% endif %}">
+      <div class="al">Balance</div>
+      <div class="av">{{ sale.balance|floatformat:2 }}</div>
+      <div class="as">{{ currency }}</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="sf-prog">
+    <div class="sf-prog-bar" style="width:{{ pct }}%;"></div>
+  </div>
+  <div class="sf-prog-labels">
+    <span>{{ pct|floatformat:1 }}% collected</span>
+    <span>{{ currency }} {{ sale.balance|floatformat:2 }} remaining</span>
+  </div>
+</div>
+
+<!-- Main detail grid -->
+<div class="sf-detail-grid">
+
+  <!-- LEFT -->
+  <div>
+
+    <!-- Additional charges -->
+    {% if charges %}
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="plus-square" style="width:13px;height:13px;"></i> Additional Charges</h4>
+        <span style="font-size:12px;color:var(--c-muted);">{{ charges|length }} item{{ charges|length|pluralize }}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="sf-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th style="text-align:right;">Unit Price</th>
+              <th style="text-align:right;">Qty</th>
+              <th style="text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in charges %}
+            <tr>
+              <td style="color:var(--c-text);">{{ c.description|default:'—' }}</td>
+              <td style="text-align:right;font-family:monospace;color:var(--c-muted);">{{ c.unit_price|floatformat:2 }}</td>
+              <td style="text-align:right;color:var(--c-muted);">{{ c.quantity|floatformat:"-2" }}</td>
+              <td style="text-align:right;font-family:monospace;font-weight:700;color:var(--c-amber,#d97706);">
+                {{ c.amount|currency_fmt2 }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" style="text-align:right;font-size:12px;font-weight:700;color:var(--c-muted);padding:10px 12px;">Charges Total</td>
+              <td style="text-align:right;font-family:monospace;font-weight:700;color:var(--c-amber,#d97706);padding:10px 12px;border-top:2px solid var(--c-border);">
+                
+                {{ currency }} {{ charges_total|currency_fmt2 }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Payments card -->
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="credit-card" style="width:13px;height:13px;"></i> Payment Instalments</h4>
+        <span style="font-size:12px;color:var(--c-muted);">{{ payments|length }} record{{ payments|length|pluralize }}</span>
+      </div>
+
+      {% if payments %}
+      <div style="overflow-x:auto;">
+        <table class="sf-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount ({{ currency }})</th>
+              <th>Method</th>
+              <th>Reference / Details</th>
+              <th>Notes</th>
+              <th>By</th>
+              {% if is_manager %}<th></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td style="white-space:nowrap;font-weight:600;">{{ p.payment_date }}</td>
+              <td style="font-family:monospace;font-weight:700;color:var(--c-green);">
+                {{ p.amount|floatformat:2 }}
+              </td>
+              <td>
+                {% if p.payment_method == "bank_transfer" %}
+                <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#dcfce7;color:#16a34a;">
+                  <i data-feather="credit-card" style="width:10px;height:10px;"></i> Bank
+                </span>
+                {% elif p.payment_method == "cheque" %}
+                <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#fef3c7;color:#d97706;">
+                  <i data-feather="file-text" style="width:10px;height:10px;"></i> Cheque
+                </span>
+                {% else %}
+                <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eff6ff;color:#2563eb;">
+                  <i data-feather="dollar-sign" style="width:10px;height:10px;"></i> Cash
+                </span>
+                {% endif %}
+              </td>
+              <td style="font-size:12px;color:var(--c-muted);">
+                {% if p.payment_method == "bank_transfer" %}
+                  {% if p.bank_account %}{{ p.bank_account.bank_name }}{% if p.bank_account.account_no %} ({{ p.bank_account.account_no }}){% endif %}<br>{% endif %}
+                  {% if p.reference %}Ref: {{ p.reference }}{% endif %}
+                {% elif p.payment_method == "cheque" %}
+                  {% if p.cheque_no %}Cheque #{{ p.cheque_no }}<br>{% endif %}
+                  {{ p.reference|default:"" }}
+                {% else %}
+                  {{ p.reference|default:"—" }}
+                {% endif %}
+              </td>
+              <td style="font-size:12px;max-width:140px;color:var(--c-muted);">{{ p.notes|default:'—' }}</td>
+              <td style="font-size:11px;color:var(--c-muted);">{{ p.recorded_by.username|default:'—' }}</td>
+              {% if is_manager %}
+              <td>
+                <form method="post" action="{% url 'sf_payment_delete' sale.id p.id  %}"
+                      onsubmit="return confirm('Remove this payment record?');">
+        {% csrf_token %}
+                  <button type="submit" class="btn-sf btn-danger btn-sm btn-icon" title="Remove">
+                    <i data-feather="trash-2" style="width:12px;height:12px;"></i>
+                  </button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="sf-empty-sm">
+        <i data-feather="inbox" style="width:30px;height:30px;opacity:.2;display:block;margin:0 auto 8px;"></i>
+        No payments recorded yet.
+      </div>
+      {% endif %}
+
+      <!-- Add payment form OR fully paid banner -->
+      {% if sale.balance > 0 %}
+      <div style="padding:16px 18px;border-top:1px solid var(--c-border);background:var(--c-surf);">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-muted);margin-bottom:12px;">
+          Record New Payment
+        </div>
+        <form method="post" action="{% url 'sf_payment_add' sale.id  %}" class="sf-iform">
+        {% csrf_token %}
+
+          {# Row 1: Amount + Date #}
+          <div class="sf-fgrid2">
+            <div class="sf-frow">
+              <label>Amount ({{ currency }}) *</label>
+              <input type="number" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+            </div>
+            <div class="sf-frow">
+              <label>Payment Date *</label>
+              <input type="date" name="payment_date" value="{{ today }}" required>
+            </div>
+          </div>
+
+          {# Row 2: Payment method selector #}
+          <div class="sf-frow" style="margin-bottom:10px;">
+            <label>Payment Method *</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              
+              <label style="display:flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid var(--c-border);border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;color:var(--c-muted);background:var(--c-surf);transition:.12s;"
+                     id="pm-lbl-cash"
+                     onclick="sfSetPM('cash')">
+                <input type="radio" name="payment_method" value="cash"
+                       checked
+                       style="accent-color:var(--c-blue);width:14px;height:14px;"
+                       onchange="sfSetPM('cash')">
+                <i data-feather="dollar-sign" style="width:13px;height:13px;"></i>
+                Cash
+              </label>
+              
+              <label style="display:flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid var(--c-border);border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;color:var(--c-muted);background:var(--c-surf);transition:.12s;"
+                     id="pm-lbl-bank_transfer"
+                     onclick="sfSetPM('bank_transfer')">
+                <input type="radio" name="payment_method" value="bank_transfer"
+                       style="accent-color:var(--c-blue);width:14px;height:14px;"
+                       onchange="sfSetPM('bank_transfer')">
+                <i data-feather="credit-card" style="width:13px;height:13px;"></i>
+                Bank Transfer
+              </label>
+              
+              <label style="display:flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid var(--c-border);border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;color:var(--c-muted);background:var(--c-surf);transition:.12s;"
+                     id="pm-lbl-cheque"
+                     onclick="sfSetPM('cheque')">
+                <input type="radio" name="payment_method" value="cheque"
+                       style="accent-color:var(--c-blue);width:14px;height:14px;"
+                       onchange="sfSetPM('cheque')">
+                <i data-feather="file-text" style="width:13px;height:13px;"></i>
+                Cheque
+              </label>
+              
+            </div>
+          </div>
+
+          {# Bank transfer fields #}
+          <div id="pm-bank-fields" style="display:none;">
+            <div class="sf-fgrid2">
+              <div class="sf-frow">
+                <label>Bank Account *</label>
+                <select name="bank_account_id" style="width:100%;padding:8px 11px;background:var(--c-input);color:var(--c-text);border:1px solid var(--c-border);border-radius:7px;font-size:13px;">
+                  <option value="">— Select bank account —</option>
+                  {% for ba in bank_accounts %}
+                  <option value="{{ ba.id }}">{{ ba.bank_name }}{% if ba.account_name %} — {{ ba.account_name }}{% endif %}{% if ba.account_no %} ({{ ba.account_no }}){% endif %}</option>
+                  {% endfor %}
+                  {% if not bank_accounts %}
+                  <option disabled>No bank accounts configured — add in Admin</option>
+                  {% endif %}
+                </select>
+              </div>
+              <div class="sf-frow">
+                <label>Transaction Reference *</label>
+                <input type="text" name="reference" placeholder="e.g. TXN-20250529-001" id="pm-ref-inp">
+              </div>
+            </div>
+          </div>
+
+          {# Cheque fields #}
+          <div id="pm-cheque-fields" style="display:none;">
+            <div class="sf-fgrid2">
+              <div class="sf-frow">
+                <label>Cheque Number *</label>
+                <input type="text" name="cheque_no" placeholder="e.g. 001234">
+              </div>
+              <div class="sf-frow">
+                <label>Bank / Drawn On</label>
+                <input type="text" name="reference" placeholder="e.g. Commercial Bank">
+              </div>
+            </div>
+          </div>
+
+          {# Notes row (always visible) #}
+          <div class="sf-frow" style="margin-bottom:12px;">
+            <label>Notes</label>
+            <input type="text" name="notes" placeholder="Optional note">
+          </div>
+
+          <button type="submit" class="btn-sf btn-success">
+            <i data-feather="plus-circle" style="width:14px;height:14px;"></i> Record Payment
+          </button>
+        </form>
+
+        <script>
+        /* Payment method UI switcher */
+        var pmActive = 'cash';
+        var pmColors = {cash:'#2563eb', bank_transfer:'#16a34a', cheque:'#d97706'};
+        function sfSetPM(method) {
+          pmActive = method;
+          ['cash','bank_transfer','cheque'].forEach(function(m) {
+            var lbl = document.getElementById('pm-lbl-' + m);
+            if (!lbl) return;
+            lbl.style.borderColor = m===method ? pmColors[method] : 'var(--c-border)';
+            lbl.style.color       = m===method ? pmColors[method] : 'var(--c-muted)';
+            lbl.style.background  = m===method ? (pmColors[method]+'18') : 'var(--c-surf)';
+          });
+          document.getElementById('pm-bank-fields').style.display   = method==='bank_transfer' ? 'block' : 'none';
+          document.getElementById('pm-cheque-fields').style.display  = method==='cheque'        ? 'block' : 'none';
+        }
+        sfSetPM('cash');
+        </script>
+      </div>
+      {% else %}
+      <div class="sf-paid-banner">
+        <i data-feather="check-circle" style="width:16px;height:16px;"></i>
+        Fully Paid — no outstanding balance
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Notes card -->
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="message-square" style="width:13px;height:13px;"></i> Follow-up Notes</h4>
+        <span style="font-size:12px;color:var(--c-muted);">{{ notes|length }} note{{ notes|length|pluralize }}</span>
+      </div>
+      <div class="sf-card-body">
+
+        <!-- Add note -->
+        <form method="post" action="{% url 'sf_note_add' sale.id  %}" class="sf-iform" style="margin-bottom:18px;">
+        {% csrf_token %}
+          <div class="sf-frow">
+            <label>Add a Note</label>
+            <textarea name="note" rows="2" placeholder="Write a follow-up, update, or reminder…" required></textarea>
+          </div>
+          <button type="submit" class="btn-sf btn-primary btn-sm">
+            <i data-feather="send" style="width:12px;height:12px;"></i> Add Note
+          </button>
+        </form>
+
+        {% if notes %}
+        <div style="border-top:1px solid var(--c-border);padding-top:14px;">
+          {% for n in notes %}
+          <div class="sf-note">
+            <div class="sf-note-dot"></div>
+            <div class="sf-note-body">
+              <div class="sf-note-meta">
+                <strong style="color:var(--c-text);">{{ n.created_by.username|default:'Unknown' }}</strong>
+                &middot; {{ n.created_at|date:"Y-m-d H:i" }}
+              </div>
+              <div class="sf-note-text">{{ n.note }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="sf-empty-sm" style="padding:12px 0 0;">No notes yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div><!-- /left -->
+
+  <!-- RIGHT -->
+  <div>
+
+    <!-- Production module -->
+    {% if sale.production_module_no or sale.production_image %}
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="cpu" style="width:13px;height:13px;"></i> Production Module</h4>
+      </div>
+      <div class="sf-card-body" style="padding:14px 18px;">
+        {% if sale.production_module_no %}
+        <div style="font-size:14px;font-weight:700;color:var(--c-text);margin-bottom:10px;font-family:monospace;">
+          {{ sale.production_module_no }}
+        </div>
+        {% endif %}
+        {% if sale.production_image %}
+        <a href="{% url 'sf_prod_image' sale.production_image  %}" target="_blank">
+          <img src="{% url 'sf_prod_image' sale.production_image  %}"
+               alt="Production module image"
+               style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;border:1px solid var(--c-border);"
+               onerror="this.style.display='none'">
+        </a>
+        <p style="font-size:11px;color:var(--c-muted);margin:6px 0 0;">
+          Click image to view full size
+        </p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Invoices card — multiple invoices per sale, each with unique number -->
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="file-text" style="width:13px;height:13px;"></i> Invoices
+          <span style="font-weight:400;color:var(--c-muted);font-size:11px;text-transform:none;letter-spacing:0;">
+            ({{ sale_invoices|length }})
+          </span>
+        </h4>
+      </div>
+      <div class="sf-card-body" style="padding:0;">
+
+        {# ── List existing invoices ── #}
+        {% for inv in sale_invoices %}
+        <div style="padding:12px 16px;border-bottom:1px solid var(--c-border);display:flex;flex-direction:column;gap:7px;">
+
+          {# Row 1: number + status pill #}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span style="font-family:monospace;font-size:12px;font-weight:700;color:var(--c-text);">
+                {{ inv.invoice_no }}
+              </span>
+              {% if inv.invoice_type == 'proforma' %}
+              <span style="padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;background:#f0fdf4;color:#16a34a;border:1px solid #86efac;white-space:nowrap;">{{ inv.deposit_pct|deposit_pct_display }}% Deposit</span>
+              {% else %}
+              <span style="padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;white-space:nowrap;">Final</span>
+              {% endif %}
+            </div>
+            {% if inv.status == 'pending' %}
+            <span style="padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#fef3c7;color:#d97706;">⏳ Pending</span>
+            {% elif inv.status == 'approved' %}
+            <span style="padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#dcfce7;color:#16a34a;">✅ Approved</span>
+            {% else %}
+            <span style="padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#fee2e2;color:#dc2626;">❌ Rejected</span>
+            {% endif %}
+          </div>
+
+          {# Row 2: meta #}
+          <div style="font-size:11px;color:var(--c-muted);">
+            Requested {{ inv.requested_at|date:"Y-m-d" }}
+            {% if inv.approved_by.username %}· by {{ inv.approved_by.username }}{% endif %}
+            {% if inv.invoice_type == 'proforma' and inv.deposit_amount %}
+            <br><strong style="color:#16a34a;">Amount due: {{ currency }} {{ inv.deposit_amount|floatformat:2 }} ({{ inv.deposit_pct|deposit_pct_display }}%)</strong>
+            {% endif %}
+            {% if inv.rejection_reason %}<br><span style="color:#dc2626;">{{ inv.rejection_reason }}</span>{% endif %}
+          </div>
+
+          {# Row 3: action buttons #}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% if inv.status == 'approved' %}
+            <a href="{% url 'sf_invoice_view' inv.id  %}"
+               class="btn-sf btn-success btn-sm" target="_blank">
+              <i data-feather="download" style="width:11px;height:11px;"></i> Download
+            </a>
+            {% endif %}
+            {% if is_manager %}
+            <a href="{% url 'sf_invoice_view' inv.id  %}"
+               class="btn-sf btn-secondary btn-sm" target="_blank">
+              <i data-feather="eye" style="width:11px;height:11px;"></i> Preview
+            </a>
+            {% if inv.status == 'pending' %}
+            <form method="post" action="{% url 'sf_invoice_approve' inv.id  %}" style="display:inline;">
+        {% csrf_token %}
+              <button type="submit" class="btn-sf btn-success btn-sm">
+                <i data-feather="check" style="width:11px;height:11px;"></i> Approve
+              </button>
+            </form>
+            <button type="button" class="btn-sf btn-sm"
+                    style="background:transparent;color:#dc2626;border:1px solid #fca5a5;"
+                    onclick="sdOpenReject({{ inv.id }}, '{{ inv.invoice_no }}')">
+              <i data-feather="x" style="width:11px;height:11px;"></i> Reject
+            </button>
+            {% endif %}
+            {# Admin clear/delete #}
+            <form method="post" action="{% url 'sf_invoice_delete' inv.id  %}"
+                  style="display:inline;"
+                  onsubmit="return confirm('Permanently delete {{ inv.invoice_no }}? This cannot be undone.');">
+        {% csrf_token %}
+              <input type="hidden" name="return_to" value="sale">
+              <button type="submit" class="btn-sf btn-sm"
+                      style="background:transparent;color:#94a3b8;border:1px solid #e2e8f0;"
+                      title="Delete invoice">
+                <i data-feather="trash-2" style="width:11px;height:11px;"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+        {# ── Request invoice buttons ── #}
+        <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
+
+          {# Proforma / Deposit — user sets the % #}
+          <form method="post" action="{% url 'sf_invoice_request' sale.id  %}">
+        {% csrf_token %}
+            <input type="hidden" name="invoice_type" value="proforma">
+            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:11px;font-weight:700;color:#15803d;margin-bottom:8px;display:flex;align-items:center;gap:5px;">
+                <i data-feather="percent" style="width:11px;height:11px;"></i> Deposit Invoice
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <label style="font-size:12px;font-weight:600;color:#15803d;white-space:nowrap;">Deposit %</label>
+                <input type="number" name="deposit_pct" id="det-dep-pct"
+                       value="50" min="1" max="100" step="1"
+                       style="width:68px;padding:6px 8px;border:1.5px solid #86efac;border-radius:6px;font-size:14px;font-weight:700;color:#15803d;background:#fff;text-align:center;"
+                       oninput="updateDepLabel(this.value)">
+                <span style="font-size:12px;color:#16a34a;">%
+                  {% if sale.total_amount > 0 %}
+                  &nbsp;= <strong id="det-dep-amt">{{ currency }} {{ sale.total_amount|floatformat:2 }}</strong>
+                  {% endif %}
+                </span>
+              </div>
+              <button type="submit" class="btn-sf" style="width:100%;justify-content:center;background:#16a34a;color:#fff;font-weight:700;">
+                <i data-feather="percent" style="width:13px;height:13px;"></i> Request Deposit Invoice
+              </button>
+            </div>
+          </form>
+
+          {# Final invoice #}
+          <form method="post" action="{% url 'sf_invoice_request' sale.id  %}">
+        {% csrf_token %}
+            <input type="hidden" name="invoice_type" value="final">
+            <button type="submit" class="btn-sf btn-primary" style="width:100%;justify-content:center;">
+              <i data-feather="file-plus" style="width:13px;height:13px;"></i>
+              {% if sale_invoices %}Request Final Invoice{% else %}Request Invoice{% endif %}
+            </button>
+          </form>
+
+        </div>
+
+      </div>
+    </div>
+
+    {# Reject modal for this page #}
+    <div id="sd-reject-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;">
+      <div style="background:#fff;border-radius:12px;padding:24px;max-width:400px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+        <h4 style="margin:0 0 12px;font-size:15px;font-weight:700;">Reject Invoice <span id="sd-modal-no"></span></h4>
+        <form method="post" id="sd-reject-form">
+        {% csrf_token %}
+          <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:5px;">Reason (optional)</label>
+          <textarea name="reason" style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;resize:vertical;min-height:72px;box-sizing:border-box;" placeholder="Explain rejection reason…"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn-sf btn-secondary btn-sm" onclick="sdCloseReject()">Cancel</button>
+            <button type="submit" class="btn-sf btn-sm" style="background:transparent;color:#dc2626;border:1px solid #fca5a5;">Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script>
+    function sdOpenReject(id, no) {
+      document.getElementById('sd-modal-no').textContent = no;
+      document.getElementById('sd-reject-form').action = '/m/sales_force/invoices/' + id + '/reject/';
+      var m = document.getElementById('sd-reject-modal');
+      m.style.display = 'flex';
+    }
+    function sdCloseReject() { document.getElementById('sd-reject-modal').style.display = 'none'; }
+    document.getElementById('sd-reject-modal').addEventListener('click', function(e){ if(e.target===this) sdCloseReject(); });
+
+    /* Update deposit amount label as user changes the % */
+    var saleTotal = {{ sale.total_amount|default:0 }};
+    var cur = "{{ currency }}";
+    function updateDepLabel(pct) {
+      var el = document.getElementById("det-dep-amt");
+      if (!el) return;
+      var amt = saleTotal * (parseFloat(pct) || 0) / 100;
+      el.textContent = cur + " " + amt.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+    }
+    updateDepLabel(document.getElementById('det-dep-pct') ? document.getElementById('det-dep-pct').value : 50);
+    </script>
+
+    <!-- Status updater -->
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="tag" style="width:13px;height:13px;"></i> Status</h4>
+      </div>
+      <div class="sf-card-body">
+        <form method="post" action="{% url 'sf_sale_status' sale.id  %}" class="sf-iform">
+        {% csrf_token %}
+          <div class="sf-frow">
+            <label>Current Status</label>
+            <select name="status_id">
+              <option value="">— No Status —</option>
+              {% for st in statuses %}
+              <option value="{{ st.id }}" {% if sale.status_id == st.id %}selected{% endif %}>
+                {{ st.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn-sf btn-primary btn-full" style="margin-top:4px;">
+            <i data-feather="refresh-cw" style="width:13px;height:13px;"></i> Update Status
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Customer -->
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="user" style="width:13px;height:13px;"></i> Customer</h4>
+      </div>
+      <div class="sf-card-body" style="padding:14px 18px;">
+        <ul class="sf-info">
+          <li>
+            <span class="k">Name</span>
+            <span class="v">{{ sale.customer.name|default:'—' }}</span>
+          </li>
+          {% if sale.customer.company %}
+          <li><span class="k">Company</span><span class="v">{{ sale.customer.company }}</span></li>
+          {% endif %}
+          {% if sale.customer.phone %}
+          <li>
+            <span class="k">Phone</span>
+            <span class="v">
+              <a href="tel:{{ sale.customer.phone }}" style="color:var(--c-blue);text-decoration:none;">
+                {{ sale.customer.phone }}
+              </a>
+            </span>
+          </li>
+          {% endif %}
+          {% if sale.customer.email %}
+          <li>
+            <span class="k">Email</span>
+            <span class="v" style="font-size:12px;">
+              <a href="mailto:{{ sale.customer.email }}" style="color:var(--c-blue);text-decoration:none;">
+                {{ sale.customer.email }}
+              </a>
+            </span>
+          </li>
+          {% endif %}
+          {% if sale.customer.address %}
+          <li><span class="k">Address</span><span class="v" style="font-size:12px;">{{ sale.customer.address }}</span></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Sale meta -->
+    <div class="sf-card">
+      <div class="sf-card-header">
+        <h4><i data-feather="info" style="width:13px;height:13px;"></i> Sale Info</h4>
+      </div>
+      <div class="sf-card-body" style="padding:14px 18px;">
+        <ul class="sf-info">
+          <li>
+            <span class="k">Reference</span>
+            <span class="v" style="font-family:monospace;">{{ sale.sale_ref }}</span>
+          </li>
+          {% if sale.item_type %}
+          <li><span class="k">Type</span><span class="v">{{ sale.item_type }}</span></li>
+          {% endif %}
+          {% if sale.unit_price and sale.unit_price > 0 %}
+          <li>
+            <span class="k">Unit Price</span>
+            <span class="v" style="font-family:monospace;">{{ currency }} {{ sale.unit_price|floatformat:2 }}</span>
+          </li>
+          {% endif %}
+          {% if sale.quantity and sale.quantity > 0 %}
+          <li>
+            <span class="k">Quantity</span>
+            <span class="v">{{ sale.quantity|floatformat:"-2" }}</span>
+          </li>
+          {% endif %}
+          {% if sale.discount and sale.discount > 0 %}
+          <li>
+            <span class="k">Discount</span>
+            <span class="v" style="color:var(--c-red);">
+              {% if sale.discount_type == 'fixed' %}
+                {{ currency }} {{ sale.discount|floatformat:2 }}
+              {% else %}
+                {{ sale.discount|floatformat:"-2" }}%
+              {% endif %}
+            </span>
+          </li>
+          {% endif %}
+          <li>
+            <span class="k">Agent</span>
+            <span class="v">{{ sale.assigned_to.username|default:'—' }}</span>
+          </li>
+          <li>
+            <span class="k">Created</span>
+            <span class="v" style="font-size:12px;">{{ sale.created_at|date:"Y-m-d H:i"|default:"—" }}</span>
+          </li>
+          <li>
+            <span class="k">Updated</span>
+            <span class="v" style="font-size:12px;">{{ sale.updated_at|date:"Y-m-d H:i"|default:"—" }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /right -->
+</div><!-- /grid -->
+</div><!-- /sf-wrap -->
+
+<script>if(typeof feather!=='undefined') feather.replace();</script>
+{% endblock %}
