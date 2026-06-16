@@ -5,15 +5,7 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <span class="text-muted">{{ total }} total entries</span>
-    <div>
-      {% if page > 1 %}
-      <a href="?page={{ page - 1 }}" class="btn btn-ghost btn-sm">← Prev</a>
-      {% endif %}
-      {% if (page * limit) < total %}
-      <a href="?page={{ page + 1 }}" class="btn btn-ghost btn-sm">Next →</a>
-      {% endif %}
-    </div>
+    <span class="text-muted" style="font-size:13px">{{ total }} total entr{{ total|pluralize:"y,ies" }}</span>
   </div>
   <div class="card-body p0">
     <table class="table">
@@ -21,22 +13,31 @@
         <tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Detail</th><th>IP</th></tr>
       </thead>
       <tbody>
-        {% for e in entries %}
+        {% for entry in entries %}
         <tr>
-          <td class="text-muted" style="white-space:nowrap;font-size:12px">{{ e.timestamp }}</td>
-          <td><strong>{{ e.username or '—' }}</strong></td>
-          <td>
-            <code class="action-badge {% if 'fail' in e.action or 'delete' in e.action %}danger{% elif 'login' in e.action %}success{% else %}neutral{% endif %}">
-              {{ e.action }}
-            </code>
-          </td>
-          <td class="text-muted">{{ e.target or '—' }}</td>
-          <td class="text-muted">{{ e.detail or '—' }}</td>
-          <td class="text-muted" style="font-size:12px">{{ e.ip_address or '—' }}</td>
+          <td class="text-muted" style="white-space:nowrap">{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+          <td>{{ entry.username|default:"—" }}</td>
+          <td><code>{{ entry.action }}</code></td>
+          <td>{{ entry.target|default:"—" }}</td>
+          <td class="text-muted">{{ entry.detail|default:"—"|truncatechars:60 }}</td>
+          <td class="text-muted">{{ entry.ip_address|default:"—" }}</td>
         </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty-state">No audit entries yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% if total > limit %}
+  <div class="card-footer" style="padding:12px 20px;display:flex;gap:8px">
+    {% if page > 1 %}
+    <a href="?page={{ page|add:'-1' }}" class="btn btn-ghost btn-sm">&larr; Prev</a>
+    {% endif %}
+    <span class="text-muted" style="font-size:13px;align-self:center">Page {{ page }}</span>
+    {% if page * limit < total %}
+    <a href="?page={{ page|add:'1' }}" class="btn btn-ghost btn-sm">Next &rarr;</a>
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

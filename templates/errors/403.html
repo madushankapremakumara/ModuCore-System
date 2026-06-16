@@ -1,9 +1,9 @@
-{% extends "base.html" %}{% block title %}403 Forbidden{% endblock %}{% block page_title %}Access Denied{% endblock %}
+{% extends "base.html" %}{% block title %}Forbidden{% endblock %}{% block page_title %}Forbidden{% endblock %}
 {% block content %}
-<div class="error-page">
-  <div class="error-code">403</div>
-  <h2>You don't have permission to view this page.</h2>
-  <p class="text-muted">Contact your administrator if you believe this is a mistake.</p>
-  <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">Back to Dashboard</a>
+<div class="card" style="text-align:center;padding:60px 20px;max-width:480px;margin:60px auto">
+  <i data-feather="shield" style="width:48px;height:48px;color:var(--danger);margin-bottom:16px"></i>
+  <h2>403 — Forbidden</h2>
+  <p class="text-muted">You don't have permission to access this page.</p>
+  <a href="/" class="btn btn-primary" style="margin-top:16px">Go Home</a>
 </div>
 {% endblock %}

@@ -1,16 +1,17 @@
+{% load static %}
+{% load moducore_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}ModuCore{% endblock %} — ModuCore</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
 </head>
 <body class="{% if not current_user %}auth-page{% endif %}">
 
 {% if current_user %}
-<!-- ── SIDEBAR ─────────────────────────────────────────────────── -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
     <span class="brand-icon"><i data-feather="layers"></i></span>
@@ -19,8 +20,7 @@
 
   <nav class="sidebar-nav">
     <div class="nav-section-label">Main</div>
-    <a href="{{ url_for('dashboard.index') }}"
-       class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+    <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
       <i data-feather="home"></i><span>Dashboard</span>
     </a>
 
@@ -28,42 +28,33 @@
     <div class="nav-section-label">Modules</div>
     {% for mod in sidebar_modules %}
     <a href="/m/{{ mod.slug }}/"
-       class="nav-item {% if request.path.startswith('/m/' + mod.slug) %}active{% endif %}">
+       class="nav-item {% if request.path|slice:':3' == '/m/' and mod.slug in request.path %}active{% endif %}">
       <i data-feather="{{ mod.icon }}"></i><span>{{ mod.name }}</span>
     </a>
     {% endfor %}
     {% endif %}
 
-    {% if current_user.role_name in ('admin', 'super_admin') %}
+    {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
     <div class="nav-section-label">Administration</div>
-    <a href="{{ url_for('admin.users') }}"
-       class="nav-item {% if '/admin/users' in request.path %}active{% endif %}">
+    <a href="/admin/users/" class="nav-item {% if '/admin/users' in request.path %}active{% endif %}">
       <i data-feather="users"></i><span>Users</span>
     </a>
-    <a href="{{ url_for('admin.roles') }}"
-       class="nav-item {% if '/admin/roles' in request.path %}active{% endif %}">
+    <a href="/admin/roles/" class="nav-item {% if '/admin/roles' in request.path %}active{% endif %}">
       <i data-feather="shield"></i><span>Roles</span>
     </a>
-    <a href="{{ url_for('admin.audit_log') }}"
-       class="nav-item {% if '/admin/audit' in request.path %}active{% endif %}">
+    <a href="/admin/audit/" class="nav-item {% if '/admin/audit' in request.path %}active{% endif %}">
       <i data-feather="activity"></i><span>Audit Log</span>
     </a>
     {% endif %}
 
     {% if current_user.role_name == 'super_admin' %}
-    <a href="{{ url_for('admin.modules_view') }}"
-       class="nav-item {% if '/admin/modules' in request.path and '/admin/installer' not in request.path %}active{% endif %}">
+    <a href="/admin/modules/" class="nav-item {% if '/admin/modules' in request.path %}active{% endif %}">
       <i data-feather="grid"></i><span>Modules</span>
-    </a>
-    <a href="{{ url_for('installer.index') }}"
-       class="nav-item {% if '/admin/installer' in request.path %}active{% endif %}">
-      <i data-feather="package"></i><span>Installer</span>
     </a>
     {% endif %}
 
-    {% if current_user.role_name in ('admin', 'super_admin') %}
-    <a href="{{ url_for('network.index') }}"
-       class="nav-item {% if '/admin/network' in request.path %}active{% endif %}">
+    {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
+    <a href="/network/" class="nav-item {% if '/network/' in request.path %}active{% endif %}">
       <i data-feather="wifi"></i><span>Network Nodes</span>
     </a>
     {% endif %}
@@ -71,22 +62,21 @@
 
   <div class="sidebar-footer">
     <div class="user-chip">
-      <div class="user-avatar">{{ current_user.username[0].upper() }}</div>
+      <div class="user-avatar">{{ current_user.username|first|upper }}</div>
       <div class="user-info">
         <div class="user-name">{{ current_user.username }}</div>
-        <div class="user-role">{{ current_user.role_name | replace('_',' ') | title }}</div>
+        <div class="user-role">{{ current_user.role_name|default:''|title }}</div>
       </div>
     </div>
-    <a href="{{ url_for('auth.change_password') }}" class="icon-btn" title="Change password">
+    <a href="/auth/change-password/" class="icon-btn" title="Change password">
       <i data-feather="key"></i>
     </a>
-    <a href="{{ url_for('auth.logout') }}" class="icon-btn" title="Logout">
+    <a href="/auth/logout/" class="icon-btn" title="Logout">
       <i data-feather="log-out"></i>
     </a>
   </div>
 </aside>
 
-<!-- ── MAIN CONTENT ────────────────────────────────────────────── -->
 <div class="layout">
   <header class="topbar">
     <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
@@ -97,28 +87,24 @@
   </header>
 
   <main class="content">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-container">
-          {% for category, message in messages %}
-          <div class="flash flash-{{ category }}">
-            <i data-feather="{% if category == 'success' %}check-circle{% elif category == 'danger' %}x-circle{% elif category == 'warning' %}alert-triangle{% else %}info{% endif %}"></i>
-            {{ message }}
-            <button onclick="this.parentElement.remove()" class="flash-close">&times;</button>
-          </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for message in messages %}
+      <div class="flash flash-{{ message.tags }}">
+        <i data-feather="{% if message.tags == 'success' %}check-circle{% elif message.tags == 'danger' %}x-circle{% elif message.tags == 'warning' %}alert-triangle{% else %}info{% endif %}"></i>
+        {{ message }}
+        <button onclick="this.parentElement.remove()" class="flash-close">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
 
     {% block content %}{% endblock %}
   </main>
 </div>
 {% endif %}
 
-<script>
-  feather.replace();
-</script>
+<script>feather.replace();</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,34 +1,36 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Edit Role' if role else 'New Role' }}{% endblock %}
-{% block page_title %}{{ 'Edit Role' if role else 'Create Role' }}{% endblock %}
+{% block title %}{% if role %}Edit Role{% else %}New Role{% endif %}{% endblock %}
+{% block page_title %}{% if role %}Edit Role — {{ role.name }}{% else %}New Role{% endif %}{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width:480px">
-  <div class="card-body">
-    {% if error %}<div class="alert alert-danger"><i data-feather="alert-circle"></i> {{ error }}</div>{% endif %}
-
-    <form method="POST">
-      {% if not role %}
-      <div class="form-group">
-        <label>Role Name <small>(lowercase, underscores only)</small></label>
-        <input type="text" name="name" class="form-control" required autofocus
-               pattern="[a-z_]+" placeholder="e.g. finance_viewer">
-      </div>
+<div class="form-page">
+  <div class="card" style="max-width:480px;margin:0 auto">
+    <div class="card-body">
+      {% if error %}
+      <div class="alert alert-danger"><i data-feather="alert-circle"></i> {{ error }}</div>
       {% endif %}
-
-      <div class="form-group">
-        <label>Description</label>
-        <textarea name="description" class="form-control" rows="3"
-                  placeholder="What can users with this role do?">{{ role.description if role else '' }}</textarea>
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">
-          {{ 'Save' if role else 'Create & Set Permissions' }}
-        </button>
-        <a href="{{ url_for('admin.roles') }}" class="btn btn-ghost">Cancel</a>
-      </div>
-    </form>
+      <form method="POST">
+        {% csrf_token %}
+        {% if not role %}
+        <div class="form-group">
+          <label>Role Name</label>
+          <input type="text" name="name" class="form-control" required autofocus
+                 placeholder="e.g. manager">
+        </div>
+        {% endif %}
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="3"
+                    placeholder="What can this role do?">{{ role.description|default:'' }}</textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            {% if role %}Save{% else %}Create Role{% endif %}
+          </button>
+          <a href="/admin/roles/" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}
