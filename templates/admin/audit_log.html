@@ -34,7 +34,7 @@
     <a href="?page={{ page|add:'-1' }}" class="btn btn-ghost btn-sm">&larr; Prev</a>
     {% endif %}
     <span class="text-muted" style="font-size:13px;align-self:center">Page {{ page }}</span>
-    {% if page * limit < total %}
+    {% if has_next_page %}
     <a href="?page={{ page|add:'1' }}" class="btn btn-ghost btn-sm">Next &rarr;</a>
     {% endif %}
   </div>
