@@ -72,3 +72,4 @@ desktop.ini
 db/*.sqlite3
 db/*.sqlite
 db/*.db
+static/production_images/
