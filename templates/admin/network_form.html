@@ -1,92 +1,64 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Edit Node' if mode == 'edit' else 'Add Node' }}{% endblock %}
-{% block page_title %}{{ 'Edit Node' if mode == 'edit' else 'Add Network Node' }}{% endblock %}
+{% block title %}{% if mode == 'add' %}Add Node{% else %}Edit Node{% endif %}{% endblock %}
+{% block page_title %}{% if mode == 'add' %}Add Node{% else %}Edit Node — {{ node.name }}{% endif %}{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width:520px">
-  <div class="card-header">
-    <h3>{{ 'Edit: ' + node.name if node else 'Register New Node' }}</h3>
-  </div>
-  <div class="card-body">
-    {% if error %}
-    <div class="alert alert-danger"><i data-feather="alert-circle"></i> {{ error }}</div>
-    {% endif %}
-
-    <form method="POST">
-
-      <div class="form-group">
-        <label>IP Address {% if mode == 'add' %}<small>(required)</small>{% endif %}</label>
-        {% if mode == 'edit' %}
-          <input type="text" class="form-control" value="{{ node.ip_address }}" disabled>
-        {% else %}
-          <input type="text" name="ip_address" class="form-control" required autofocus
-                 placeholder="e.g. 192.168.1.50"
-                 pattern="^(\d{1,3}\.){3}\d{1,3}$"
-                 title="Enter a valid IPv4 address">
+<div class="form-page">
+  <div class="card" style="max-width:560px;margin:0 auto">
+    <div class="card-body">
+      {% if error %}
+      <div class="alert alert-danger"><i data-feather="alert-circle"></i> {{ error }}</div>
+      {% endif %}
+      <form method="POST">
+        {% csrf_token %}
+        {% if mode == 'add' %}
+        <div class="form-group">
+          <label>IP Address <span class="text-danger">*</span></label>
+          <input type="text" name="ip_address" class="form-control" required
+                 placeholder="e.g. 192.168.1.100">
+        </div>
         {% endif %}
-      </div>
-
-      <div class="form-group">
-        <label>Node Name</label>
-        <input type="text" name="name" class="form-control"
-               value="{{ node.name if node else '' }}"
-               placeholder="e.g. Reception Desk PC">
-      </div>
-
-      <div class="form-group">
-        <label>Description <small>(optional)</small></label>
-        <textarea name="description" class="form-control" rows="2"
-                  placeholder="What is this device used for?">{{ node.description if node else '' }}</textarea>
-      </div>
-
-      <div class="form-group">
-        <label>MAC Address <small>(optional, for reference)</small></label>
-        <input type="text" name="mac_address" class="form-control"
-               value="{{ node.mac_address if node else '' }}"
-               placeholder="e.g. AA:BB:CC:DD:EE:FF">
-      </div>
-
-      <div class="form-row">
-        <div class="form-group" style="flex:1">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" name="name" class="form-control"
+                 value="{{ node.name|default:'' }}" placeholder="Auto-generated if blank">
+        </div>
+        <div class="form-group">
+          <label>MAC Address</label>
+          <input type="text" name="mac_address" class="form-control"
+                 value="{{ node.mac_address|default:'' }}" placeholder="Optional">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="2"
+                    placeholder="Optional">{{ node.description|default:'' }}</textarea>
+        </div>
+        <div class="form-group">
           <label>Node Role</label>
           <select name="node_role" class="form-control">
-            {% for role in [('client','Client'), ('viewer','Viewer'), ('trusted','Trusted')] %}
-            <option value="{{ role[0] }}"
-              {% if node and node.node_role == role[0] %}selected
-              {% elif not node and role[0] == 'client' %}selected{% endif %}>
-              {{ role[1] }}
-            </option>
+            {% for val, label in node_roles %}
+            <option value="{{ val }}" {% if node and node.node_role == val %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
-          <small style="color:var(--text-dim)">
-            Client = standard access · Viewer = read-only hint · Trusted = elevated trust
-          </small>
         </div>
-
         {% if mode == 'add' %}
-        <div class="form-group" style="flex:1">
-          <label>Initial Status</label>
+        <div class="form-group">
+          <label>Status</label>
           <select name="status" class="form-control">
-            <option value="active">Active (approved)</option>
-            <option value="pending" selected>Pending (needs approval)</option>
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
             <option value="blocked">Blocked</option>
           </select>
         </div>
         {% endif %}
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">
-          {{ 'Save Changes' if mode == 'edit' else 'Add Node' }}
-        </button>
-        <a href="{{ url_for('network.index') }}" class="btn btn-ghost">Cancel</a>
-      </div>
-    </form>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            {% if mode == 'add' %}Add Node{% else %}Save Changes{% endif %}
+          </button>
+          <a href="/network/" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
-
-<style>
-.form-row { display:flex; gap:16px; }
-@media(max-width:500px){ .form-row{flex-direction:column} }
-</style>
 {% endblock %}

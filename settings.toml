@@ -1,0 +1,26 @@
+# ModuCore Django — settings.toml
+
+[default]
+secret_key = "change-me-in-production-please"
+debug = true
+allowed_hosts = ["*"]
+installed_modules = ["sample_inventory", "reports"]
+page_size = 20
+system_roles = ["super_admin", "admin"]
+
+[default.database]
+engine = "django.db.backends.sqlite3"
+name = "db/app.db"
+
+[default.session]
+cookie_age = 28800
+cookie_secure = false
+cookie_httponly = true
+
+[production]
+debug = false
+secret_key = "@format {env[SECRET_KEY]}"
+installed_modules = ["sample_inventory", "reports"]
+
+[production.session]
+cookie_secure = true

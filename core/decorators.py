@@ -1,68 +1,77 @@
 """
-core/decorators.py — Route-level permission decorators
+core/decorators.py — Permission decorators.
+Direct Django equivalents of the Flask decorators.
 """
 from functools import wraps
-from flask import redirect, url_for, flash, abort
-from core.auth import current_user, has_permission, can_access_module
+from django.shortcuts import redirect
+from django.contrib import messages
+from django.http import HttpResponseForbidden
+from django.shortcuts import render
 
 
-def login_required(f):
+def login_required(view_func):
     """Redirect to login if not authenticated."""
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if not current_user():
-            flash("Please log in to access this page.", "warning")
-            return redirect(url_for("auth.login"))
-        return f(*args, **kwargs)
-    return decorated
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            messages.warning(request, "Please log in to access this page.")
+            return redirect(f"/auth/login/?next={request.path}")
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 
 def require_permission(module_slug: str, action: str = "view"):
     """
-    Decorator factory. Usage:
+    Decorator factory.  Usage:
         @require_permission("reports", "create")
-        def my_route(): ...
+        def my_view(request): ...
     """
-    def decorator(f):
-        @wraps(f)
-        def decorated(*args, **kwargs):
-            user = current_user()
-            if not user:
-                flash("Please log in.", "warning")
-                return redirect(url_for("auth.login"))
-            if not has_permission(module_slug, action):
-                flash(f"You don't have '{action}' access to this module.", "danger")
-                abort(403)
-            return f(*args, **kwargs)
-        return decorated
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                messages.warning(request, "Please log in.")
+                return redirect(f"/auth/login/?next={request.path}")
+
+            # super_admin bypasses all checks
+            if request.user.role_name == "super_admin":
+                return view_func(request, *args, **kwargs)
+
+            perms = getattr(request, "moducore_permissions", {})
+            if action not in perms.get(module_slug, set()):
+                messages.error(
+                    request,
+                    f"You don't have '{action}' access to this module."
+                )
+                return render(request, "errors/403.html", status=403)
+            return view_func(request, *args, **kwargs)
+        return wrapper
     return decorator
 
 
-def admin_required(f):
-    """Restrict to admin or super_admin roles only."""
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        user = current_user()
-        if not user:
-            flash("Please log in.", "warning")
-            return redirect(url_for("auth.login"))
-        if user["role_name"] not in ("admin", "super_admin"):
-            flash("Administrator access required.", "danger")
-            abort(403)
-        return f(*args, **kwargs)
-    return decorated
+def admin_required(view_func):
+    """Restrict to admin or super_admin roles."""
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            messages.warning(request, "Please log in.")
+            return redirect(f"/auth/login/?next={request.path}")
+        if request.user.role_name not in ("admin", "super_admin"):
+            messages.error(request, "Administrator access required.")
+            return render(request, "errors/403.html", status=403)
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 
-def super_admin_required(f):
+def super_admin_required(view_func):
     """Restrict to super_admin only."""
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        user = current_user()
-        if not user:
-            flash("Please log in.", "warning")
-            return redirect(url_for("auth.login"))
-        if user["role_name"] != "super_admin":
-            flash("Super administrator access required.", "danger")
-            abort(403)
-        return f(*args, **kwargs)
-    return decorated
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            messages.warning(request, "Please log in.")
+            return redirect(f"/auth/login/?next={request.path}")
+        if request.user.role_name != "super_admin":
+            messages.error(request, "Super administrator access required.")
+            return render(request, "errors/403.html", status=403)
+        return view_func(request, *args, **kwargs)
+    return wrapper

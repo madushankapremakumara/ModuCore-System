@@ -1,23 +1,22 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In — ModuCore</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
 </head>
 <body class="auth-page">
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <div class="flash-container" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;min-width:320px">
-      {% for category, message in messages %}
-      <div class="flash flash-{{ category }}">{{ message }}</div>
-      {% endfor %}
-    </div>
-  {% endif %}
-{% endwith %}
+{% if messages %}
+<div class="flash-container" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;min-width:320px">
+  {% for message in messages %}
+  <div class="flash flash-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
 
 <div class="auth-wrapper">
   <div class="auth-card">
@@ -34,6 +33,7 @@
     {% endif %}
 
     <form method="POST" class="auth-form">
+      {% csrf_token %}
       <div class="form-group">
         <label for="username">Username</label>
         <div class="input-icon">

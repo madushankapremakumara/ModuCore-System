@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Roles{% endblock %}
-{% block page_title %}Role Management{% endblock %}
+{% block page_title %}Roles{% endblock %}
+
 {% block topbar_actions %}
-<a href="{{ url_for('admin.create_role_view') }}" class="btn btn-primary">
+<a href="/admin/roles/new/" class="btn btn-primary btn-sm">
   <i data-feather="plus"></i> New Role
 </a>
 {% endblock %}
@@ -17,41 +18,30 @@
       <tbody>
         {% for role in roles %}
         <tr>
-          <td><strong>{{ role.name | replace('_',' ') | title }}</strong></td>
-          <td class="text-muted">{{ role.description or '—' }}</td>
-          <td><span class="badge badge-gray">{{ role.user_count }}</span></td>
+          <td><strong>{{ role.name }}</strong></td>
+          <td class="text-muted">{{ role.description|default:"—" }}</td>
+          <td>{{ role.user_count }}</td>
           <td>
             {% if role.is_system %}
-              <span class="badge badge-purple">System</span>
+            <span class="badge badge-warning">System</span>
             {% else %}
-              <span class="badge badge-gray">Custom</span>
+            <span class="badge badge-secondary">Custom</span>
             {% endif %}
           </td>
           <td>
-            <div class="action-btns">
-              {% if not role.is_system %}
-              <a href="{{ url_for('admin.edit_role', role_id=role.id) }}"
-                 class="btn btn-sm btn-ghost" title="Edit description">
-                <i data-feather="edit-2"></i>
-              </a>
-              {% endif %}
-              {% if role.name != 'super_admin' %}
-              <a href="{{ url_for('admin.edit_role_permissions', role_id=role.id) }}"
-                 class="btn btn-sm btn-ghost" title="Edit permissions">
-                <i data-feather="shield"></i>
-              </a>
-              {% endif %}
-              {% if not role.is_system %}
-              <form method="POST" action="{{ url_for('admin.delete_role_view', role_id=role.id) }}" style="display:inline">
-                <button type="submit" class="btn btn-sm btn-danger-ghost"
-                        onclick="return confirm('Delete role \'{{ role.name }}\'? This cannot be undone.')">
-                  <i data-feather="trash-2"></i>
-                </button>
-              </form>
-              {% endif %}
-            </div>
+            <a href="/admin/roles/{{ role.id }}/permissions/" class="btn btn-ghost btn-xs">Permissions</a>
+            {% if not role.is_system %}
+            <a href="/admin/roles/{{ role.id }}/edit/" class="btn btn-ghost btn-xs">Edit</a>
+            <form method="POST" action="/admin/roles/{{ role.id }}/delete/" style="display:inline"
+                  onsubmit="return confirm('Delete role {{ role.name }}?')">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-xs btn-danger">Delete</button>
+            </form>
+            {% endif %}
           </td>
         </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty-state">No roles found.</td></tr>
         {% endfor %}
       </tbody>
     </table>

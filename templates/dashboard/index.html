@@ -5,20 +5,19 @@
 {% block content %}
 <div class="dashboard-grid">
 
-  <!-- Welcome card -->
   <div class="card welcome-card span-full">
     <div class="welcome-content">
       <div>
         <h2>Welcome, {{ current_user.username }} 👋</h2>
         <p class="text-muted">
-          Role: <span class="badge badge-primary">{{ current_user.role_name | replace('_',' ') | title }}</span>
+          Role: <span class="badge badge-primary">{{ current_user.role_name|title }}</span>
           &nbsp;|&nbsp;
-          {% if current_user.last_login %}Last login: {{ current_user.last_login }}{% else %}First login{% endif %}
+          {% if current_user.last_login %}Last login: {{ current_user.last_login|date:"Y-m-d H:i" }}{% else %}First login{% endif %}
         </p>
       </div>
-      {% if current_user.role_name in ('admin','super_admin') %}
+      {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
       <div class="welcome-actions">
-        <a href="{{ url_for('admin.create_user_view') }}" class="btn btn-primary">
+        <a href="/admin/users/new/" class="btn btn-primary">
           <i data-feather="user-plus"></i> New User
         </a>
       </div>
@@ -26,7 +25,6 @@
     </div>
   </div>
 
-  <!-- Module cards -->
   {% if sidebar_modules %}
   <div class="section-header span-full"><h3>Your Modules</h3></div>
   {% for mod in sidebar_modules %}
@@ -44,12 +42,11 @@
   </div>
   {% endif %}
 
-  <!-- Network Nodes summary (admin/super_admin only) -->
-  {% if current_user.role_name in ('admin','super_admin') %}
+  {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
   <div class="card span-full">
     <div class="card-header">
       <h3><i data-feather="wifi"></i> Network Nodes</h3>
-      <a href="{{ url_for('network.index') }}" class="btn btn-ghost btn-sm">Manage &rarr;</a>
+      <a href="/network/" class="btn btn-ghost btn-sm">Manage &rarr;</a>
     </div>
     <div class="card-body" id="node-summary-body">
       <p class="text-muted" style="font-size:13px">Loading node status...</p>
@@ -57,7 +54,6 @@
   </div>
   {% endif %}
 
-  <!-- Recent activity -->
   {% if recent_activity %}
   <div class="card span-full">
     <div class="card-header"><h3><i data-feather="clock"></i> Recent Activity</h3></div>
@@ -70,9 +66,9 @@
           {% for entry in recent_activity %}
           <tr>
             <td><code>{{ entry.action }}</code></td>
-            <td>{{ entry.target or '—' }}</td>
-            <td>{{ entry.detail or '—' }}</td>
-            <td class="text-muted">{{ entry.timestamp }}</td>
+            <td>{{ entry.target|default:"—" }}</td>
+            <td>{{ entry.detail|default:"—" }}</td>
+            <td class="text-muted">{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -85,17 +81,17 @@
 {% endblock %}
 
 {% block scripts %}
-{% if current_user and current_user.role_name in ('admin','super_admin') %}
+{% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
 <script>
 function loadNodeSummary() {
-  fetch('/admin/network/api/status')
+  fetch('/network/api/status/')
     .then(function(r){ return r.json(); })
     .then(function(data) {
       var s = data.stats;
       var body = document.getElementById('node-summary-body');
       if (!body) return;
       var pendingLink = s.pending > 0
-        ? ' &mdash; <a href="/admin/network?status=pending" style="color:var(--warning);text-decoration:underline">Review</a>'
+        ? ' &mdash; <a href="/network/?status=pending" style="color:var(--warning);text-decoration:underline">Review</a>'
         : '';
       body.innerHTML =
         '<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">' +
