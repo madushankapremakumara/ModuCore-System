@@ -232,3 +232,18 @@ def make_invoice(sale, invoice_type: str, requested_by_user, deposit_pct: float 
         link=invoice_url,
     )
     return inv.pk, inv.invoice_no
+
+
+# ── Invoice existence check ───────────────────────────────────────────────────
+
+def invoice_exists(sale_id, invoice_type):
+    """
+    Check if an active (non-rejected) invoice of given type already exists for a sale.
+    Returns True if exists, False otherwise.
+    """
+    from modules.sales_force.models import SfInvoice
+    return SfInvoice.objects.filter(
+        sale_id=sale_id,
+        invoice_type=invoice_type,
+        status__in=["pending", "approved"]
+    ).exists()
