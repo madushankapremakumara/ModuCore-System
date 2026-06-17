@@ -200,6 +200,24 @@ def save_prod_image(file_obj, module_no: str, sale_id: int):
 
 # ── Invoice factory ───────────────────────────────────────────────────────────
 
+def get_or_create_invoice_no(sale):
+    """
+    Get existing invoice number for this sale, or generate a new one.
+    Ensures all invoices for a sale share the same invoice number.
+    """
+    from modules.sales_force.models import SfInvoice
+    from django.utils import timezone
+    
+    # Check if any invoice already exists for this sale
+    existing_inv = SfInvoice.objects.filter(sale=sale).order_by('pk').first()
+    if existing_inv and existing_inv.invoice_no:
+        return existing_inv.invoice_no
+    
+    # Generate new invoice number based on sale reference
+    invoice_no = f"INV-{timezone.now().year}-{sale.pk:04d}"
+    return invoice_no
+
+
 def make_invoice(sale, invoice_type: str, requested_by_user, deposit_pct: float = 50,
                  invoice_url: str = ""):
     """
@@ -213,6 +231,9 @@ def make_invoice(sale, invoice_type: str, requested_by_user, deposit_pct: float 
     total          = sale.total_amount or 0
     deposit_amount = round(total * deposit_pct / 100, 2) if invoice_type == "proforma" else total
 
+    # Get or create the invoice number for this sale (shared across all invoices)
+    invoice_no = get_or_create_invoice_no(sale)
+
     inv = SfInvoice.objects.create(
         sale           = sale,
         invoice_type   = invoice_type,
@@ -220,9 +241,8 @@ def make_invoice(sale, invoice_type: str, requested_by_user, deposit_pct: float 
         deposit_amount = deposit_amount,
         requested_by   = requested_by_user,
         status         = "pending",
+        invoice_no     = invoice_no,
     )
-    inv.invoice_no = f"INV-{timezone.now().year}-{inv.pk:04d}"
-    inv.save(update_fields=["invoice_no"])
 
     pct_str    = f"{deposit_pct:g}%"
     type_label = f"Deposit ({pct_str})" if invoice_type == "proforma" else "Final"
@@ -245,5 +265,18 @@ def invoice_exists(sale_id, invoice_type):
     return SfInvoice.objects.filter(
         sale_id=sale_id,
         invoice_type=invoice_type,
+        status__in=["pending", "approved"]
+    ).exists()
+
+
+def has_any_invoice(sale_id):
+    """
+    Check if any active (non-rejected) invoice already exists for a sale.
+    Used to determine if we should reuse an existing invoice number.
+    Returns True if exists, False otherwise.
+    """
+    from modules.sales_force.models import SfInvoice
+    return SfInvoice.objects.filter(
+        sale_id=sale_id,
         status__in=["pending", "approved"]
     ).exists()
