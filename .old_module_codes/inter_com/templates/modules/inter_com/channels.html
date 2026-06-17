@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Channels - Inter-Com{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1><i data-feather="hash"></i> Channels</h1>
+                <div>
+                    <a href="{{ url_for('inter_com.create_channel') }}" class="btn btn-primary">
+                        <i data-feather="plus"></i> Create Channel
+                    </a>
+                    <a href="{{ url_for('inter_com.index') }}" class="btn btn-secondary">
+                        <i data-feather="arrow-left"></i> Back to Inbox
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- My Channels -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i data-feather="inbox"></i> My Channels</h5>
+                </div>
+                <div class="card-body">
+                    {% if my_channels %}
+                    <div class="list-group">
+                        {% for channel in my_channels %}
+                        <a href="{{ url_for('inter_com.view_channel', channel_id=channel.id) }}" 
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1"># {{ channel.name }}</h6>
+                                    <small class="text-muted">{{ channel.description or 'No description' }}</small>
+                                </div>
+                                <span class="badge bg-light text-dark">{{ channel.member_count }} members</span>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <span class="badge 
+                                        {% if channel.channel_type == 'public' %}bg-success
+                                        {% elif channel.channel_type == 'private' %}bg-warning
+                                        {% else %}bg-info{% endif %}">
+                                        {{ channel.channel_type }}
+                                    </span>
+                                    Created by {{ channel.creator_name }}
+                                </small>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <em>You haven't joined any channels yet</em>
+                        <br>
+                        <small>Browse public channels below or create your own</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Public Channels -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i data-feather="globe"></i> Public Channels</h5>
+                </div>
+                <div class="card-body">
+                    {% if public_channels %}
+                    <div class="list-group">
+                        {% for channel in public_channels %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+                                <div>
+                                    <h6 class="mb-1"># {{ channel.name }}</h6>
+                                    <small class="text-muted">{{ channel.description or 'No description' }}</small>
+                                </div>
+                                <span class="badge bg-light text-dark">{{ channel.member_count }} members</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Created by {{ channel.creator_name }}
+                                </small>
+                                {% if channel not in my_channels %}
+                                <form action="{{ url_for('inter_com.join_channel', channel_id=channel.id) }}" 
+                                      method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i data-feather="plus"></i> Join
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="badge bg-success">Joined</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <em>No public channels available</em>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+</script>
+{% endblock %}
