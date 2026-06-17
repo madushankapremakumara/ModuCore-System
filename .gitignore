@@ -1,75 +1,52 @@
-# Byte-compiled / optimized / DLL files
+```
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
-
-# C extensions
 *.so
-
-# Distribution / packaging
 .Python
 build/
+develop-eggs/
 dist/
-*.egg-info/
+downloads/
+eggs/
 .eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
 *.egg
-pip-wheel-metadata/
 
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-.env/
-.envrc
+# Environment
+.env
+.env.local
+.env.*
 
-# Django stuff:
+# Logs
 *.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-*.sqlite3
-*.sqlite
-*.db
-media/
-staticfiles/
 
-# Pytest
-.pytest_cache/
-
-# mypy
-.mypy_cache/
-
-# Coverage reports
+# Coverage
 .coverage
 htmlcov/
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
 
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# IDEs and editors
+# IDE
 .vscode/
 .idea/
 *.swp
-*~
-*.sublime-project
-*.sublime-workspace
+*.swo
+*.tmp
 
-# macOS
+# OS
 .DS_Store
-
-# Windows
 Thumbs.db
-desktop.ini
-
-# Logs and runtime files
-*.log
-*.pid
-*.seed
-*.pid.lock
-
-# Optional: local database folder
-db/*.sqlite3
-db/*.sqlite
-db/*.db
-static/production_images/
+```
