@@ -47,6 +47,8 @@ class Command(BaseCommand):
             modules_data = [
                 ("reports",          "Reports",   "Reporting and analytics",      "1.0.0", "bar-chart-2", True, 10),
                 ("sample_inventory", "Inventory", "Stock and inventory tracking", "1.0.0", "package",     True, 20),
+                ("sales_force",      "Sales",     "Sales force management",       "1.0.0", "users",       True, 30),
+                ("production",       "Production","Manage production orders",     "1.0.0", "settings",    True, 45),
             ]
             modules = {}
             for slug, name, desc, ver, icon, enabled, order in modules_data:
