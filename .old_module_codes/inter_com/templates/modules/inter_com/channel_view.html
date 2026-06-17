@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}# {{ channel.name }} - Inter-Com{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Channel Header -->
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><i data-feather="hash"></i> # {{ channel.name }}</h4>
+                        <small class="text-muted">{{ channel.description or 'No description' }}</small>
+                    </div>
+                    <a href="{{ url_for('inter_com.channel_list') }}" class="btn btn-sm btn-secondary">
+                        <i data-feather="arrow-left"></i> Back to Channels
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Messages Area -->
+            <div class="card mb-3">
+                <div class="card-body" id="messagesContainer" style="max-height: 500px; overflow-y: auto;">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="message mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-baseline">
+                                        <strong class="me-2">{{ message.sender_name }}</strong>
+                                        <small class="text-muted">{{ message.created_at }}</small>
+                                        {% if message.is_edited %}<small class="text-muted ms-1">(edited)</small>{% endif %}
+                                    </div>
+                                    <div class="bg-light rounded p-2 mt-1">
+                                        <p class="mb-0">{{ message.content }}</p>
+                                    </div>
+                                    <small class="text-muted" style="font-size: 0.7rem;">
+                                        {{ message.read_count }} read{% if message.is_read %} (including you){% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i data-feather="hash" style="width: 48px; height: 48px;"></i>
+                            <p class="mt-3">No messages in this channel yet. Be the first to post!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Message Input -->
+            <div class="card">
+                <div class="card-body">
+                    <form action="{{ url_for('inter_com.send_channel_message', channel_id=channel.id) }}" 
+                          method="POST" enctype="multipart/form-data" id="messageForm">
+                        <div class="row">
+                            <div class="col-md-10">
+                                <textarea name="content" id="messageContent" class="form-control" 
+                                          rows="2" placeholder="Message #{{ channel.name }}..." required></textarea>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column justify-content-between">
+                                <button type="submit" class="btn btn-primary mb-2">
+                                    <i data-feather="send"></i> Send
+                                </button>
+                                <div>
+                                    <label for="attachment" class="btn btn-outline-secondary btn-sm w-100">
+                                        <i data-feather="paperclip"></i> Attach
+                                    </label>
+                                    <input type="file" id="attachment" name="attachment" class="d-none">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    
+    const container = document.getElementById('messagesContainer');
+    container.scrollTop = container.scrollHeight;
+    
+    document.getElementById('messageContent').addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+            document.getElementById('messageForm').submit();
+        }
+    });
+</script>
+{% endblock %}
