@@ -164,7 +164,7 @@ INVOICE_TYPE_CHOICES = [
 
 class SfInvoice(models.Model):
     sale             = models.ForeignKey(SfSale, on_delete=models.CASCADE, related_name="invoices")
-    invoice_no       = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    invoice_no       = models.CharField(max_length=50, null=True, blank=True)
     invoice_type     = models.CharField(
         max_length=10, choices=INVOICE_TYPE_CHOICES, default="final"
     )
