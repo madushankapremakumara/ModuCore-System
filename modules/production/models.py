@@ -22,14 +22,21 @@ class ProdStatus(models.Model):
 
 class ProdOrder(models.Model):
     """Main production records linked to sales."""
-    sale_id = models.IntegerField(unique=True)  # Reference to sf_sales.id
+    sale = models.OneToOneField(
+        "sales_force.SfSale",
+        on_delete=models.CASCADE,
+        related_name="prod_order",
+        db_column="sale_id"
+    )
     status = models.ForeignKey(
         ProdStatus, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="prod_orders"
+        related_name="prod_orders",
+        db_column="status_id"
     )
     confirmed_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="confirmed_prod_orders"
+        related_name="confirmed_prod_orders",
+        db_column="confirmed_by"
     )
     confirmed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -75,21 +82,26 @@ class ProdFormField(models.Model):
 class ProdOrderData(models.Model):
     """Production order data entries (values for form fields)."""
     prod_order = models.ForeignKey(
-        ProdOrder, on_delete=models.CASCADE, related_name="data_entries"
+        ProdOrder, on_delete=models.CASCADE, related_name="data_entries",
+        db_column="prod_order_id"
     )
     field = models.ForeignKey(
-        ProdFormField, on_delete=models.CASCADE, related_name="field_values"
+        ProdFormField, on_delete=models.CASCADE, related_name="field_values",
+        db_column="field_id"
     )
     field_value = models.TextField(blank=True, default="")
     updated_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="updated_prod_data"
+        related_name="updated_prod_data",
+        db_column="updated_by"
     )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["field__sort_order"]
-        unique_together = ["prod_order", "field"]
+        constraints = [
+            models.UniqueConstraint(fields=["prod_order", "field"], name="unique_prod_order_field")
+        ]
 
     def __str__(self):
         return f"Order #{self.prod_order.id} - {self.field.field_name}"
@@ -98,16 +110,19 @@ class ProdOrderData(models.Model):
 class ProdTimeline(models.Model):
     """Production progress timeline."""
     prod_order = models.ForeignKey(
-        ProdOrder, on_delete=models.CASCADE, related_name="timeline_events"
+        ProdOrder, on_delete=models.CASCADE, related_name="timeline_events",
+        db_column="prod_order_id"
     )
     status = models.ForeignKey(
         ProdStatus, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="timeline_events"
+        related_name="timeline_events",
+        db_column="status_id"
     )
     notes = models.TextField(blank=True, default="")
     created_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="prod_timeline_entries"
+        related_name="prod_timeline_entries",
+        db_column="created_by"
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
