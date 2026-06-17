@@ -14,7 +14,7 @@ DEFAULT_STATUSES = [
 ]
 
 
-def seed_statuses():
+def seed_statuses(sender, **kwargs):
     try:
         from modules.sales_force.models import SfStatus
         for name, color, order in DEFAULT_STATUSES:

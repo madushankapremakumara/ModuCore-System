@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.db.models.signals import post_migrate
 
 
 class SalesForceConfig(AppConfig):
@@ -14,3 +15,7 @@ class SalesForceConfig(AppConfig):
         "icon":        "briefcase",
         "menu_order":  40,
     }
+
+    def ready(self):
+        from modules.sales_force.seed import seed_statuses
+        post_migrate.connect(seed_statuses, sender=self)
