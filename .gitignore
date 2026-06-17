@@ -1,35 +1,47 @@
-```
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+
+# Distribution / packaging
 .Python
 build/
 develop-eggs/
 dist/
 downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
+.eggs/
 *.egg
+pip-wheel-metadata/
+.installed.cfg
 
-# Environment
-.env
-.env.local
-.env.*
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env/
+.envrc
 
-# Logs
+# Django stuff
 *.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+*.sqlite
+*.db
+media/
+staticfiles/
 
-# Coverage
+# Pytest
+.pytest_cache/
+
+# mypy
+.mypy_cache/
+
+# Coverage reports
 .coverage
 htmlcov/
 .coverage.*
@@ -39,14 +51,36 @@ coverage.xml
 *.cover
 .hypothesis/
 
-# IDE
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDEs and editors
 .vscode/
 .idea/
 *.swp
 *.swo
 *.tmp
+*~
+*.sublime-project
+*.sublime-workspace
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
-```
+desktop.ini
+
+# Logs and runtime files
+*.pid
+*.seed
+*.pid.lock
+
+# Environment
+.env
+.env.local
+.env.*
+
+# Optional: local database folder
+db/*.sqlite3
+db/*.sqlite
+db/*.db
+static/production_images/
