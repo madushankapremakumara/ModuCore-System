@@ -8,7 +8,7 @@ from django.utils import timezone
 from core.decorators import require_permission
 from modules.sales_force.models import SfInvoice, SfAdditionalCharge, SfPayment, CURRENCY
 from modules.sales_force.helpers import (
-    is_manager, sf_unread, make_invoice, invoice_exists,
+    is_manager, sf_unread, make_invoice,
     get_sale_unrestricted, notify,
 )
 
@@ -79,11 +79,7 @@ def invoice_request(request, sale_id):
     if invoice_type not in ("final", "proforma"):
         invoice_type = "final"
     
-    # Check for duplicate invoice of the same type
-    if invoice_exists(sale.id, invoice_type):
-        label = "Deposit" if invoice_type == "proforma" else "Invoice"
-        messages.error(request, f"An active {label} invoice ({invoice_type}) already exists for this sale.")
-        return redirect(f"/m/sales_force/sales/{sale_id}/")
+    # Allow multiple invoices of the same type - they will all share the same invoice number
     
     try:
         deposit_pct = float(request.POST.get("deposit_pct", 50))
