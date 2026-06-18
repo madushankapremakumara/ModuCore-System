@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load prod_tags %}
 {% block title %}Edit Production Details{% endblock %}
 
 {% block content %}
@@ -197,7 +198,7 @@ select.form-control option {
           {% elif field.field_type == 'image' %}
           {% if field.field_value %}
           <div class="img-preview">
-            <img src="{{ settings.STATIC_URL }}production_images/{{ field.field_value }}" 
+            <img src="{% url 'production:serve_production_image' order.id field.field_value %}" 
                  alt="{{ field.field_label }}">
           </div>
           {% endif %}

@@ -313,8 +313,8 @@ textarea.form-control-pd {
               <th>Module Image:</th>
               <td>
                 {% if order.sale.production_image %}
-                <a href="{{ settings.STATIC_URL }}production_images/{{ order.sale.production_image }}" target="_blank">
-                  <img src="{{ settings.STATIC_URL }}production_images/{{ order.sale.production_image }}" 
+                <a href="{% url 'production:serve_production_image' order.id order.sale.production_image %}" target="_blank">
+                  <img src="{% url 'production:serve_production_image' order.id order.sale.production_image %}" 
                        alt="Module Image" style="max-height: 120px; border-radius: 8px;">
                 </a>
                 {% else %}
@@ -332,7 +332,7 @@ textarea.form-control-pd {
               <th>{{ field.field_label }}:</th>
               <td>
                 {% if field.field_type == 'image' and field.field_value %}
-                <img src="{{ settings.STATIC_URL }}production_images/{{ field.field_value }}" 
+                <img src="{% url 'production:serve_production_image' order.id field.field_value %}" 
                      alt="{{ field.field_label }}" style="max-height: 100px; border-radius: 8px;">
                 {% elif field.field_value %}
                 {{ field.field_value }}
