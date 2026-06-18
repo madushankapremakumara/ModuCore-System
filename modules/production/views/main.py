@@ -354,22 +354,35 @@ def serve_production_image(request, prod_order_id, filename):
         raise Http404("Image not found")
     
     # Validate that the image belongs to the specified order
-    # Accept both naming conventions:
+    # Accept multiple naming conventions:
     # 1. From production edit: order_{prod_order_id}_*.ext
-    # 2. From sales_force: {module_no}.ext or sale_{sale_id}.ext
+    # 2. From sales_force with sale_id: sale_{sale_id}.ext
+    # 3. From sales_force with module_no: {module_no}.ext (e.g., P2567.jpeg)
     
-    # Get the sale_id associated with this production order to validate sale_ prefixed images
+    # Get the sale associated with this production order to validate sale_ prefixed images
     try:
         order = ProdOrder.objects.select_related("sale").get(pk=prod_order_id)
-        sale_id = order.sale.id if order.sale else None
+        sale = order.sale
+        sale_id = sale.id if sale else None
+        module_no = sale.production_module_no if sale else None
     except ProdOrder.DoesNotExist:
         raise Http404("Production order not found")
     
-    is_valid = (
-        filename.startswith(f"order_{prod_order_id}_") or 
-        filename.startswith(f"order_{prod_order_id}.") or
-        (sale_id and filename.startswith(f"sale_{sale_id}."))
-    )
+    # Build list of valid prefixes
+    valid_prefixes = [
+        f"order_{prod_order_id}_",
+        f"order_{prod_order_id}.",
+    ]
+    
+    if sale_id:
+        valid_prefixes.append(f"sale_{sale_id}.")
+    
+    if module_no:
+        # Module number based filename (e.g., P2567.jpeg)
+        module_base = module_no.replace(" ", "_")
+        valid_prefixes.append(f"{module_base}.")
+    
+    is_valid = any(filename.startswith(prefix) for prefix in valid_prefixes)
     
     if not is_valid:
         raise Http404("Image not found")
