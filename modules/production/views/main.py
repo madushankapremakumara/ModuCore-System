@@ -354,7 +354,24 @@ def serve_production_image(request, prod_order_id, filename):
         raise Http404("Image not found")
     
     # Validate that the image belongs to the specified order
-    if not filename.startswith(f"order_{prod_order_id}_"):
+    # Accept both naming conventions:
+    # 1. From production edit: order_{prod_order_id}_*.ext
+    # 2. From sales_force: {module_no}.ext or sale_{sale_id}.ext
+    
+    # Get the sale_id associated with this production order to validate sale_ prefixed images
+    try:
+        order = ProdOrder.objects.select_related("sale").get(pk=prod_order_id)
+        sale_id = order.sale.id if order.sale else None
+    except ProdOrder.DoesNotExist:
+        raise Http404("Production order not found")
+    
+    is_valid = (
+        filename.startswith(f"order_{prod_order_id}_") or 
+        filename.startswith(f"order_{prod_order_id}.") or
+        (sale_id and filename.startswith(f"sale_{sale_id}."))
+    )
+    
+    if not is_valid:
         raise Http404("Image not found")
     
     # Detect actual MIME type
