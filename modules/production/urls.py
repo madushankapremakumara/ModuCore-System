@@ -11,6 +11,8 @@ urlpatterns = [
     path("order/<int:prod_order_id>/", main.view_order, name="view_order"),
     path("order/<int:prod_order_id>/edit/", main.edit_order, name="edit_order"),
     path("order/<int:prod_order_id>/update-status/", main.update_status, name="update_status"),
+    # Production images
+    path("order/<int:prod_order_id>/production_images/<str:filename>", main.serve_production_image, name="serve_production_image"),
     
     # Form configuration (admin only)
     path("configure-form/", main.configure_form, name="configure_form"),

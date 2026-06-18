@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
 from django.conf import settings
+from django.http import FileResponse, Http404
 
 from core.decorators import require_permission
 from modules.production.models import ProdOrder, ProdStatus, ProdFormField, ProdOrderData, ProdTimeline
@@ -312,3 +313,18 @@ def get_progress(request, prod_order_id):
         "last_updated": timeline_data[0]["created_at"] if timeline_data else None,
         "timeline": timeline_data,
     })
+
+
+@require_permission("production", "view")
+def serve_production_image(request, prod_order_id, filename):
+    """Serve production images."""
+    image_path = os.path.join(settings.BASE_DIR, PROD_IMG_FOLDER, filename)
+    
+    if not os.path.exists(image_path):
+        raise Http404("Image not found")
+    
+    # Validate that the image belongs to the specified order
+    if not filename.startswith(f"order_{prod_order_id}_"):
+        raise Http404("Image not found")
+    
+    return FileResponse(open(image_path, 'rb'), content_type='image/jpeg')
