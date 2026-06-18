@@ -418,19 +418,35 @@
             {% with status_lower=status_name|lower %}
             {% if 'production' in status_lower or status_lower == 'in_production' %}
               {% with badge_class='in-production' %}
+              <span class="pd-badge {{ badge_class }}">
+                {{ status_name }}
+              </span>
+              {% endwith %}
             {% elif 'quality' in status_lower %}
               {% with badge_class='in-production' %}
+              <span class="pd-badge {{ badge_class }}">
+                {{ status_name }}
+              </span>
+              {% endwith %}
             {% elif 'complete' in status_lower %}
               {% with badge_class='completed' %}
+              <span class="pd-badge {{ badge_class }}">
+                {{ status_name }}
+              </span>
+              {% endwith %}
             {% elif 'deliver' in status_lower %}
               {% with badge_class='delivered' %}
+              <span class="pd-badge {{ badge_class }}">
+                {{ status_name }}
+              </span>
+              {% endwith %}
             {% else %}
               {% with badge_class='received' %}
+              <span class="pd-badge {{ badge_class }}">
+                {{ status_name }}
+              </span>
+              {% endwith %}
             {% endif %}
-            <span class="pd-badge {{ badge_class }}">
-              {{ status_name }}
-            </span>
-            {% endwith %}
             {% endwith %}
             {% endwith %}
           </td>
