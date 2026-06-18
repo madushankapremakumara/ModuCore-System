@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load prod_tags %}
 {% block title %}Production Orders{% endblock %}
 
 {% block content %}
@@ -381,7 +382,7 @@
     {% for status in statuses %}
     <a href="{% url 'production:index' %}?status={{ status.name }}"
        class="pd-tab {% if current_status == status.name %}on{% endif %}">
-      {{ status.name|replace:"_"|title }} ({{ status_counts|default:{}|get:status.name|default:0 }})
+      {{ status.name|replace_string:"_, "|title }} ({{ status_counts|get_item:status.name|default:0 }})
     </a>
     {% endfor %}
   </div>

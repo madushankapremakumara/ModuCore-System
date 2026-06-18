@@ -1,1 +1,16 @@
-Nothing should be ignored based on the provided file changes, as they only include source code files (.py) and template files (.html). No build artifacts, dependencies, or temporary files are present in the changes.
+```gitignore
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database
+db/*.db
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+.DS_Store
+```
