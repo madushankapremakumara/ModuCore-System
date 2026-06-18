@@ -856,13 +856,39 @@ class CoreAttachment(models.Model):
     uploaded_by = models.ForeignKey('core.User', on_delete=models.SET_NULL)
 ```
 
+### Module-to-Module Helper Functions
+
+Modules can expose helper functions for others to use (but document dependencies):
+
+```python
+# modules/sales_force/helpers.py
+def get_customer_total_spent(customer_id):
+    """Calculate total spent by a customer."""
+    from modules.sales_force.models import SfPayment
+    total = SfPayment.objects.filter(
+        sale__customer_id=customer_id
+    ).aggregate(total=models.Sum("amount"))["total"]
+    return total or 0
+
+
+# Used in another module (creates coupling - use carefully!)
+# modules/reports/views.py
+from modules.sales_force.helpers import get_customer_total_spent
+
+def customer_report(request):
+    total = get_customer_total_spent(customer_id)
+    ...
+```
+
+**Caution:** This still creates coupling. Document these dependencies clearly and consider if the functionality should be moved to core.
+
 ---
 
 ## Signal-Based Communication
 
 ### Django Signals for Loose Coupling
 
-Use signals for event-driven communication:
+Use signals for event-driven communication between modules:
 
 ```python
 # modules/sales_force/signals.py
@@ -914,6 +940,14 @@ class ReportsConfig(AppConfig):
         sale_completed.connect(handle_sale_completed)
 ```
 
+### Best Practices for Signals
+
+1. **Define signals in the source module** (where the event originates)
+2. **Connect signals in `ready()` method** of the listening module's `apps.py`
+3. **Keep signal handlers lightweight** - avoid long-running operations
+4. **Document signal usage** so other modules know what events are available
+5. **Handle exceptions gracefully** - one listener's error shouldn't break others
+
 ---
 
 ## Shared Services
@@ -960,6 +994,39 @@ def format_currency(amount, currency="LKR"):
 def generate_reference(prefix, number):
     """Generate standardized reference numbers."""
     return f"{prefix}-{number:04d}"
+```
+
+### Module-Provided Services
+
+Modules can provide services that other modules consume via well-defined interfaces:
+
+```python
+# modules/sales_force/services.py
+class SalesForceService:
+    """Public API for sales_force module functionality."""
+    
+    @staticmethod
+    def get_sales_by_customer(customer_id):
+        """Get all sales for a customer (respects permissions)."""
+        from modules.sales_force.models import SfSale
+        return SfSale.objects.filter(customer_id=customer_id)
+    
+    @staticmethod
+    def calculate_customer_lifetime_value(customer_id):
+        """Calculate total value of all completed sales."""
+        sales = SfSale.objects.filter(
+            customer_id=customer_id,
+            status__name="Finished"
+        )
+        return sum(s.total_amount for s in sales)
+
+
+# modules/reports/views.py
+from modules.sales_force.services import SalesForceService
+
+def customer_analytics(request, customer_id):
+    ltv = SalesForceService.calculate_customer_lifetime_value(customer_id)
+    # ...
 ```
 
 ---
@@ -1154,27 +1221,30 @@ class SfSale(models.Model):
 
 ### Communication Channels
 
-| Channel | Direction | Use Case |
-|---------|-----------|----------|
-| MODULE_META | Module → Core | Module registration |
-| Decorators | Core → Module | Permission enforcement |
-| Middleware | Core → Request | Permission injection |
-| Context Processors | Core → Templates | Global variables |
-| Foreign Keys | Module → Core | User/role relationships |
-| Audit Log | Module → Core | Activity tracking |
-| Signals | Module ↔ Module | Event notifications |
-| Helper Functions | Module ↔ Module | Shared utilities |
+| Channel | Direction | Use Case | Example |
+|---------|-----------|----------|---------|
+| MODULE_META | Module → Core | Module registration | `apps.py` defines slug, name, icon |
+| Decorators | Core → Module | Permission enforcement | `@require_permission("sales_force", "view")` |
+| Middleware | Core → Request | Permission injection | `request.moducore_permissions` built per-request |
+| Context Processors | Core → Templates | Global variables | `permissions`, `sidebar_modules`, `current_user` |
+| Foreign Keys | Module → Core | User/role relationships | `created_by = ForeignKey(User)` |
+| Audit Log | Module → Core | Activity tracking | `log_action(user.id, ...)` |
+| Signals | Module ↔ Module | Event notifications | `sale_completed.send(...)` |
+| Helper Functions | Module ↔ Module | Shared utilities | `get_customer_total_spent()` |
+| Service Classes | Module ↔ Module | Structured APIs | `SalesForceService.calculate_ltv()` |
 
 ### Best Practices
 
 1. **Minimize coupling** — modules should be independently deployable
 2. **Use core services** — authentication, permissions, audit logging
-3. **Follow conventions** — naming, structure, patterns
+3. **Follow conventions** — naming (`SfCustomer`), structure, patterns
 4. **Verify permissions** — always check before sensitive operations
 5. **Log important actions** — use `log_action()` for audit trail
 6. **Optimize queries** — use `select_related`, indexes
 7. **Handle errors gracefully** — return appropriate HTTP status codes
 8. **Document dependencies** — if you must couple modules, document it
+9. **Prefer signals over direct calls** — for loose coupling between modules
+10. **Use service classes** — for complex cross-module functionality
 
 ### Quick Reference
 
@@ -1193,11 +1263,34 @@ user = request.user
 perms = request.moducore_permissions
 
 # Log action
+from core.audit import log_action
 log_action(user.id, user.username, "my_module.action", detail="...")
 
 # Query with permission filter
+from modules.my_module.helpers import access_filter
 qs = MyModel.objects.filter(**access_filter(user))
 
 # Template permission check
 {% if 'create' in permissions.my_module %}...{% endif %}
+
+# Send signal (loose coupling)
+from modules.my_module.signals import item_created
+item_created.send(sender=MyModel, item=item, user=request.user)
+
+# Call another module's service
+from modules.sales_force.services import SalesForceService
+ltv = SalesForceService.calculate_customer_lifetime_value(customer_id)
 ```
+
+### Module Structure Checklist
+
+- [ ] `apps.py` with `MODULE_META` and optional `ready()` method
+- [ ] `models.py` with prefixed model names (`SfCustomer`)
+- [ ] `helpers.py` with role checks, filters, utilities
+- [ ] `views/` directory for complex modules (or single `views.py`)
+- [ ] `urls.py` with URL patterns
+- [ ] `templates/modules/<slug>/` for templates
+- [ ] `seed.py` for default data (if needed)
+- [ ] `templatetags/` for custom template filters (if needed)
+- [ ] `services.py` for public API (if other modules need access)
+- [ ] `signals.py` for event emission (if needed)

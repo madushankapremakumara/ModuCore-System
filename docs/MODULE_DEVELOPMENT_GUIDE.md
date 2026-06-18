@@ -40,13 +40,17 @@ ModuCore is a modular Django-based authentication and role management system. Mo
 
 ### Directory Structure
 
+#### Simple Module Structure
+
+For basic modules with few views:
+
 ```
 modules/
 └── your_module/
     ├── __init__.py           # Package marker
     ├── apps.py               # Module configuration & MODULE_META (REQUIRED)
     ├── models.py             # Database models (optional)
-    ├── views.py              # View functions (or views/ subdirectory for complex modules)
+    ├── views.py              # View functions
     ├── urls.py               # URL patterns (REQUIRED if module has routes)
     ├── helpers.py            # Shared utility functions (optional)
     ├── seed.py               # Data seeding script (optional)
@@ -57,6 +61,43 @@ modules/
         └── modules/
             └── your_module/
                 └── *.html    # Module-specific templates
+```
+
+#### Complex Module Structure (Recommended for Large Modules)
+
+For modules with many views (like `sales_force`), organize views into submodules:
+
+```
+modules/
+└── sales_force/
+    ├── __init__.py
+    ├── apps.py               # MODULE_META + post_migrate signal for seeding
+    ├── models.py             # All database models (SfStatus, SfCustomer, SfSale, etc.)
+    ├── urls.py               # Main URL routing importing from views/
+    ├── helpers.py            # Shared helpers (role checks, query filters, utilities)
+    ├── seed.py               # Default data seeding (called post-migrate)
+    ├── templatetags/
+    │   ├── __init__.py
+    │   └── sf_tags.py        # Custom template filters/tags
+    ├── views/
+    │   ├── __init__.py
+    │   ├── sales.py          # Sale CRUD views
+    │   ├── customers.py      # Customer management views
+    │   ├── payments.py       # Payment & note views
+    │   ├── invoices.py       # Invoice request/approval views
+    │   ├── admin_views.py    # Admin-only views (banks, statuses)
+    │   └── leaderboard.py    # Leaderboard feature views
+    ├── migrations/
+    │   ├── __init__.py
+    │   └── 0001_initial.py
+    └── templates/
+        └── modules/
+            └── sales_force/
+                ├── index.html
+                ├── sale_detail.html
+                ├── sale_form.html
+                ├── customers.html
+                └── ...
 ```
 
 ### Module Lifecycle
@@ -614,12 +655,55 @@ python manage.py makemigrations my_module  # If module has models
 python manage.py migrate
 ```
 
-### Step 3: Seed Default Permissions (Optional)
+### Step 3: Seed Module-Specific Data (Optional)
 
-Update `core/management/commands/seed.py` to include default permissions for your module:
+For modules that need default data (like statuses, categories, etc.), create a `seed.py` file:
 
 ```python
-# In seed.py
+# modules/my_module/seed.py
+DEFAULT_STATUSES = [
+    ("Pending", "#ffc107", 1),
+    ("Active", "#007bff", 2),
+    ("Completed", "#28a745", 3),
+]
+
+
+def seed_statuses(sender, **kwargs):
+    """Seed default statuses after migration."""
+    try:
+        from modules.my_module.models import MyStatus
+        for name, color, order in DEFAULT_STATUSES:
+            MyStatus.objects.get_or_create(
+                name=name,
+                defaults={"color": color, "order_index": order},
+            )
+    except Exception:
+        pass
+```
+
+Then connect it in `apps.py`:
+
+```python
+# modules/my_module/apps.py
+from django.apps import AppConfig
+from django.db.models.signals import post_migrate
+
+
+class MyModuleConfig(AppConfig):
+    name = "modules.my_module"
+    label = "my_module"
+    
+    MODULE_META = {...}
+    
+    def ready(self):
+        from modules.my_module.seed import seed_statuses
+        post_migrate.connect(seed_statuses, sender=self)
+```
+
+Also update `core/management/commands/seed.py` to include default permissions for your module:
+
+```python
+# In core/management/commands/seed.py
 modules_data = [
     ("reports", "Reports", "...", "1.0.0", "bar-chart-2", True, 10),
     ("sample_inventory", "Inventory", "...", "1.0.0", "package", True, 20),
@@ -634,6 +718,331 @@ python manage.py runserver
 ```
 
 Your module should now appear in the sidebar for users with appropriate permissions!
+
+---
+
+## Module Components Deep Dive
+
+### apps.py - Module Configuration
+
+The `apps.py` file is the primary entry point for module registration. It must contain:
+
+1. **AppConfig class** with `name`, `label`, and `default_auto_field`
+2. **MODULE_META dictionary** with module metadata
+3. **Optional `ready()` method** for connecting signals
+
+Example from `sales_force`:
+
+```python
+# modules/sales_force/apps.py
+from django.apps import AppConfig
+from django.db.models.signals import post_migrate
+
+
+class SalesForceConfig(AppConfig):
+    name  = "modules.sales_force"
+    label = "sales_force"
+    default_auto_field = "django.db.models.BigAutoField"
+
+    MODULE_META = {
+        "slug":        "sales_force",
+        "name":        "Sales Force",
+        "description": "Manage customers, sales pipeline, payments and follow-ups.",
+        "version":     "1.0.0",
+        "icon":        "briefcase",
+        "menu_order":  40,
+    }
+
+    def ready(self):
+        from modules.sales_force.seed import seed_statuses
+        post_migrate.connect(seed_statuses, sender=self)
+```
+
+### models.py - Database Models
+
+Key conventions for models:
+
+1. **Prefix model names** with module abbreviation (e.g., `SfCustomer`, `SfSale`)
+2. **Use ForeignKey to core User** for audit trails
+3. **Define related_name** with module prefix to avoid conflicts
+4. **Add Meta ordering** for consistent query results
+
+Example from `sales_force`:
+
+```python
+# modules/sales_force/models.py
+from django.db import models
+from core.models import User
+
+CURRENCY = "LKR"  # Module-level constant
+
+
+class SfCustomer(models.Model):
+    name       = models.CharField(max_length=200)
+    phone      = models.CharField(max_length=50, blank=True, default="")
+    email      = models.EmailField(blank=True, default="")
+    company    = models.CharField(max_length=200, blank=True, default="")
+    address    = models.TextField(blank=True, default="")
+    notes      = models.TextField(blank=True, default="")
+    created_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="sf_customers"  # Prefixed to avoid conflicts
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class SfSale(models.Model):
+    sale_ref             = models.CharField(max_length=30, unique=True, null=True, blank=True)
+    name                 = models.CharField(max_length=300)
+    description          = models.TextField(blank=True, default="")
+    total_amount         = models.FloatField(default=0)
+    status               = models.ForeignKey(
+        SfStatus, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="sales"
+    )
+    customer             = models.ForeignKey(
+        SfCustomer, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="sales"
+    )
+    assigned_to          = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="sf_assigned_sales"
+    )
+    created_by           = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="sf_created_sales"
+    )
+    # ... more fields ...
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def paid_amount(self):
+        """Method to calculate paid amount from related payments."""
+        return self.payments.aggregate(total=models.Sum("amount"))["total"] or 0.0
+
+    def balance(self):
+        """Method to calculate remaining balance."""
+        return self.total_amount - self.paid_amount()
+```
+
+### helpers.py - Shared Utility Functions
+
+The `helpers.py` file contains shared logic used across multiple views:
+
+1. **Role checking functions** (`is_manager`, `is_lb_admin`)
+2. **Query filter helpers** (`access_filter` for permission-based filtering)
+3. **Data processing utilities** (`parse_charges`, `calc_total`)
+4. **Notification helpers** (`notify`, `notify_admins`)
+5. **Business logic functions** (`make_invoice`, `generate_ref`)
+
+Example from `sales_force`:
+
+```python
+# modules/sales_force/helpers.py
+from django.db.models import Sum
+from modules.sales_force.models import SfSale, SfStatus, SfCustomer, SfPayment, SfNotification
+from core.models import User
+
+
+def is_manager(user) -> bool:
+    """Check if user has manager-level access."""
+    role = (user.role_name or "").lower()
+    return "admin" in role or "manager" in role
+
+
+def access_filter(user):
+    """Return filter kwargs that restrict data based on user role."""
+    if is_manager(user):
+        return {}  # Managers see all
+    return {"assigned_to": user}  # Agents see only their records
+
+
+def get_sale_with_amounts(sale_id, user):
+    """Fetch a sale with paid/balance annotations respecting permissions."""
+    qs = (
+        SfSale.objects
+        .select_related("status", "customer", "assigned_to")
+        .annotate(paid=Sum("payments__amount"))
+        .filter(pk=sale_id)
+        .filter(**access_filter(user))
+    )
+    sale = qs.first()
+    if sale:
+        sale.paid_amount = sale.paid or 0.0
+        sale.balance = sale.total_amount - sale.paid_amount
+    return sale
+
+
+def calc_total(post):
+    """Parse pricing fields from POST data and calculate totals."""
+    errors = []
+    try:
+        unit_price = float(post.get("unit_price") or 0)
+        quantity = float(post.get("quantity") or 1)
+    except ValueError:
+        errors.append("Unit price and quantity must be valid numbers.")
+        return 0, 1, 0, "percent", 0, 0, errors
+    
+    # ... calculation logic ...
+    return unit_price, quantity, discount, discount_type, discount_amount, total, errors
+```
+
+### views/ Subdirectory - View Organization
+
+For complex modules, split views into logical submodules:
+
+```
+modules/sales_force/views/
+├── __init__.py       # Empty or export key functions
+├── sales.py          # Sale CRUD operations
+├── customers.py      # Customer management
+├── payments.py       # Payment & note handling
+├── invoices.py       # Invoice requests & approvals
+├── admin_views.py    # Admin-only configuration
+└── leaderboard.py    # Leaderboard feature
+```
+
+Each view file imports decorators from core and uses helpers:
+
+```python
+# modules/sales_force/views/sales.py
+from core.decorators import require_permission, login_required
+from modules.sales_force.models import SfSale, SfStatus, SfCustomer
+from modules.sales_force.helpers import (
+    is_manager, access_filter, get_sale_with_amounts,
+    generate_ref, save_prod_image, calc_total, ...
+)
+
+
+@require_permission("sales_force", "view")
+def index(request):
+    user = request.user
+    qs = SfSale.objects.filter(**access_filter(user)).exclude(status__name="Finished")
+    # ... render template ...
+
+
+@require_permission("sales_force", "create")
+def sale_add(request):
+    if request.method == "POST":
+        # Validate and create sale
+        # Log action via core.audit.log_action
+        ...
+```
+
+### urls.py - URL Routing
+
+The `urls.py` imports views and defines URL patterns:
+
+```python
+# modules/sales_force/urls.py
+from django.urls import path
+from modules.sales_force.views import sales, customers, payments, invoices, admin_views, leaderboard
+
+urlpatterns = [
+    # Pipeline
+    path("", sales.index, name="sf_index"),
+    path("finished/", sales.finished_sales, name="sf_finished"),
+    
+    # Sales CRUD
+    path("sales/add/", sales.sale_add, name="sf_sale_add"),
+    path("sales/<int:sale_id>/", sales.sale_detail, name="sf_sale_detail"),
+    path("sales/<int:sale_id>/edit/", sales.sale_edit, name="sf_sale_edit"),
+    
+    # Customers
+    path("customers/", customers.customers, name="sf_customers"),
+    path("customers/add/", customers.customer_add, name="sf_customer_add"),
+    
+    # Invoices
+    path("invoices/", invoices.invoices, name="sf_invoices"),
+    path("sales/<int:sale_id>/invoice/request/", invoices.invoice_request, name="sf_invoice_request"),
+    
+    # Admin
+    path("admin/banks/", admin_views.admin_banks, name="sf_admin_banks"),
+    path("admin/statuses/", admin_views.admin_statuses, name="sf_admin_statuses"),
+    
+    # Leaderboard
+    path("leaderboard/", leaderboard.leaderboard, name="sf_leaderboard"),
+]
+```
+
+URLs are auto-mounted at `/m/<module_slug>/` by the core system.
+
+### templatetags/ - Custom Template Filters
+
+Modules can define custom template tags for reusable formatting:
+
+```python
+# modules/sales_force/templatetags/sf_tags.py
+from django import template
+
+register = template.Library()
+
+
+@register.filter
+def currency_fmt(value, decimals=0):
+    """Format number with comma separators."""
+    try:
+        if decimals:
+            return f"{float(value):,.{int(decimals)}f}"
+        return f"{float(value):,.0f}"
+    except (ValueError, TypeError):
+        return "0"
+
+
+@register.simple_tag
+def pct_of(paid, total):
+    """Calculate payment percentage."""
+    try:
+        if float(total) <= 0:
+            return 0
+        return min(100, max(0, float(paid) / float(total) * 100))
+    except (ValueError, TypeError, ZeroDivisionError):
+        return 0
+```
+
+Usage in templates:
+```html+django
+{% load sf_tags %}
+{{ amount|currency_fmt }}
+{% pct_of paid total as percentage %}
+```
+
+### seed.py - Default Data Seeding
+
+The `seed.py` file provides initial data after migrations:
+
+```python
+# modules/sales_force/seed.py
+DEFAULT_STATUSES = [
+    ("Pending", "#ffc107", 1),
+    ("Quotation", "#6f42c1", 2),
+    ("Confirmed", "#007bff", 3),
+    ("On Design", "#fd7e14", 4),
+    ("On Production", "#20c997", 5),
+    ("Fully Paid", "#28a745", 6),
+    ("Finished", "#343a40", 7),
+]
+
+
+def seed_statuses(sender, **kwargs):
+    """Seed default statuses. Safe to call multiple times."""
+    try:
+        from modules.sales_force.models import SfStatus
+        for name, color, order in DEFAULT_STATUSES:
+            SfStatus.objects.get_or_create(
+                name=name,
+                defaults={"color": color, "order_index": order, "is_system": True},
+            )
+    except Exception:
+        pass
+```
 
 ---
 
