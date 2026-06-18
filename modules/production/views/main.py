@@ -41,11 +41,9 @@ def index(request):
     
     # Calculate stats
     total_count = orders.count()
-    pending_count = ProdOrder.objects.filter(status__name="Received").count()
-    in_production_count = ProdOrder.objects.filter(
-        status__name__in=["In Progress", "Quality Check"]
-    ).count()
-    completed_count = ProdOrder.objects.filter(status__name="Completed").count()
+    pending_count = status_counts.get("Received", 0)
+    in_production_count = status_counts.get("In Progress", 0) + status_counts.get("Quality Check", 0)
+    completed_count = status_counts.get("Completed", 0)
     
     return render(request, "modules/production/index.html", {
         "orders": orders,
