@@ -304,11 +304,11 @@
 
   <!-- Navigation Tabs -->
   <div style="display:flex;gap:4px;margin-bottom:22px;border-bottom:2px solid #e2e8f0;flex-wrap:wrap;">
-    <a href="{{ url_for('production.index') }}"
+    <a href="{% url 'production:index' %}"
        style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#2563eb;border-bottom:2px solid #2563eb;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
       <i data-feather="package" style="width:13px;height:13px;"></i> Production
     </a>
-    <a href="{{ url_for('production.pending') }}"
+    <a href="{% url 'production:pending' %}"
        style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
       <i data-feather="clock" style="width:13px;height:13px;"></i> Pending
     </a>
@@ -321,12 +321,12 @@
       <p>Manage and track production workflow</p>
     </div>
     <div class="pd-header-acts">
-      {% if g.user.role_slug in ['admin', 'super_admin', 'production_manager'] %}
-      <a href="{{ url_for('production.configure_form') }}" class="btn-pd btn-pd-secondary">
+      {% if is_manager %}
+      <a href="{% url 'production:configure_form' %}" class="btn-pd btn-pd-secondary">
         <i data-feather="settings" style="width:12px;height:12px;"></i> Configure Form
       </a>
       {% endif %}
-      <a href="{{ url_for('production.pending') }}" class="btn-pd btn-pd-primary">
+      <a href="{% url 'production:pending' %}" class="btn-pd btn-pd-primary">
         <i data-feather="check-square" style="width:13px;height:13px;"></i> Pending Confirmation
       </a>
     </div>
@@ -336,52 +336,52 @@
   <div class="pd-stats">
     <div class="pd-stat sp">
       <div class="sl">Total Orders</div>
-      <div class="sv">{{ orders|length if orders else 0 }}</div>
+      <div class="sv">{{ orders|length }}</div>
       <div class="sc">production orders</div>
     </div>
     <div class="pd-stat sr">
       <div class="sl">Pending</div>
-      <div class="sv">{{ pending_count|default(0) }}</div>
+      <div class="sv">{{ pending_count|default:0 }}</div>
       <div class="sc">awaiting action</div>
     </div>
     <div class="pd-stat sa">
       <div class="sl">In Production</div>
-      <div class="sv">{{ in_production_count|default(0) }}</div>
+      <div class="sv">{{ in_production_count|default:0 }}</div>
       <div class="sc">active orders</div>
     </div>
     <div class="pd-stat sd">
       <div class="sl">Completed</div>
-      <div class="sv">{{ completed_count|default(0) }}</div>
+      <div class="sv">{{ completed_count|default:0 }}</div>
       <div class="sc">finished orders</div>
     </div>
   </div>
 
   <!-- Filter Row -->
-  <form method="GET" action="{{ url_for('production.index') }}" class="pd-filter-row">
+  <form method="GET" action="{% url 'production:index' %}" class="pd-filter-row">
     <div class="pd-search-box">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
       <input class="pd-search-inp" type="text" name="search"
-             value="{{ request.args.get('search', '') }}" placeholder="Search ref, customer, order name...">
+             value="{{ search|default:'' }}" placeholder="Search ref, customer, order name...">
     </div>
     <button type="submit" class="btn-pd btn-pd-secondary">Search</button>
-    {% if request.args.get('search') or request.args.get('status') %}
-    <a href="{{ url_for('production.index') }}" class="btn-pd btn-pd-secondary">✕ Clear</a>
+    {% if search or current_status %}
+    <a href="{% url 'production:index' %}" class="btn-pd btn-pd-secondary">✕ Clear</a>
     {% endif %}
   </form>
 
   <!-- Status Tabs -->
   <div class="pd-tabs">
-    <a href="{{ url_for('production.index') }}"
-       class="pd-tab {% if not request.args.get('status') %}on{% endif %}">
-      All Orders ({{ orders|length if orders else 0 }})
+    <a href="{% url 'production:index' %}"
+       class="pd-tab {% if not current_status %}on{% endif %}">
+      All Orders ({{ orders|length }})
     </a>
     {% for status in statuses %}
-    <a href="{{ url_for('production.index', status=status.name) }}"
-       class="pd-tab {% if request.args.get('status') == status.name %}on{% endif %}">
-      {{ status.name|replace('_', ' ')|title }} ({{ status_counts.get(status.name, 0) if status_counts else 0 }})
+    <a href="{% url 'production:index' %}?status={{ status.name }}"
+       class="pd-tab {% if current_status == status.name %}on{% endif %}">
+      {{ status.name|replace:"_"|title }} ({{ status_counts|default:{}|get:status.name|default:0 }})
     </a>
     {% endfor %}
   </div>
@@ -404,39 +404,42 @@
       <tbody>
         {% for order in orders %}
         <tr>
-          <td><strong style="color:#60a5fa;">{{ order.sale_ref or 'N/A' }}</strong></td>
+          <td><strong style="color:#60a5fa;">{{ order.sale_ref|default:'N/A' }}</strong></td>
           <td>
-            {{ order.customer_name or 'N/A' }}
+            {{ order.customer_name|default:'N/A' }}
             {% if order.customer_phone %}
             <br><small style="color:#7ea8e8;">{{ order.customer_phone }}</small>
             {% endif %}
           </td>
-          <td>{{ order.sale_name or order.name or '—' }}</td>
+          <td>{{ order.sale_name|default:'—' }}</td>
           <td>
-            {% set status_name = order.status_name or order.status or 'Received' %}
-            {% set status_lower = status_name|lower %}
+            {% with status_name=order.status_name|default:order.status.name|default:'Received' %}
+            {% with status_lower=status_name|lower %}
             {% if 'production' in status_lower or status_lower == 'in_production' %}
-              {% set badge_class = 'in-production' %}
+              {% with badge_class='in-production' %}
             {% elif 'quality' in status_lower %}
-              {% set badge_class = 'in-production' %}
+              {% with badge_class='in-production' %}
             {% elif 'complete' in status_lower %}
-              {% set badge_class = 'completed' %}
+              {% with badge_class='completed' %}
             {% elif 'deliver' in status_lower %}
-              {% set badge_class = 'delivered' %}
+              {% with badge_class='delivered' %}
             {% else %}
-              {% set badge_class = 'received' %}
+              {% with badge_class='received' %}
             {% endif %}
             <span class="pd-badge {{ badge_class }}">
               {{ status_name }}
             </span>
+            {% endwith %}
+            {% endwith %}
+            {% endwith %}
           </td>
-          <td>{{ order.confirmed_by_name or order.confirmed_by or 'Not confirmed' }}</td>
-          <td style="color:#8fb2ee;">{{ order.last_updated or order.updated_at or '—' }}</td>
+          <td>{{ order.confirmed_by_name|default:order.confirmed_by.username|default:'Not confirmed' }}</td>
+          <td style="color:#8fb2ee;">{{ order.updated_at|date:"Y-m-d H:i"|default:'—' }}</td>
           <td class="pd-actions">
-            <a href="{{ url_for('production.view_order', prod_order_id=order.id) }}" class="btn-pd btn-pd-secondary">
+            <a href="{% url 'production:view_order' order.id %}" class="btn-pd btn-pd-secondary">
               <i data-feather="eye" style="width:11px;height:11px;"></i> View
             </a>
-            <a href="{{ url_for('production.edit_order', prod_order_id=order.id) }}" class="btn-pd btn-pd-primary">
+            <a href="{% url 'production:edit_order' order.id %}" class="btn-pd btn-pd-primary">
               <i data-feather="edit-2" style="width:11px;height:11px;"></i> Edit
             </a>
           </td>
@@ -453,10 +456,10 @@
       <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
     </svg>
     <h3>No production orders found</h3>
-    <p>{% if request.args.get('search') or request.args.get('status') %}Try clearing your filters.
+    <p>{% if search or current_status %}Try clearing your filters.
        {% else %}Sales marked as "On Production" will appear here.{% endif %}</p>
-    {% if request.args.get('search') or request.args.get('status') %}
-    <a href="{{ url_for('production.index') }}" class="btn-pd btn-pd-secondary">✕ Clear Filters</a>
+    {% if search or current_status %}
+    <a href="{% url 'production:index' %}" class="btn-pd btn-pd-secondary">✕ Clear Filters</a>
     {% endif %}
   </div>
   {% endif %}
