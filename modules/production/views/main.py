@@ -327,7 +327,7 @@ def get_progress(request, prod_order_id):
             "created_by": t.created_by.username if t.created_by else None,
             "created_at": t.created_at.isoformat() if t.created_at else None,
         }
-        for t in order.timeline
+        for t in order.timeline_entries.all()
     ]
     
     return JsonResponse({

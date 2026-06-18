@@ -264,9 +264,9 @@ textarea.form-control-pd {
           <h5><i data-feather="clock" style="width:14px;height:14px;"></i> Progress Timeline</h5>
         </div>
         <div class="pd-card-body">
-          {% if order.timeline %}
+          {% if order.timeline_entries_list %}
           <ul class="timeline">
-            {% for event in order.timeline %}
+            {% for event in order.timeline_entries_list %}
             <li class="timeline-item">
               <div class="timeline-badge" style="background: {{ event.status.color|default:'#60a5fa' }};"></div>
               <div class="timeline-panel">

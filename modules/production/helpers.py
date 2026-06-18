@@ -129,7 +129,7 @@ def get_prod_order(prod_order_id):
         form_fields.append(field)
     
     # Get timeline entries
-    timeline = list(
+    timeline_entries = list(
         ProdTimeline.objects
         .filter(prod_order=order)
         .select_related("status", "created_by")
@@ -137,7 +137,7 @@ def get_prod_order(prod_order_id):
     )
     
     order.form_fields = form_fields
-    order.timeline = timeline
+    order.timeline_entries_list = timeline_entries
     
     return order
 

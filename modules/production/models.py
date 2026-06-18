@@ -56,7 +56,7 @@ class ProdOrder(models.Model):
 
     def last_timeline_entry(self):
         """Get the most recent timeline entry."""
-        return self.timeline.first()
+        return self.timeline_entries.first()
 
 
 class ProdFormField(models.Model):
