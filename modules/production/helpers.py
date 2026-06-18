@@ -17,7 +17,7 @@ def get_pending_production_orders():
     Get sales marked as 'On Production' that haven't been confirmed by production team.
     Returns queryset of SfSale objects with related data.
     """
-    from sales_force.models import SfSale, SfStatus
+    from modules.sales_force.models import SfSale, SfStatus
     
     # Find the "On Production" status
     on_prod_status = SfStatus.objects.filter(name="On Production").first()
@@ -81,7 +81,7 @@ def get_production_orders_with_details(status_filter=None, search=None):
         qs = qs.filter(status__name=status_filter)
     
     if search:
-        from sales_force.models import SfSale
+        from modules.sales_force.models import SfSale
         order_ids = ProdOrder.objects.filter(
             sale__sale_ref__icontains=search
         ).values_list("id", flat=True)
