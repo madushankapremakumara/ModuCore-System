@@ -194,7 +194,7 @@ textarea.form-control-pd {
     <div>
       <h2><i data-feather="package" style="width:18px;height:18px;"></i> Production Order #{{ order.id }}</h2>
     </div>
-    <a href="{{ url_for('production.index') }}" class="btn-pd btn-pd-secondary">
+    <a href="{% url 'production:index' %}" class="btn-pd btn-pd-secondary">
       <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to List
     </a>
   </div>
@@ -209,14 +209,14 @@ textarea.form-control-pd {
         </div>
         <div class="pd-card-body">
           <table class="pd-info-table">
-            <tr><th>Sale Ref:</th><td>{{ order.sale_ref or 'N/A' }}</td></tr>
-            <tr><th>Sale Name:</th><td>{{ order.name }}</td></tr>
-            <tr><th>Customer:</th><td>{{ order.customer_name or 'N/A' }}</td></tr>
-            <tr><th>Phone:</th><td>{{ order.customer_phone or 'N/A' }}</td></tr>
-            <tr><th>Email:</th><td>{{ order.customer_email or 'N/A' }}</td></tr>
-            <tr><th>Total Amount:</th><td style="color:#34d399; font-weight:700;">{{ order.total_amount }}</td></tr>
-            <tr><th>Sales Agent:</th><td>{{ order.agent_name or 'Unassigned' }}</td></tr>
-            <tr><th>Sale Status:</th><td><span class="pd-badge" style="background:{{ order.status_color or '#6c757d' }}20; color:{{ order.status_color or '#6c757d' }}; border-color:{{ order.status_color or '#6c757d' }}40;">{{ order.sale_status_name or 'No Status' }}</span></td></tr>
+            <tr><th>Sale Ref:</th><td>{{ order.sale.sale_ref|default:'N/A' }}</td></tr>
+            <tr><th>Sale Name:</th><td>{{ order.sale.name|default:'N/A' }}</td></tr>
+            <tr><th>Customer:</th><td>{{ order.sale.customer.name|default:'N/A' }}</td></tr>
+            <tr><th>Phone:</th><td>{{ order.sale.customer.phone|default:'N/A' }}</td></tr>
+            <tr><th>Email:</th><td>{{ order.sale.customer.email|default:'N/A' }}</td></tr>
+            <tr><th>Total Amount:</th><td style="color:#34d399; font-weight:700;">{{ order.sale.total_amount|default:'N/A' }}</td></tr>
+            <tr><th>Sales Agent:</th><td>{{ order.sale.assigned_to.username|default:'Unassigned' }}</td></tr>
+            <tr><th>Sale Status:</th><td><span class="pd-badge" style="background:{{ order.sale.status.color|default:'#6c757d' }}20; color:{{ order.sale.status.color|default:'#6c757d' }}; border-color:{{ order.sale.status.color|default:'#6c757d' }}40;">{{ order.sale.status.name|default:'No Status' }}</span></td></tr>
           </table>
         </div>
       </div>
@@ -229,26 +229,28 @@ textarea.form-control-pd {
         <div class="pd-card-body">
           {% if order.confirmed_at %}
           <table class="pd-info-table">
-            <tr><th>Confirmed:</th><td>{{ order.confirmed_at }}</td></tr>
-            <tr><th>Confirmed By:</th><td>{{ order.confirmed_by_name or 'Unknown' }}</td></tr>
+            <tr><th>Confirmed:</th><td>{{ order.confirmed_at|date:"Y-m-d H:i" }}</td></tr>
+            <tr><th>Confirmed By:</th><td>{{ order.confirmed_by.username|default:'Unknown' }}</td></tr>
           </table>
           {% else %}
           <p style="color:#f97316; margin-bottom:12px;"><i data-feather="alert-circle" style="width:14px;height:14px;"></i> Not yet confirmed by production team.</p>
-          <form method="POST" action="{{ url_for('production.confirm_order', sale_id=order.sale_id) }}">
+          <form method="POST" action="{% url 'production:confirm_order' order.sale.id %}">
+            {% csrf_token %}
             <button type="submit" class="btn-pd btn-pd-success">
               <i data-feather="check" style="width:12px;height:12px;"></i> Confirm Receipt
             </button>
           </form>
           {% endif %}
 
-          {% if order.status_id %}
+          {% if order.status %}
           <hr style="border-color: rgba(96,165,250,.15); margin: 15px 0;">
-          <form method="POST" action="{{ url_for('production.update_status', prod_order_id=order.id) }}">
+          <form method="POST" action="{% url 'production:update_status' order.id %}">
+            {% csrf_token %}
             <div class="form-group mb-3">
               <label class="form-label">Update Status:</label>
               <select name="status_id" class="form-control-pd">
                 {% for status in statuses %}
-                <option value="{{ status.id }}" {% if status.id == order.status_id %}selected{% endif %}>
+                <option value="{{ status.id }}" {% if status.id == order.status.id %}selected{% endif %}>
                   {{ status.name }}
                 </option>
                 {% endfor %}
@@ -276,11 +278,11 @@ textarea.form-control-pd {
           <ul class="timeline">
             {% for event in order.timeline %}
             <li class="timeline-item">
-              <div class="timeline-badge" style="background: {{ event.status_color or '#60a5fa' }};"></div>
+              <div class="timeline-badge" style="background: {{ event.status.color|default:'#60a5fa' }};"></div>
               <div class="timeline-panel">
-                <small style="color:#8fb2ee;">{{ event.created_at }}</small>
-                <p style="margin: 5px 0 0; font-size:12px;">{{ event.notes or 'Status updated' }}</p>
-                <small style="color:#7ea8e8;">By: {{ event.created_by_name or 'System' }}</small>
+                <small style="color:#8fb2ee;">{{ event.created_at|date:"Y-m-d H:i" }}</small>
+                <p style="margin: 5px 0 0; font-size:12px;">{{ event.notes|default:'Status updated' }}</p>
+                <small style="color:#7ea8e8;">By: {{ event.created_by.username|default:'System' }}</small>
               </div>
             </li>
             {% endfor %}
@@ -297,7 +299,7 @@ textarea.form-control-pd {
       <div class="pd-card">
         <div class="pd-card-header" style="background: rgba(96,165,250,.15); display: flex; justify-content: space-between;">
           <h5><i data-feather="edit-2" style="width:14px;height:14px;"></i> Production Details</h5>
-          <a href="{{ url_for('production.edit_order', prod_order_id=order.id) }}" class="btn-pd btn-pd-secondary" style="padding: 4px 10px; font-size: 11px;">
+          <a href="{% url 'production:edit_order' order.id %}" class="btn-pd btn-pd-secondary" style="padding: 4px 10px; font-size: 11px;">
             <i data-feather="edit-2" style="width:11px;height:11px;"></i> Edit Details
           </a>
         </div>
@@ -305,14 +307,14 @@ textarea.form-control-pd {
           <table class="pd-info-table">
             <tr>
               <th>Module Number:</th>
-              <td>{% if order.production_module_no %}{{ order.production_module_no }}{% else %}<span style="color:#8fb2ee;">Not set</span>{% endif %}</td>
+              <td>{% if order.sale.production_module_no %}{{ order.sale.production_module_no }}{% else %}<span style="color:#8fb2ee;">Not set</span>{% endif %}</td>
             </tr>
             <tr>
               <th>Module Image:</th>
               <td>
-                {% if order.production_image %}
-                <a href="{{ url_for('sales_force.production_image', filename=order.production_image) }}" target="_blank">
-                  <img src="{{ url_for('sales_force.production_image', filename=order.production_image) }}" 
+                {% if order.sale.production_image %}
+                <a href="{{ settings.STATIC_URL }}production_images/{{ order.sale.production_image }}" target="_blank">
+                  <img src="{{ settings.STATIC_URL }}production_images/{{ order.sale.production_image }}" 
                        alt="Module Image" style="max-height: 120px; border-radius: 8px;">
                 </a>
                 {% else %}
@@ -330,7 +332,7 @@ textarea.form-control-pd {
               <th>{{ field.field_label }}:</th>
               <td>
                 {% if field.field_type == 'image' and field.field_value %}
-                <img src="{{ url_for('static', filename='production_images/' + field.field_value) }}" 
+                <img src="{{ settings.STATIC_URL }}production_images/{{ field.field_value }}" 
                      alt="{{ field.field_label }}" style="max-height: 100px; border-radius: 8px;">
                 {% elif field.field_value %}
                 {{ field.field_value }}

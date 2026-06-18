@@ -32,3 +32,27 @@ def get_item(dictionary, key):
         return dictionary.get(key, '')
     except (AttributeError, TypeError):
         return ''
+
+
+@register.filter
+def split(value, arg):
+    """
+    Split a string by the given separator.
+    Usage: {{ value|split:"," }}
+    """
+    try:
+        return str(value).split(arg)
+    except (ValueError, TypeError):
+        return []
+
+
+@register.filter
+def trim(value):
+    """
+    Strip whitespace from a string.
+    Usage: {{ value|trim }}
+    """
+    try:
+        return str(value).strip()
+    except (ValueError, TypeError):
+        return value

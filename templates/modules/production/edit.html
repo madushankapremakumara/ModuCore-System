@@ -154,12 +154,13 @@ select.form-control option {
   <div class="pd-page-header">
     <div>
       <h2><i data-feather="edit-2" style="width:18px;height:18px;"></i> Edit Production Details</h2>
-      <p>Sale: {{ order.sale_ref }} - {{ order.name }}</p>
+      <p>Sale: {{ order.sale.sale_ref|default:'N/A' }} - {{ order.sale.name|default:'N/A' }}</p>
     </div>
   </div>
 
   <div class="pd-form-container">
     <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
       {% if order.form_fields %}
       <div class="row">
         {% for field in order.form_fields %}
@@ -176,7 +177,7 @@ select.form-control option {
                     id="{{ field.field_name }}" 
                     class="form-control" 
                     rows="4"
-                    {% if field.is_required %}required{% endif %}>{{ field.field_value or '' }}</textarea>
+                    {% if field.is_required %}required{% endif %}>{{ field.field_value|default:'' }}</textarea>
           
           {% elif field.field_type == 'select' %}
           <select name="{{ field.field_name }}" 
@@ -185,9 +186,9 @@ select.form-control option {
                   {% if field.is_required %}required{% endif %}>
             <option value="">-- Select --</option>
             {% if field.options %}
-              {% for option in field.options|from_json %}
-              <option value="{{ option }}" {% if field.field_value == option %}selected{% endif %}>
-                {{ option }}
+              {% for option in field.options|split:"," %}
+              <option value="{{ option|trim }}" {% if field.field_value == option|trim %}selected{% endif %}>
+                {{ option|trim }}
               </option>
               {% endfor %}
             {% endif %}
@@ -196,7 +197,7 @@ select.form-control option {
           {% elif field.field_type == 'image' %}
           {% if field.field_value %}
           <div class="img-preview">
-            <img src="{{ url_for('static', filename='production_images/' + field.field_value) }}" 
+            <img src="{{ settings.STATIC_URL }}production_images/{{ field.field_value }}" 
                  alt="{{ field.field_label }}">
           </div>
           {% endif %}
@@ -210,21 +211,21 @@ select.form-control option {
           <input type="date" name="{{ field.field_name }}" 
                  id="{{ field.field_name }}" 
                  class="form-control" 
-                 value="{{ field.field_value or '' }}"
+                 value="{{ field.field_value|default:'' }}"
                  {% if field.is_required %}required{% endif %}>
           
           {% elif field.field_type == 'number' %}
           <input type="number" step="0.01" name="{{ field.field_name }}" 
                  id="{{ field.field_name }}" 
                  class="form-control" 
-                 value="{{ field.field_value or '' }}"
+                 value="{{ field.field_value|default:'' }}"
                  {% if field.is_required %}required{% endif %}>
           
           {% else %}
           <input type="text" name="{{ field.field_name }}" 
                  id="{{ field.field_name }}" 
                  class="form-control" 
-                 value="{{ field.field_value or '' }}"
+                 value="{{ field.field_value|default:'' }}"
                  {% if field.is_required %}required{% endif %}>
           {% endif %}
         </div>
@@ -235,7 +236,7 @@ select.form-control option {
         <button type="submit" class="btn-primary">
           <i data-feather="save" style="width:14px;height:14px;"></i> Save Production Details
         </button>
-        <a href="{{ url_for('production.view_order', prod_order_id=order.id) }}" class="btn-secondary">
+        <a href="{% url 'production:view_order' order.id %}" class="btn-secondary">
           <i data-feather="x" style="width:14px;height:14px;"></i> Cancel
         </a>
       </div>
