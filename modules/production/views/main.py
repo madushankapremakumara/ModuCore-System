@@ -1,0 +1,325 @@
+"""
+modules/production/views/main.py
+Main production views - index, pending, confirm, view, edit.
+"""
+import os
+import re
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.db import transaction
+from django.utils import timezone
+from django.conf import settings
+
+from core.decorators import require_permission
+from modules.production.models import ProdOrder, ProdStatus, ProdFormField, ProdOrderData, ProdTimeline
+from modules.production.helpers import (
+    is_production_manager,
+    get_pending_production_orders,
+    get_production_orders,
+    get_prod_order,
+    get_form_fields,
+    get_all_statuses,
+)
+
+
+# Production image upload settings
+PROD_IMG_FOLDER = os.path.join("static", "production_images")
+ALLOWED_IMG_EXT = {"png", "jpg", "jpeg", "gif", "webp"}
+
+
+@require_permission("production", "view")
+def index(request):
+    """Show all production orders."""
+    status_filter = request.GET.get("status", "").strip()
+    search = request.GET.get("search", "").strip()
+    
+    orders = get_production_orders(status_filter if status_filter else None)
+    statuses = get_all_statuses()
+    
+    # Calculate stats
+    total_count = orders.count()
+    pending_count = ProdOrder.objects.filter(status__name="Received").count()
+    in_production_count = ProdOrder.objects.filter(
+        status__name__in=["In Progress", "Quality Check"]
+    ).count()
+    completed_count = ProdOrder.objects.filter(status__name="Completed").count()
+    
+    # Apply search filter
+    if search:
+        from sales_force.models import SfSale
+        order_ids = ProdOrder.objects.filter(
+            sale__sale_ref__icontains=search
+        ).values_list("id", flat=True)
+        order_ids |= ProdOrder.objects.filter(
+            sale__name__icontains=search
+        ).values_list("id", flat=True)
+        order_ids |= ProdOrder.objects.filter(
+            sale__customer__name__icontains=search
+        ).values_list("id", flat=True)
+        orders = orders.filter(id__in=list(order_ids))
+    
+    return render(request, "modules/production/index.html", {
+        "orders": orders,
+        "statuses": statuses,
+        "current_status": status_filter,
+        "total_count": total_count,
+        "pending_count": pending_count,
+        "in_production_count": in_production_count,
+        "completed_count": completed_count,
+        "is_manager": is_production_manager(request.user),
+    })
+
+
+@require_permission("production", "view")
+def pending(request):
+    """Show sales waiting for production confirmation."""
+    pending_orders = get_pending_production_orders()
+    return render(request, "modules/production/pending.html", {
+        "orders": pending_orders,
+    })
+
+
+@require_permission("production", "edit")
+@transaction.atomic
+def confirm_order(request, sale_id):
+    """Production team confirms receipt of a sale order."""
+    from sales_force.models import SfSale
+    
+    # Check if already confirmed
+    existing = ProdOrder.objects.filter(sale_id=sale_id).first()
+    if existing:
+        messages.warning(request, "Order already confirmed.")
+        return redirect("production:view_order", prod_order_id=existing.id)
+    
+    # Get the sale
+    sale = get_object_or_404(SfSale, pk=sale_id)
+    
+    # Get the "Received" status
+    received_status = ProdStatus.objects.filter(name="Received").first()
+    if not received_status:
+        messages.error(request, "Default 'Received' status not found.")
+        return redirect("production:pending")
+    
+    # Create production order
+    prod_order = ProdOrder.objects.create(
+        sale=sale,
+        status=received_status,
+        confirmed_by=request.user,
+        confirmed_at=timezone.now(),
+    )
+    
+    # Add timeline entry
+    ProdTimeline.objects.create(
+        prod_order=prod_order,
+        status=received_status,
+        notes="Order confirmed by production team",
+        created_by=request.user,
+    )
+    
+    messages.success(request, "Order confirmed successfully!")
+    return redirect("production:view_order", prod_order_id=prod_order.id)
+
+
+@require_permission("production", "view")
+def view_order(request, prod_order_id):
+    """View a single production order with details and timeline."""
+    order = get_prod_order(prod_order_id)
+    if not order:
+        messages.error(request, "Production order not found.")
+        return redirect("production:index")
+    
+    statuses = get_all_statuses()
+    return render(request, "modules/production/view.html", {
+        "order": order,
+        "statuses": statuses,
+    })
+
+
+@require_permission("production", "edit")
+@transaction.atomic
+def edit_order(request, prod_order_id):
+    """Edit production details using customizable form."""
+    order = get_prod_order(prod_order_id)
+    if not order:
+        messages.error(request, "Production order not found.")
+        return redirect("production:index")
+    
+    if request.method == "POST":
+        # Save form field values
+        for field in order.form_fields:
+            field_name = field.field_name
+            value = request.POST.get(field_name, "")
+            
+            # Handle image upload
+            if field.field_type == "image":
+                file = request.FILES.get(field_name)
+                if file and file.name:
+                    filename = save_prod_image(file, prod_order_id)
+                    if filename:
+                        value = filename
+            
+            # Save or update field value
+            ProdOrderData.objects.update_or_create(
+                prod_order=order,
+                field=field,
+                defaults={
+                    "field_value": value,
+                    "updated_by": request.user,
+                }
+            )
+        
+        messages.success(request, "Production details updated successfully!")
+        return redirect("production:view_order", prod_order_id=prod_order_id)
+    
+    return render(request, "modules/production/edit.html", {
+        "order": order,
+    })
+
+
+@require_permission("production", "edit")
+@transaction.atomic
+def update_status(request, prod_order_id):
+    """Update production order status and add timeline entry."""
+    new_status_id = request.POST.get("status_id")
+    notes = request.POST.get("notes", "").strip()
+    
+    if not new_status_id:
+        messages.warning(request, "Please select a status.")
+        return redirect("production:view_order", prod_order_id=prod_order_id)
+    
+    order = get_object_or_404(ProdOrder, pk=prod_order_id)
+    new_status = get_object_or_404(ProdStatus, pk=new_status_id)
+    
+    # Update order status
+    order.status = new_status
+    order.updated_at = timezone.now()
+    order.save(update_fields=["status", "updated_at"])
+    
+    # Add timeline entry
+    ProdTimeline.objects.create(
+        prod_order=order,
+        status=new_status,
+        notes=notes,
+        created_by=request.user,
+    )
+    
+    messages.success(request, "Status updated successfully!")
+    return redirect("production:view_order", prod_order_id=prod_order_id)
+
+
+@require_permission("production", "admin")
+def configure_form(request):
+    """Configure customizable form fields (admin only)."""
+    fields = get_form_fields()
+    return render(request, "modules/production/configure_form.html", {
+        "fields": fields,
+    })
+
+
+@require_permission("production", "admin")
+@transaction.atomic
+def add_form_field(request):
+    """Add a new form field."""
+    field_name = request.POST.get("field_name", "").strip().lower().replace(" ", "_")
+    field_label = request.POST.get("field_label", "").strip()
+    field_type = request.POST.get("field_type", "text")
+    is_required = bool(request.POST.get("is_required"))
+    sort_order = int(request.POST.get("sort_order", 0) or 0)
+    options = request.POST.get("options", "").strip() or ""
+    
+    if not field_name or not field_label:
+        messages.error(request, "Field name and label are required.")
+        return redirect("production:configure_form")
+    
+    try:
+        ProdFormField.objects.create(
+            field_name=field_name,
+            field_label=field_label,
+            field_type=field_type,
+            options=options,
+            is_required=is_required,
+            sort_order=sort_order,
+        )
+        messages.success(request, "Form field added successfully!")
+    except Exception as e:
+        messages.error(request, f"Error adding field: {str(e)}")
+    
+    return redirect("production:configure_form")
+
+
+@require_permission("production", "admin")
+@transaction.atomic
+def toggle_form_field(request, field_id):
+    """Toggle form field active/inactive."""
+    field = get_object_or_404(ProdFormField, pk=field_id)
+    field.is_active = not field.is_active
+    field.save(update_fields=["is_active"])
+    messages.success(request, "Field status updated.")
+    return redirect("production:configure_form")
+
+
+def save_prod_image(file_obj, prod_order_id):
+    """Save uploaded production image; return filename or empty string."""
+    if not file_obj or not file_obj.name:
+        return ""
+    
+    ext = file_obj.name.rsplit(".", 1)[-1].lower()
+    if ext not in ALLOWED_IMG_EXT:
+        return ""
+    
+    # Sanitize filename (replace werkzeug's secure_filename)
+    base_name = re.sub(r"[^\w\s-]", "", file_obj.name.rsplit(".", 1)[0])
+    base_name = re.sub(r"[\s_]+", "_", base_name).strip("_")
+    filename = f"order_{prod_order_id}_{base_name}.{ext}"
+    
+    save_dir = os.path.join(settings.BASE_DIR, PROD_IMG_FOLDER)
+    os.makedirs(save_dir, exist_ok=True)
+    
+    filepath = os.path.join(save_dir, filename)
+    with open(filepath, "wb+") as destination:
+        for chunk in file_obj.chunks():
+            destination.write(chunk)
+    
+    return filename
+
+
+@require_permission("production", "view")
+def get_progress(request, prod_order_id):
+    """API endpoint to get production progress."""
+    from django.http import JsonResponse
+    
+    order = get_prod_order(prod_order_id)
+    if not order:
+        return JsonResponse({"error": "Order not found"}, status=404)
+    
+    # Calculate progress percentage based on timeline
+    total_stages = ProdStatus.objects.count()
+    current_stage = 1
+    if order.status:
+        current_stage = order.status.order_index or 1
+    
+    progress_pct = round((current_stage / total_stages) * 100) if total_stages > 0 else 0
+    
+    timeline_data = [
+        {
+            "id": t.id,
+            "status_name": t.status.name if t.status else None,
+            "status_color": t.status.color if t.status else None,
+            "notes": t.notes,
+            "created_by": t.created_by.username if t.created_by else None,
+            "created_at": t.created_at.isoformat() if t.created_at else None,
+        }
+        for t in order.timeline
+    ]
+    
+    return JsonResponse({
+        "order_id": order.id,
+        "sale_ref": order.sale.sale_ref if order.sale else None,
+        "customer": order.sale.customer.name if order.sale and order.sale.customer else None,
+        "current_status": order.status.name if order.status else None,
+        "status_color": order.status.color if order.status else None,
+        "progress_percentage": progress_pct,
+        "confirmed_at": order.confirmed_at.isoformat() if order.confirmed_at else None,
+        "last_updated": timeline_data[0]["created_at"] if timeline_data else None,
+        "timeline": timeline_data,
+    })
