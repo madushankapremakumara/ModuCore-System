@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load prod_tags %}
 {% block title %}Pending Production Confirmation{% endblock %}
 
 {% block content %}
@@ -176,11 +177,11 @@
 
   <!-- Navigation Tabs -->
   <div style="display:flex;gap:4px;margin-bottom:22px;border-bottom:2px solid #e2e8f0;flex-wrap:wrap;">
-    <a href="{{ url_for('production.index') }}"
+    <a href="{% url 'production:index' %}"
        style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
       <i data-feather="package" style="width:13px;height:13px;"></i> Production
     </a>
-    <a href="{{ url_for('production.pending') }}"
+    <a href="{% url 'production:pending' %}"
        style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#2563eb;border-bottom:2px solid #2563eb;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
       <i data-feather="clock" style="width:13px;height:13px;"></i> Pending
       {% if orders and orders|length > 0 %}
@@ -196,7 +197,7 @@
       <p>Sales marked as "On Production" awaiting confirmation from the production team.</p>
     </div>
     <div class="pd-header-acts">
-      <a href="{{ url_for('production.index') }}" class="btn-pd btn-pd-secondary">
+      <a href="{% url 'production:index' %}" class="btn-pd btn-pd-secondary">
         <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to Production Orders
       </a>
     </div>
@@ -219,29 +220,24 @@
       <tbody>
         {% for order in orders %}
         <tr>
-          <td><strong style="color:#60a5fa;">{{ order.sale_ref or 'N/A' }}</strong></td>
+          <td><strong style="color:#60a5fa;">{{ order.sale_ref|default:'N/A' }}</strong></td>
           <td>
-            {{ order.customer_name or 'N/A' }}
-            {% if order.customer_phone %}
-            <br><small style="color:#7ea8e8;">{{ order.customer_phone }}</small>
+            {{ order.customer.name|default:'N/A' }}
+            {% if order.customer.phone %}
+            <br><small style="color:#7ea8e8;">{{ order.customer.phone }}</small>
             {% endif %}
           </td>
-          <td>{{ order.name or order.sale_name or '—' }}</td>
-          <td style="color:#34d399; font-weight:700;">{{ order.total_amount }}</td>
-          <td>{{ order.agent_name or order.sales_agent or 'Unassigned' }}</td>
-          <td style="color:#8fb2ee;">{{ order.created_at }}</td>
+          <td>{{ order.name|default:'—' }}</td>
+          <td style="color:#34d399; font-weight:700;">{{ order.total_amount|default:'N/A' }}</td>
+          <td>{{ order.assigned_to.username|default:'Unassigned' }}</td>
+          <td style="color:#8fb2ee;">{{ order.created_at|date:"Y-m-d H:i"|default:'—' }}</td>
           <td>
-            {% if order.prod_order_id %}
-            <a href="{{ url_for('production.view_order', prod_order_id=order.prod_order_id) }}" class="btn-pd btn-pd-secondary">
-              <i data-feather="eye" style="width:11px;height:11px;"></i> View
-            </a>
-            {% else %}
-            <form method="POST" action="{{ url_for('production.confirm_order', sale_id=order.id) }}" style="display:inline;">
+            <form method="POST" action="{% url 'production:confirm_order' order.id %}" style="display:inline;">
+              {% csrf_token %}
               <button type="submit" class="btn-pd btn-pd-success">
                 <i data-feather="check" style="width:11px;height:11px;"></i> Confirm Receipt
               </button>
             </form>
-            {% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -257,7 +253,7 @@
     </svg>
     <h3>No pending orders</h3>
     <p>All production sales have been confirmed. Great work!</p>
-    <a href="{{ url_for('production.index') }}" class="btn-pd btn-pd-primary">View All Orders</a>
+    <a href="{% url 'production:index' %}" class="btn-pd btn-pd-primary">View All Orders</a>
   </div>
   {% endif %}
 

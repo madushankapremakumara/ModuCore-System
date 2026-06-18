@@ -1,16 +1,43 @@
-```gitignore
+```
 # Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.Python
+*.so
 
-# Database
-db/*.db
+# Build and distribution
+dist/
+build/
+*.egg-info/
 
-# Django
+# Virtual environments
+venv/
+.venv/
+env/
+.ENV
+
+# Logs
 *.log
-local_settings.py
-db.sqlite3
+
+# Environment variables
+.env
+.env.local
+*.env.*
+
+# Coverage reports
+.coverage
+coverage/
+htmlcov/
+
+# IDE specific
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated
 .DS_Store
+Thumbs.db
 ```
