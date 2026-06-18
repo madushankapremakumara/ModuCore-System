@@ -72,7 +72,7 @@ def pending(request):
 @transaction.atomic
 def confirm_order(request, sale_id):
     """Production team confirms receipt of a sale order."""
-    from sales_force.models import SfSale
+    from modules.sales_force.models import SfSale
     
     # Check if already confirmed
     existing = ProdOrder.objects.filter(sale_id=sale_id).first()
