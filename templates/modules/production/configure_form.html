@@ -255,7 +255,8 @@
             {% endif %}
           </td>
           <td>
-            <form method="POST" action="{{ url_for('production.toggle_form_field', field_id=field.id) }}" style="display:inline;">
+            <form method="POST" action="{% url 'production:toggle_form_field' field.id %}" style="display:inline;">
+              {% csrf_token %}
               <button type="submit" class="btn-pd btn-pd-outline">
                 <i data-feather="refresh-cw" style="width:11px;height:11px;"></i> Toggle
               </button>
@@ -279,7 +280,7 @@
   {% endif %}
 
   <div class="mt-3">
-    <a href="{{ url_for('production.index') }}" class="btn-pd btn-pd-secondary">
+    <a href="{% url 'production:index' %}" class="btn-pd btn-pd-secondary">
       <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to Production Orders
     </a>
   </div>
@@ -289,7 +290,8 @@
 <div class="modal fade" id="addFieldModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
-      <form method="POST" action="{{ url_for('production.add_form_field') }}">
+      <form method="POST" action="{% url 'production:add_form_field' %}">
+        {% csrf_token %}
         <div class="modal-header">
           <h5 class="modal-title"><i data-feather="plus-circle" style="width:14px;height:14px;"></i> Add New Form Field</h5>
           <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -313,9 +315,9 @@
             </select>
           </div>
           <div class="form-group mb-3" id="optionsGroup" style="display:none;">
-            <label class="form-label">Options (JSON array for select)</label>
+            <label class="form-label">Options (comma-separated for select)</label>
             <textarea name="options" class="form-control" rows="3" 
-                      placeholder='["Option 1", "Option 2", "Option 3"]'></textarea>
+                      placeholder="Option 1, Option 2, Option 3"></textarea>
           </div>
           <div class="form-group mb-3">
             <label class="form-label" style="display:flex; align-items:center; gap:8px;">

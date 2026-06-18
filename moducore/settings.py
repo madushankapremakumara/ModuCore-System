@@ -50,6 +50,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.static",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.inject_globals",
             ],
