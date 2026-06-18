@@ -306,9 +306,16 @@
         <div class="modal-body">
           <div class="form-group mb-3">
             <label class="form-label">Field Label *</label>
-            <input type="text" name="field_label" class="form-control" required 
+            <input type="text" name="field_label" id="fieldLabelInput" class="form-control" required 
                    placeholder="e.g., Product Specifications">
             <div class="form-text">Display name shown to users</div>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Field Name</label>
+            <input type="text" name="field_name" id="fieldNameInput" class="form-control" 
+                   placeholder="e.g., product_specifications" readonly
+                   style="background: rgba(37,99,235,.15); color: #60a5fa;">
+            <div class="form-text">Auto-generated from label. Used internally.</div>
           </div>
           <div class="form-group mb-3">
             <label class="form-label">Field Type *</label>
@@ -349,6 +356,16 @@
 <script>
 $(document).ready(function() {
   feather.replace();
+  
+  // Auto-generate field_name from field_label
+  $('#fieldLabelInput').on('input', function() {
+    var label = $(this).val().trim();
+    var fieldName = label.toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .replace(/\s+/g, '_');
+    $('#fieldNameInput').val(fieldName);
+  });
+  
   $('select[name="field_type"]').change(function() {
     if ($(this).val() === 'select') {
       $('#optionsGroup').show();

@@ -210,15 +210,19 @@ def configure_form(request):
 @transaction.atomic
 def add_form_field(request):
     """Add a new form field."""
-    field_name = request.POST.get("field_name", "").strip().lower().replace(" ", "_")
     field_label = request.POST.get("field_label", "").strip()
     field_type = request.POST.get("field_type", "text")
     is_required = bool(request.POST.get("is_required"))
     sort_order = int(request.POST.get("sort_order", 0) or 0)
     options = request.POST.get("options", "").strip() or ""
     
-    if not field_name or not field_label:
-        messages.error(request, "Field name and label are required.")
+    # Auto-generate field_name from field_label
+    field_name = field_label.lower()
+    field_name = re.sub(r"[^a-z0-9\s]", "", field_name)
+    field_name = re.sub(r"\s+", "_", field_name).strip("_")
+    
+    if not field_label:
+        messages.error(request, "Field label is required.")
         return redirect("production:configure_form")
     
     try:
