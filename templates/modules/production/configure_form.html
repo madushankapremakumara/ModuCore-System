@@ -261,6 +261,13 @@
                 <i data-feather="refresh-cw" style="width:11px;height:11px;"></i> Toggle
               </button>
             </form>
+            <form method="POST" action="{% url 'production:delete_form_field' field.id %}" style="display:inline;" 
+                  onsubmit="return confirm('Are you sure you want to delete this form field? This cannot be undone.');">
+              {% csrf_token %}
+              <button type="submit" class="btn-pd btn-pd-outline" style="color:#ff6b6b; border-color:rgba(255,107,107,.4);">
+                <i data-feather="trash-2" style="width:11px;height:11px;"></i> Delete
+              </button>
+            </form>
           </td>
         </tr>
         {% endfor %}

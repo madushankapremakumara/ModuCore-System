@@ -248,6 +248,34 @@ def toggle_form_field(request, field_id):
     return redirect("production:configure_form")
 
 
+@require_permission("production", "admin")
+@transaction.atomic
+def delete_form_field(request, field_id):
+    """Delete a form field (admin only)."""
+    field = get_object_or_404(ProdFormField, pk=field_id)
+    field_name = field.field_label
+    field.delete()
+    messages.success(request, f"Form field '{field_name}' deleted successfully.")
+    return redirect("production:configure_form")
+
+
+@require_permission("production", "delete")
+@transaction.atomic
+def delete_order(request, prod_order_id):
+    """Delete a production order (requires delete permission)."""
+    order = get_object_or_404(ProdOrder, pk=prod_order_id)
+    sale_ref = order.sale.sale_ref if order.sale else f"Order #{order.id}"
+    
+    if request.method == "POST":
+        order.delete()
+        messages.success(request, f"Production order '{sale_ref}' deleted successfully.")
+        return redirect("production:index")
+    
+    return render(request, "modules/production/confirm_delete.html", {
+        "order": order,
+    })
+
+
 def save_prod_image(file_obj, prod_order_id):
     """Save uploaded production image; return filename or empty string."""
     if not file_obj or not file_obj.name:
@@ -318,6 +346,8 @@ def get_progress(request, prod_order_id):
 @require_permission("production", "view")
 def serve_production_image(request, prod_order_id, filename):
     """Serve production images."""
+    import mimetypes
+    
     image_path = os.path.join(settings.BASE_DIR, PROD_IMG_FOLDER, filename)
     
     if not os.path.exists(image_path):
@@ -327,4 +357,6 @@ def serve_production_image(request, prod_order_id, filename):
     if not filename.startswith(f"order_{prod_order_id}_"):
         raise Http404("Image not found")
     
-    return FileResponse(open(image_path, 'rb'), content_type='image/jpeg')
+    # Detect actual MIME type
+    content_type, _ = mimetypes.guess_type(filename)
+    return FileResponse(open(image_path, 'rb'), content_type=content_type or 'image/jpeg')

@@ -56,7 +56,7 @@ class ProdOrder(models.Model):
 
     def last_timeline_entry(self):
         """Get the most recent timeline entry."""
-        return self.timeline_entries.first()
+        return self.timeline.first()
 
 
 class ProdFormField(models.Model):
@@ -118,7 +118,7 @@ class ProdTimeline(models.Model):
     """
     Timeline entries tracking status changes and notes for each production order.
     """
-    prod_order = models.ForeignKey(ProdOrder, on_delete=models.CASCADE, related_name="timeline_entries")
+    prod_order = models.ForeignKey(ProdOrder, on_delete=models.CASCADE, related_name="timeline")
     status = models.ForeignKey(
         ProdStatus,
         null=True,

@@ -459,6 +459,11 @@
             <a href="{% url 'production:edit_order' order.id %}" class="btn-pd btn-pd-primary">
               <i data-feather="edit-2" style="width:11px;height:11px;"></i> Edit
             </a>
+            {% if perms.production.delete or 'delete' in permissions.production %}
+            <a href="{% url 'production:delete_order' order.id %}" class="btn-pd btn-pd-outline" style="color:#ff6b6b; border-color:rgba(255,107,107,.4);">
+              <i data-feather="trash-2" style="width:11px;height:11px;"></i> Delete
+            </a>
+            {% endif %}
           </td>
         </tr>
         {% endfor %}
