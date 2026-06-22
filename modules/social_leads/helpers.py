@@ -137,7 +137,7 @@ def get_leads_by_status_over_time(user_id=None):
             cursor.execute("""
                 SELECT DATE(created_at) as day, status, COUNT(*) as cnt
                 FROM social_leads_leads
-                WHERE DATE(created_at) >= DATE(?)
+                WHERE created_at >= ?
                 AND assigned_to = ?
                 GROUP BY day, status
                 ORDER BY day ASC
@@ -146,7 +146,7 @@ def get_leads_by_status_over_time(user_id=None):
             cursor.execute("""
                 SELECT DATE(created_at) as day, status, COUNT(*) as cnt
                 FROM social_leads_leads
-                WHERE DATE(created_at) >= DATE(?)
+                WHERE created_at >= ?
                 GROUP BY day, status
                 ORDER BY day ASC
             """, [thirty_days_ago.isoformat()])
