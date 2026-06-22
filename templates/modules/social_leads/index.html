@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Social Leads{% endblock %}
+{% block page_title %}
+  {% if is_admin %}All Leads{% else %}My Leads{% endif %}
+{% endblock %}
+
+{% block topbar_actions %}
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    {% if is_admin %}
+      <a href="{% url 'sl_dashboard' %}" class="btn btn-ghost">
+        <i data-feather="bar-chart-2"></i> Dashboard
+      </a>
+    {% endif %}
+    <a href="{% url 'sl_my_stats' %}" class="btn btn-ghost">
+      <i data-feather="trending-up"></i> My Stats
+    </a>
+    {% if permissions.social_leads and 'create' in permissions.social_leads %}
+    <button onclick="document.getElementById('create-modal').style.display='flex'" class="btn btn-primary">
+      <i data-feather="plus"></i> New Lead
+    </button>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block content %}
+
+{# ── Follow-up Alert Banner ─────────────────────────────────────────────── #}
+{% if follow_ups %}
+<div class="alert alert-warning" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+  <i data-feather="bell" style="flex-shrink:0;color:#d97706"></i>
+  <div>
+    <strong>{{ follow_ups|length }} lead(s) due for follow-up today or overdue.</strong>
+    {% for f in follow_ups|slice:":3" %}
+      <a href="{% url 'sl_detail' f.id %}" style="margin-left:8px;">
+        #{{ f.id }} {{ f.mobile }}
+      </a>{% if not forloop.last %},{% endif %}
+    {% endfor %}
+    {% if follow_ups|length > 3 %} … and {{ follow_ups|length|add:"-3" }} more.{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{# ── Filter Bar ────────────────────────────────────────────────────────── #}
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-body" style="padding:12px 16px;">
+    <form method="GET" action="{% url 'sl_index' %}"
+          style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+
+      <div class="form-group" style="margin:0;flex:1;min-width:160px;">
+        <label style="font-size:11px;color:#6b7280;margin-bottom:4px;display:block;">Search</label>
+        <input type="text" name="q" value="{{ search }}" class="form-control"
+               placeholder="Mobile or description…" style="height:36px;">
+      </div>
+
+      <div class="form-group" style="margin:0;">
+        <label style="font-size:11px;color:#6b7280;margin-bottom:4px;display:block;">Status</label>
+        <select name="status" class="form-control" style="height:36px;">
+          <option value="">All Statuses</option>
+          {% for s in status_list %}
+            <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>
+              {{ s|replace:"_"|" "|title }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin:0;">
+        <label style="font-size:11px;color:#6b7280;margin-bottom:4px;display:block;">Source</label>
+        <select name="source" class="form-control" style="height:36px;">
+          <option value="">All Sources</option>
+          {% for src in source_list %}
+            <option value="{{ src }}" {% if source_filter == src %}selected{% endif %}>
+              {{ src|replace:"_"|" "|title }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if is_admin and team %}
+      <div class="form-group" style="margin:0;">
+        <label style="font-size:11px;color:#6b7280;margin-bottom:4px;display:block;">Sales Exec</label>
+        <select name="assigned_to" class="form-control" style="height:36px;">
+          <option value="">All Execs</option>
+          {% for m in team %}
+            <option value="{{ m.user.id }}" {% if assigned_filter|stringformat:"s" == m.user.id|stringformat:"s" %}selected{% endif %}>
+              {{ m.user.username }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary" style="height:36px;">Filter</button>
+      <a href="{% url 'sl_index' %}" class="btn btn-ghost" style="height:36px;">Reset</a>
+    </form>
+  </div>
+</div>
+
+{# ── Leads Table ───────────────────────────────────────────────────────── #}
+<div class="card">
+  <div class="card-body p0">
+    {% if leads %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Mobile</th>
+          <th>Source</th>
+          <th>Status</th>
+          <th>Description</th>
+          {% if is_admin %}<th>Assigned To</th>{% endif %}
+          <th>Follow-up</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in leads %}
+        <tr>
+          <td class="text-muted" style="font-size:12px;">{{ lead.id }}</td>
+          <td><strong>{{ lead.mobile }}</strong></td>
+          <td>
+            <span class="badge badge-source-{{ lead.source|replace:"_"|"-" }}">
+              {{ lead.source|replace:"_"|" "|title }}
+            </span>
+          </td>
+          <td>
+            <span class="badge badge-status-{{ lead.status|replace:"_"|"-" }}">
+              {{ lead.status|replace:"_"|" "|title }}
+            </span>
+          </td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:13px;">
+            {{ lead.description|default:"—" }}
+          </td>
+          {% if is_admin %}
+          <td class="text-muted" style="font-size:13px;">{{ lead.assigned_to.username|default:"—" }}</td>
+          {% endif %}
+          <td style="font-size:12px;color:{% if lead.follow_up_date and lead.follow_up_date <= today %}#dc2626{% else %}#6b7280{% endif %};">
+            {% if lead.follow_up_date %}
+              <i data-feather="calendar" style="width:12px;height:12px;"></i>
+              {{ lead.follow_up_date }}
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-muted" style="font-size:12px;">{{ lead.created_at|date:"Y-m-d" }}</td>
+          <td>
+            <a href="{% url 'sl_detail' lead.id %}"
+               class="btn btn-ghost btn-sm">
+              <i data-feather="eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="users"></i>
+      <p>No leads found. Adjust your filters or create a new lead.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Create Lead Modal ──────────────────────────────────────────────────── #}
+<div id="create-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+     z-index:999;align-items:center;justify-content:center;padding:16px;">
+  <div class="card" style="width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">New Lead</h3>
+      <button class="btn btn-ghost btn-sm"
+              onclick="document.getElementById('create-modal').style.display='none'">
+        <i data-feather="x"></i>
+      </button>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{% url 'sl_create' %}">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="text" name="mobile" class="form-control" required
+                   placeholder="+94 77 123 4567">
+          </div>
+          <div class="form-group">
+            <label>Source</label>
+            <select name="source" class="form-control">
+              <option value="meta_ads">Meta Ads</option>
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+              <option value="google">Google Ads</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="referral">Referral</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="interested">Interested</option>
+              <option value="follow_up">Follow Up</option>
+              <option value="converted">Converted</option>
+              <option value="lost">Lost</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Follow-up Date</label>
+            <input type="date" name="follow_up_date" class="form-control">
+          </div>
+        </div>
+
+        {% if is_admin and team %}
+        <div class="form-group">
+          <label>Assign To</label>
+          <select name="assigned_to" class="form-control">
+            {% for m in team %}
+              <option value="{{ m.user.id }}">{{ m.user.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="2"
+                    placeholder="What the lead is interested in…"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Initial Notes</label>
+          <textarea name="notes" class="form-control" rows="2"
+                    placeholder="First contact details, ad they clicked…"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Lead</button>
+          <button type="button" class="btn btn-ghost"
+                  onclick="document.getElementById('create-modal').style.display='none'">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ── Status badges ──────────────────────────────────────────────────── */
+.badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+.badge-status-new           { background:#dbeafe; color:#1d4ed8; }
+.badge-status-contacted     { background:#fef9c3; color:#854d0e; }
+.badge-status-interested    { background:#d1fae5; color:#065f46; }
+.badge-status-follow-up     { background:#ede9fe; color:#5b21b6; }
+.badge-status-converted     { background:#dcfce7; color:#15803d; }
+.badge-status-lost          { background:#fee2e2; color:#b91c1c; }
+/* ── Source badges ──────────────────────────────────────────────────── */
+.badge-source-meta-ads      { background:#e0e7ff; color:#3730a3; }
+.badge-source-instagram     { background:#fce7f3; color:#9d174d; }
+.badge-source-tiktok        { background:#f0fdf4; color:#166534; }
+.badge-source-google        { background:#fef3c7; color:#92400e; }
+.badge-source-whatsapp      { background:#d1fae5; color:#065f46; }
+.badge-source-referral      { background:#f5f3ff; color:#4c1d95; }
+.badge-source-other         { background:#f3f4f6; color:#374151; }
+.alert-warning { background:#fffbeb; color:#000; border:1px solid #fcd34d; border-radius:8px; padding:12px 16px;}
+</style>
+
+<script>
+// Initialize feather icons
+if (typeof feather !== 'undefined') {
+    feather.replace();
+}
+</script>
+{% endblock %}
