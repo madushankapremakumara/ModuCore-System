@@ -16,3 +16,17 @@ def replace_char(value, args):
         return str(value).replace(old, new)
     except Exception:
         return value
+
+@register.filter
+def replace(value, arg):
+    """Replace all occurrences of first char in arg with second char. Usage: {{ value|replace:"_, " }} or {{ value|replace:"_-" }}"""
+    try:
+        if ',' in arg:
+            old, new = arg.split(",", 1)
+        elif len(arg) >= 2:
+            old, new = arg[0], arg[1:]
+        else:
+            return value
+        return str(value).replace(old, new)
+    except (ValueError, AttributeError):
+        return value
