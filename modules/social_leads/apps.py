@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.db.models.signals import post_migrate
 
 
 class SocialLeadsConfig(AppConfig):
@@ -14,3 +15,7 @@ class SocialLeadsConfig(AppConfig):
         "icon": "users",
         "menu_order": 50,
     }
+
+    def ready(self):
+        from modules.social_leads.seed import seed_team_members
+        post_migrate.connect(seed_team_members, sender=self)

@@ -3,7 +3,7 @@
 {% block page_title %}My Performance{% endblock %}
 
 {% block topbar_actions %}
-<a href="{{ url_for('social_leads.index') }}" class="btn btn-ghost">
+<a href="{% url 'sl_index' %}" class="btn btn-ghost">
   <i data-feather="arrow-left"></i> Back to Leads
 </a>
 {% endblock %}
@@ -70,14 +70,14 @@
         <tr>
           <td>#{{ f.id }}</td>
           <td><strong>{{ f.mobile }}</strong></td>
-          <td><span class="badge badge-status-{{ f.status|replace('_','-') }}">
-            {{ f.status.replace('_',' ').title() }}
+          <td><span class="badge badge-status-{{ f.status|replace:'_':'-' }}">
+            {{ f.status|replace:"_":" "|title }}
           </span></td>
           <td style="color:{% if f.follow_up_date <= today %}#dc2626{% else %}#374151{% endif %};font-weight:600;">
             {{ f.follow_up_date }}
           </td>
           <td>
-            <a href="{{ url_for('social_leads.detail', lead_id=f.id) }}" class="btn btn-ghost btn-sm">
+            <a href="{% url 'sl_detail' f.id %}" class="btn btn-ghost btn-sm">
               <i data-feather="eye"></i>
             </a>
           </td>
