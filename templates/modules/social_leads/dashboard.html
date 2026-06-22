@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load moducore_tags %}
 {% block title %}Leads Dashboard{% endblock %}
 {% block page_title %}Leads Dashboard{% endblock %}
 
 {% block topbar_actions %}
 <div style="display:flex;gap:8px;">
-  <a href="{{ url_for('social_leads.index') }}" class="btn btn-ghost">
+  <a href="{% url 'sl_index' %}" class="btn btn-ghost">
     <i data-feather="list"></i> All Leads
   </a>
 </div>
@@ -143,7 +144,7 @@
                 <div style="font-size:11px;color:#9ca3af;">{{ m.email or '' }}</div>
               </div>
             </div>
-            <form method="POST" action="{{ url_for('social_leads.team_remove') }}">
+            <form method="POST" action="{% url 'sl_team_remove' %}">
               <input type="hidden" name="user_id" value="{{ m.id }}">
               <button type="submit" class="btn btn-ghost btn-sm"
                       style="color:#dc2626;"
@@ -165,7 +166,7 @@
     <div class="card">
       <div class="card-header"><h3 style="margin:0;">Add Sales Executive</h3></div>
       <div class="card-body">
-        <form method="POST" action="{{ url_for('social_leads.team_add') }}"
+        <form method="POST" action="{% url 'sl_team_add' %}"
               style="display:flex;gap:8px;">
           <select name="user_id" class="form-control" style="flex:1;">
             {% for u in all_users %}

@@ -19,14 +19,12 @@ def replace_char(value, args):
 
 @register.filter
 def replace(value, arg):
-    """Replace all occurrences of first char in arg with second char. Usage: {{ value|replace:"_, " }} or {{ value|replace:"_-" }}"""
+    """Replace all occurrences of old with new. Usage: {{ value|replace:"old,new" }} or {{ value|replace:"_" }} (replaces with space)"""
     try:
         if ',' in arg:
             old, new = arg.split(",", 1)
-        elif len(arg) >= 2:
-            old, new = arg[0], arg[1:]
         else:
-            return value
+            old, new = arg, ' '
         return str(value).replace(old, new)
     except (ValueError, AttributeError):
         return value
