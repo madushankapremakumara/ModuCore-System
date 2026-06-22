@@ -1,89 +1,16 @@
-```
-# Python
+```gitignore
+# Python cache files
 __pycache__/
-*.py[cod]
-*$py.class
+*.pyc
 *.pyo
 *.pyd
 
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-build/
-dist/
-downloads/
-eggs/
-.eggs/
-*.egg-info/
-.installed.cfg
-*.egg
-pip-wheel-metadata/
-
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-
-# Environment files
-.env
-.env.local
-.env.*
-.envrc
-
-# Django / project runtime files
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-*.sqlite3
-*.sqlite
-*.db
-media/
-staticfiles/
-static/production_images/
-
-# Local database files
-db/*.sqlite3
-db/*.sqlite
-db/*.db
-
-# Test / analysis artifacts
-.pytest_cache/
-.mypy_cache/
-
-# Coverage reports
-.coverage
-coverage.xml
-htmlcov/
-.coverage.*
-.cache
-nosetests.xml
-*.cover
-.hypothesis/
-
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# IDEs and editors
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
-*~
-*.sublime-project
-*.sublime-workspace
-
-# OS files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Logs and runtime files
-*.pid
-*.seed
-*.pid.lock
+# Compiled Python files in specific directories
+core/__pycache__/
+moducore/__pycache__/
+modules/__pycache__/
+modules/production/__pycache__/
+modules/reports/__pycache__/
+modules/sales_force/__pycache__/
+modules/sample_inventory/__pycache__/
 ```
