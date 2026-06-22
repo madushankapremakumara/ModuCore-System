@@ -1,44 +1,104 @@
-```
-# Compiled and build artifacts
-*.pyc
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
 
-# Dependencies
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+
+# Virtual environments
 .venv/
 venv/
-node_modules/
+env/
+ENV/
+env.bak/
+venv.bak/
 
-# Logs and temp files
-*.log
-*.tmp
-*.swp
-
-# Environment
+# Environment files
 .env
 .env.local
+.env.
 *.env.*
+.envrc
 
-# Editors
-.vscode/
-.idea/
+# Django / project runtime files
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+*.sqlite
+*.db
+media/
+staticfiles/
+static/production_images/
+
+# Local database files
+db/*.sqlite3
+db/*.sqlite
+db/*.db
+
+# Test / analysis artifacts
+.pytest_cache/
+.mypy_cache/
+.hypothesis/
 
 # Coverage reports
 .coverage
+.coverage.*
 coverage/
+coverage.xml
 htmlcov/
+.cache
+nosetests.xml
+*.cover
 
-# Python specific
-*.pyo
-*.pyd
-.Python
-*.so
-*.egg-info/
+# Jupyter Notebook
+.ipynb_checkpoints/
 
-# Build directories
-build/
-dist/
-*.egg
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*~
+*.sublime-project
+*.sublime-workspace
 
-# Original rules preserved
-*.log
-```
+# Logs and runtime files
+*.pid
+*.seed
+*.pid.lock
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+iTunes_Control/
+@eaDir
+*.nfs*
