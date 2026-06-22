@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load moducore_tags %}
 {% block title %}Social Leads{% endblock %}
 {% block page_title %}
   {% if is_admin %}All Leads{% else %}My Leads{% endif %}
@@ -58,7 +59,7 @@
           <option value="">All Statuses</option>
           {% for s in status_list %}
             <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>
-              {{ s|replace:"_"|" "|title }}
+              {{ s|replace:"_, "|title }}
             </option>
           {% endfor %}
         </select>
@@ -70,7 +71,7 @@
           <option value="">All Sources</option>
           {% for src in source_list %}
             <option value="{{ src }}" {% if source_filter == src %}selected{% endif %}>
-              {{ src|replace:"_"|" "|title }}
+              {{ src|replace:"_, "|title }}
             </option>
           {% endfor %}
         </select>
@@ -120,13 +121,13 @@
           <td class="text-muted" style="font-size:12px;">{{ lead.id }}</td>
           <td><strong>{{ lead.mobile }}</strong></td>
           <td>
-            <span class="badge badge-source-{{ lead.source|replace:"_"|"-" }}">
-              {{ lead.source|replace:"_"|" "|title }}
+            <span class="badge badge-source-{{ lead.source|replace:"_","-" }}">
+              {{ lead.source|replace:"_, "|title }}
             </span>
           </td>
           <td>
-            <span class="badge badge-status-{{ lead.status|replace:"_"|"-" }}">
-              {{ lead.status|replace:"_"|" "|title }}
+            <span class="badge badge-status-{{ lead.status|replace:"_","-" }}">
+              {{ lead.status|replace:"_, "|title }}
             </span>
           </td>
           <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:13px;">
