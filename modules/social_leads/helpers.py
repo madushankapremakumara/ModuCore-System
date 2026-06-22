@@ -2,9 +2,10 @@
 modules/social_leads/helpers.py
 Shared helper functions for social_leads views.
 """
-from django.db.models import Count, Sum, Q
+from django.db.models import Count, Q
 from django.db import connection
 from datetime import date, timedelta
+from core.models import User
 from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote, SocialLeadsTeam
 
 
@@ -75,10 +76,6 @@ def get_all_sales_users():
         .exclude(id__in=team_user_ids)
         .order_by('username')
     )
-
-
-# Import User here to avoid circular imports
-from core.models import User
 
 
 def add_team_member(user_id):
