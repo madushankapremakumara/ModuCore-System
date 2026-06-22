@@ -121,12 +121,12 @@
           <td class="text-muted" style="font-size:12px;">{{ lead.id }}</td>
           <td><strong>{{ lead.mobile }}</strong></td>
           <td>
-            <span class="badge badge-source-{{ lead.source|replace:"_","-" }}">
+            <span class="badge badge-source-{{ lead.source|replace:'_,-' }}">
               {{ lead.source|replace:"_, "|title }}
             </span>
           </td>
           <td>
-            <span class="badge badge-status-{{ lead.status|replace:"_","-" }}">
+            <span class="badge badge-status-{{ lead.status|replace:'_,-' }}">
               {{ lead.status|replace:"_, "|title }}
             </span>
           </td>

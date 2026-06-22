@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load moducore_tags %}
 {% block title %}Lead #{{ lead.id }} — {{ lead.mobile }}{% endblock %}
 {% block page_title %}Lead #{{ lead.id }}{% endblock %}
 
@@ -29,11 +30,11 @@
       <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="margin:0;">Lead Information</h3>
         <div style="display:flex;gap:8px;">
-          <span class="badge badge-source-{{ lead.source|replace:"_"|"-" }}">
-            {{ lead.source|replace:"_"|" "|title }}
+          <span class="badge badge-source-{{ lead.source|replace:'_,-' }}">
+            {{ lead.source|replace:"_, "|title }}
           </span>
-          <span class="badge badge-status-{{ lead.status|replace:"_"|"-" }}">
-            {{ lead.status|replace:"_"|" "|title }}
+          <span class="badge badge-status-{{ lead.status|replace:'_,-' }}">
+            {{ lead.status|replace:"_, "|title }}
           </span>
         </div>
       </div>
@@ -190,7 +191,7 @@
             <select name="source" class="form-control">
               {% for src in source_list %}
                 <option value="{{ src }}" {% if lead.source == src %}selected{% endif %}>
-                  {{ src|replace:"_"|" "|title }}
+                  {{ src|replace:"_, "|title }}
                 </option>
               {% endfor %}
             </select>
@@ -200,7 +201,7 @@
             <select name="status" class="form-control">
               {% for s in status_list %}
                 <option value="{{ s }}" {% if lead.status == s %}selected{% endif %}>
-                  {{ s|replace:"_"|" "|title }}
+                  {{ s|replace:"_, "|title }}
                 </option>
               {% endfor %}
             </select>
