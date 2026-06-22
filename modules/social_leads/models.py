@@ -80,7 +80,7 @@ class SocialLeadsNote(models.Model):
     """
     lead = models.ForeignKey(
         SocialLeadsLead, on_delete=models.CASCADE,
-        related_name='notes'
+        related_name='sl_notes'
     )
     user = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.SET_NULL,
