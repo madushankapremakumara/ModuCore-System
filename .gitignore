@@ -3,87 +3,39 @@
 __pycache__/
 *.py[cod]
 *$py.class
-*.pyo
-*.pyd
-
-# C extensions
 *.so
-
-# Distribution / packaging
 .Python
 build/
+develop-eggs/
 dist/
 downloads/
 eggs/
 .eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-pip-wheel-metadata/
 
-# Virtual environments
+# Environment
 .venv/
 venv/
 env/
 ENV/
 
-# Environment files
-.env
-.env.local
-.env.*
-.envrc
-
-# Django / project runtime files
+# Logs
 *.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-*.sqlite3
-*.sqlite
-*.db
-media/
-staticfiles/
-static/production_images/
 
-# Local database files
-db/*.sqlite3
-db/*.sqlite
-db/*.db
-
-# Test / analysis artifacts
-.pytest_cache/
-.mypy_cache/
-
-# Coverage reports
-.coverage
-coverage.xml
-htmlcov/
-.coverage.*
-.cache
-nosetests.xml
-*.cover
-.hypothesis/
-
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# IDEs and editors
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
-*~
-*.sublime-project
-*.sublime-workspace
-
-# OS files
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
-desktop.ini
-
-# Logs and runtime files
-*.pid
-*.seed
-*.pid.lock
 ```
