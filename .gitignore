@@ -1,71 +1,89 @@
-```gitignore
-# Python cache files
+```
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 *.pyo
 *.pyd
 
-# Logs and temporary files
-*.log
-*.tmp
+# C extensions
+*.so
 
-# Environment variables
+# Distribution / packaging
+.Python
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files
 .env
 .env.local
-*.env.*
+.env.*
+.envrc
+
+# Django / project runtime files
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+*.sqlite
+*.db
+media/
+staticfiles/
+static/production_images/
+
+# Local database files
+db/*.sqlite3
+db/*.sqlite
+db/*.db
+
+# Test / analysis artifacts
+.pytest_cache/
+.mypy_cache/
 
 # Coverage reports
 .coverage
-coverage/
+coverage.xml
 htmlcov/
+.coverage.*
+.cache
+nosetests.xml
+*.cover
+.hypothesis/
 
-# IDE specific files
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDEs and editors
 .vscode/
 .idea/
 *.swp
 *.swo
+*.tmp
+*~
+*.sublime-project
+*.sublime-workspace
 
-# OS specific files
+# OS files
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Build and distribution directories
-dist/
-build/
-target/
-
-# Virtual environments
-venv/
-.venv/
-env/
-.ENV/
-
-# Dependency caches
-.mypy_cache/
-.pytest_cache/
-.hypothesis/
-
-# Compressed files
-*.zip
-*.gz
-*.tar
-*.tgz
-*.bz2
-*.xz
-*.7z
-*.rar
-*.zst
-*.lz4
-*.lzh
-*.cab
-*.arj
-*.rpm
-*.deb
-*.Z
-*.lz
-*.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
+# Logs and runtime files
+*.pid
+*.seed
+*.pid.lock
 ```
