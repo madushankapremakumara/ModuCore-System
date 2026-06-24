@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Inter-Com - Inbox{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar: Conversations -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i data-feather="message-square"></i> Messages</h5>
+                    <a href="{% url 'ic_user_list' %}" class="btn btn-sm btn-primary">
+                        <i data-feather="plus"></i> New
+                    </a>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% if conversations %}
+                        {% for c in conversations %}
+                        <a href="{% url 'ic_chat_with_user' user_id=c.other_user.id %}"
+                           class="list-group-item list-group-item-action {% if c.unread_count > 0 %}bg-light{% endif %}">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ c.other_user.username }}</h6>
+                                {% if c.unread_count > 0 %}
+                                <span class="badge bg-primary rounded-pill">{{ c.unread_count }}</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">
+                                {% if c.last_message %}
+                                    {{ c.last_message.content|truncatechars:30 }}
+                                {% else %}
+                                    <em>No messages yet</em>
+                                {% endif %}
+                            </small>
+                            {% if c.last_message %}
+                            <br><small class="text-muted" style="font-size:0.75rem;">{{ c.last_message.created_at|date:"Y-m-d H:i" }}</small>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="list-group-item text-muted text-center">
+                            <em>No conversations yet</em><br>
+                            <a href="{% url 'ic_user_list' %}">Start a conversation</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Channels -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i data-feather="hash"></i> Channels</h5>
+                    <a href="{% url 'ic_create_channel' %}" class="btn btn-sm btn-primary">
+                        <i data-feather="plus"></i>
+                    </a>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% if channels %}
+                        {% for channel in channels %}
+                        <a href="{% url 'ic_view_channel' channel_id=channel.id %}"
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1"># {{ channel.name }}</h6>
+                                <small class="text-muted">{{ channel.member_count }} members</small>
+                            </div>
+                            <small class="text-muted">{{ channel.description|default:"No description" }}</small>
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="list-group-item text-muted text-center"><em>No channels yet</em></div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-md-8 col-lg-9">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i data-feather="inbox"></i> Welcome to Inter-Com</h4>
+                </div>
+                <div class="card-body text-center py-5">
+                    <i data-feather="message-circle" style="width:64px;height:64px;" class="text-muted mb-3"></i>
+                    <h5 class="text-muted">Select a conversation or channel to start messaging</h5>
+                    <p class="text-muted">Use the sidebar to browse conversations and channels, or start a new chat.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'ic_user_list' %}" class="btn btn-primary me-2">
+                            <i data-feather="user-plus"></i> New Message
+                        </a>
+                        <a href="{% url 'ic_channel_list' %}" class="btn btn-outline-secondary">
+                            <i data-feather="hash"></i> Browse Channels
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ unread_total }}</h3>
+                            <p class="mb-0">Unread Messages</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ conversations|length }}</h3>
+                            <p class="mb-0">Conversations</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ channels|length }}</h3>
+                            <p class="mb-0">Channels</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    setInterval(function() {
+        fetch('{% url "ic_api_unread_count" %}')
+            .then(r => r.json())
+            .then(data => console.log('Unread:', data.count));
+    }, 30000);
+</script>
+{% endblock %}

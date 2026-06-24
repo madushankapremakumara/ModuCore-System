@@ -4,7 +4,7 @@
 secret_key = "change-me-in-production-please"
 debug = true
 allowed_hosts = ["*"]
-installed_modules = ["sample_inventory", "reports", "sales_force", "production"]
+installed_modules = ["sample_inventory", "reports", "sales_force", "production", "inter_com"]
 page_size = 20
 system_roles = ["super_admin", "admin"]
 
@@ -20,7 +20,7 @@ cookie_httponly = true
 [production]
 debug = false
 secret_key = "@format {env[SECRET_KEY]}"
-installed_modules = ["sample_inventory", "reports", "sales_force", "production"]
+installed_modules = ["sample_inventory", "reports", "sales_force", "production", "inter_com"]
 
 [production.session]
 cookie_secure = true
