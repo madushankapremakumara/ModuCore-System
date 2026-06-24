@@ -1,9 +1,13 @@
 """
 modules/social_leads/helpers.py
 Shared helper functions for social_leads views.
+
+Fixes applied:
+  - get_leads_by_status_over_time(): replaced raw SQL (SQLite `?` placeholders)
+    with Django ORM (TruncDate + annotate) — works on SQLite, PostgreSQL, MySQL.
 """
 from django.db.models import Count, Q
-from django.db import connection
+from django.db.models.functions import TruncDate
 from datetime import date, timedelta
 from core.models import User
 from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote, SocialLeadsTeam
@@ -16,17 +20,12 @@ def is_admin(user):
 
 
 def get_visible_leads(user, status="", source="", search="", assigned_to=None):
-    """Return queryset of leads visible to user based on permissions."""
+    """Return queryset of leads visible to the current user."""
     qs = SocialLeadsLead.objects.select_related('created_by', 'assigned_to')
 
-    if is_admin(user):
-        # Admin can see all leads
-        pass
-    else:
-        # Non-admin can only see leads assigned to them
+    if not is_admin(user):
         qs = qs.filter(assigned_to=user)
 
-    # Apply filters
     if status:
         qs = qs.filter(status=status)
     if source:
@@ -42,7 +41,7 @@ def get_visible_leads(user, status="", source="", search="", assigned_to=None):
 
 
 def get_lead_by_id(lead_id):
-    """Get a single lead by ID."""
+    """Get a single lead by ID, or None."""
     try:
         return SocialLeadsLead.objects.select_related('created_by', 'assigned_to').get(id=lead_id)
     except SocialLeadsLead.DoesNotExist:
@@ -60,7 +59,7 @@ def get_notes_for_lead(lead_id):
 
 
 def get_team_members():
-    """Get all team members."""
+    """Get all sales team members."""
     return list(
         SocialLeadsTeam.objects
         .select_related('user')
@@ -69,7 +68,7 @@ def get_team_members():
 
 
 def get_all_sales_users():
-    """Get users NOT already in the team."""
+    """Get users NOT already in the sales team."""
     team_user_ids = SocialLeadsTeam.objects.values_list('user_id', flat=True)
     return list(
         User.objects
@@ -79,7 +78,7 @@ def get_all_sales_users():
 
 
 def add_team_member(user_id):
-    """Add a user to the sales team."""
+    """Add a user to the sales team. Returns True on success."""
     from django.db import IntegrityError
     try:
         user = User.objects.get(id=user_id)
@@ -95,7 +94,11 @@ def remove_team_member(user_id):
 
 
 def get_dashboard_stats(user_id=None):
-    """Summary KPI counts per status."""
+    """
+    Return a dict of KPI counts per status plus a 'total' key.
+    All status keys are guaranteed to be present (defaulting to 0) so
+    templates can safely do {{ stats.new }} without key errors.
+    """
     qs = SocialLeadsLead.objects
     if user_id:
         qs = qs.filter(assigned_to=user_id)
@@ -108,7 +111,7 @@ def get_dashboard_stats(user_id=None):
 
 
 def get_leads_by_source(user_id=None):
-    """Count of leads grouped by source."""
+    """Count of leads grouped by source, descending."""
     qs = SocialLeadsLead.objects
     if user_id:
         qs = qs.filter(assigned_to=user_id)
@@ -120,39 +123,41 @@ def get_leads_by_source(user_id=None):
     )
 
 
+# ── FIX 8: replaced raw SQL with ORM ─────────────────────────────────────────
+# Original used cursor.execute() with ? placeholders — SQLite-only syntax.
+# PostgreSQL requires %s, so this crashed on any non-SQLite database.
+# The ORM version with TruncDate + annotate works on all supported databases.
 def get_leads_by_status_over_time(user_id=None):
-    """Leads per day for last 30 days, grouped by status."""
+    """
+    Leads per calendar day for the last 30 days, grouped by status.
+    Returns a list of dicts: [{'day': '2026-05-25', 'status': 'new', 'cnt': 3}, ...]
+    """
     thirty_days_ago = date.today() - timedelta(days=30)
 
     qs = SocialLeadsLead.objects.filter(created_at__date__gte=thirty_days_ago)
     if user_id:
         qs = qs.filter(assigned_to=user_id)
 
-    # Use raw SQL for date grouping since Django's date() doesn't work well with annotate
-    with connection.cursor() as cursor:
-        if user_id:
-            cursor.execute("""
-                SELECT DATE(created_at) as day, status, COUNT(*) as cnt
-                FROM social_leads_leads
-                WHERE DATE(created_at) >= DATE(?)
-                AND assigned_to = ?
-                GROUP BY day, status
-                ORDER BY day ASC
-            """, [thirty_days_ago.isoformat(), user_id])
-        else:
-            cursor.execute("""
-                SELECT DATE(created_at) as day, status, COUNT(*) as cnt
-                FROM social_leads_leads
-                WHERE DATE(created_at) >= DATE(?)
-                GROUP BY day, status
-                ORDER BY day ASC
-            """, [thirty_days_ago.isoformat()])
+    rows = (
+        qs
+        .annotate(day=TruncDate('created_at'))
+        .values('day', 'status')
+        .annotate(cnt=Count('id'))
+        .order_by('day')
+    )
 
-        return [{'day': row[0], 'status': row[1], 'cnt': row[2]} for row in cursor.fetchall()]
+    return [
+        {
+            'day': row['day'].isoformat() if row['day'] else '',
+            'status': row['status'],
+            'cnt': row['cnt'],
+        }
+        for row in rows
+    ]
 
 
 def get_conversion_by_exec():
-    """Per-exec: total leads, converted count, conversion rate."""
+    """Per-exec: total leads, converted count, conversion rate %."""
     team_members = SocialLeadsTeam.objects.select_related('user')
 
     results = []
@@ -164,14 +169,14 @@ def get_conversion_by_exec():
             'exec_name': tm.user.username,
             'total': total,
             'converted': converted,
-            'rate': rate
+            'rate': rate,
         })
 
     return sorted(results, key=lambda x: x['converted'], reverse=True)
 
 
 def get_exec_summary():
-    """Per-exec breakdown across all statuses."""
+    """Per-exec breakdown across all statuses (only non-zero rows)."""
     team_user_ids = SocialLeadsTeam.objects.values_list('user_id', flat=True)
 
     results = []
@@ -183,19 +188,19 @@ def get_exec_summary():
                 results.append({
                     'exec_name': user.username,
                     'status': status_key,
-                    'cnt': cnt
+                    'cnt': cnt,
                 })
 
     return sorted(results, key=lambda x: (x['exec_name'], x['status']))
 
 
 def get_follow_up_due(user_id=None):
-    """Leads whose follow_up_date is today or overdue."""
+    """Leads whose follow_up_date is today or overdue (excluding won/lost)."""
     today = date.today()
 
     qs = SocialLeadsLead.objects.select_related('assigned_to').filter(
         follow_up_date__isnull=False,
-        follow_up_date__lte=today
+        follow_up_date__lte=today,
     ).exclude(status__in=['converted', 'lost'])
 
     if user_id:
@@ -207,14 +212,14 @@ def get_follow_up_due(user_id=None):
 def get_recent_activity(limit=20):
     """Latest updated/created leads for the activity feed."""
     qs = SocialLeadsLead.objects.select_related('assigned_to').order_by('-updated_at', '-created_at')[:limit]
-    results = []
-    for lead in qs:
-        results.append({
+    return [
+        {
             'id': lead.id,
             'mobile': lead.mobile,
             'status': lead.status,
             'source': lead.source,
             'assignee_name': lead.assigned_to.username if lead.assigned_to else None,
-            'activity_at': lead.updated_at.isoformat() if lead.updated_at else lead.created_at.isoformat()
-        })
-    return results
+            'activity_at': (lead.updated_at or lead.created_at).isoformat(),
+        }
+        for lead in qs
+    ]

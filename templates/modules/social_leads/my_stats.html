@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load sl_tags %}
 {% block title %}My Stats{% endblock %}
 {% block page_title %}My Performance{% endblock %}
 
@@ -10,16 +11,10 @@
 
 {% block content %}
 
-{# ── KPI Cards ────────────────────────────────────────────────────────── #}
+{# ── KPI Cards ─────────────────────────────────────────────────────────────── #}
+{# kpi_cards is built in the view as a list of (label, value, color, icon) tuples #}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:20px;">
-  {% for label, value, color, icon in [
-    ('Total',    stats.total,                '#6366f1','users'),
-    ('New',      stats.get('new',0),         '#3b82f6','star'),
-    ('Interested',stats.get('interested',0), '#10b981','thumbs-up'),
-    ('Follow Up',stats.get('follow_up',0),   '#8b5cf6','clock'),
-    ('Converted',stats.get('converted',0),   '#15803d','check-circle'),
-    ('Lost',     stats.get('lost',0),        '#dc2626','x-circle'),
-  ] %}
+  {% for label, value, color, icon in kpi_cards %}
   <div class="card" style="border-top:3px solid {{ color }};">
     <div class="card-body" style="padding:14px;">
       <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;">{{ label }}</p>
@@ -30,8 +25,7 @@
 </div>
 
 {% if stats.total > 0 %}
-{# Conversion rate pill #}
-{% set rate = (stats.get('converted',0) / stats.total * 100) | round(1) %}
+{# rate is computed in the view — no {% set %} Jinja2 tag needed #}
 <div style="text-align:center;margin-bottom:20px;">
   <span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:16px;
         font-weight:700;padding:8px 24px;border-radius:99px;">
@@ -55,7 +49,7 @@
   </div>
 </div>
 
-{# ── Follow-up Due ──────────────────────────────────────────────────────── #}
+{# ── Follow-up Due ─────────────────────────────────────────────────────────── #}
 {% if follow_ups %}
 <div class="card">
   <div class="card-header" style="display:flex;align-items:center;gap:8px;">
@@ -70,9 +64,11 @@
         <tr>
           <td>#{{ f.id }}</td>
           <td><strong>{{ f.mobile }}</strong></td>
-          <td><span class="badge badge-status-{{ f.status|replace:'_':'-' }}">
-            {{ f.status|replace:"_":" "|title }}
-          </span></td>
+          <td>
+            <span class="badge badge-status-{{ f.status|cut:"_"|slugify }}">
+              {{ f.status|replace:"_"|title }}
+            </span>
+          </td>
           <td style="color:{% if f.follow_up_date <= today %}#dc2626{% else %}#374151{% endif %};font-weight:600;">
             {{ f.follow_up_date }}
           </td>
@@ -92,7 +88,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script>
 (function() {
-  const srcData = {{ by_source | tojson }};
+  const srcData = {{ by_source|tojson }};
   new Chart(document.getElementById('mySourceChart').getContext('2d'), {
     type: 'doughnut',
     data: {
@@ -103,10 +99,13 @@
     options: { plugins: { legend: { position:'right' } }, cutout:'60%' }
   });
 
-  const timeData = {{ over_time | tojson }};
+  const timeData = {{ over_time|tojson }};
   const days = [...new Set(timeData.map(d => d.day))].sort();
   const statuses = [...new Set(timeData.map(d => d.status))];
-  const colors = { new:'#3b82f6', contacted:'#f59e0b', interested:'#10b981', follow_up:'#8b5cf6', converted:'#15803d', lost:'#dc2626' };
+  const colors = {
+    new:'#3b82f6', contacted:'#f59e0b', interested:'#10b981',
+    follow_up:'#8b5cf6', converted:'#15803d', lost:'#dc2626'
+  };
   new Chart(document.getElementById('myTimelineChart').getContext('2d'), {
     type: 'line',
     data: {

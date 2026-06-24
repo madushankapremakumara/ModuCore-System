@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load sl_tags %}
 {% block title %}Social Leads{% endblock %}
 {% block page_title %}
   {% if is_admin %}All Leads{% else %}My Leads{% endif %}
@@ -58,7 +59,7 @@
           <option value="">All Statuses</option>
           {% for s in status_list %}
             <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>
-              {{ s|replace:"_"|" "|title }}
+              {{ s|replace:"_"|title }}
             </option>
           {% endfor %}
         </select>
@@ -70,7 +71,7 @@
           <option value="">All Sources</option>
           {% for src in source_list %}
             <option value="{{ src }}" {% if source_filter == src %}selected{% endif %}>
-              {{ src|replace:"_"|" "|title }}
+              {{ src|replace:"_"|title }}
             </option>
           {% endfor %}
         </select>
@@ -120,13 +121,15 @@
           <td class="text-muted" style="font-size:12px;">{{ lead.id }}</td>
           <td><strong>{{ lead.mobile }}</strong></td>
           <td>
-            <span class="badge badge-source-{{ lead.source|replace:"_"|"-" }}">
-              {{ lead.source|replace:"_"|" "|title }}
+            {# replace:"_" replaces underscores with spaces; title capitalises words #}
+            {# badge CSS class uses hyphen so we use the slugified value directly   #}
+            <span class="badge badge-source-{{ lead.source|cut:"_"|slugify }}">
+              {{ lead.source|replace:"_"|title }}
             </span>
           </td>
           <td>
-            <span class="badge badge-status-{{ lead.status|replace:"_"|"-" }}">
-              {{ lead.status|replace:"_"|" "|title }}
+            <span class="badge badge-status-{{ lead.status|cut:"_"|slugify }}">
+              {{ lead.status|replace:"_"|title }}
             </span>
           </td>
           <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:13px;">
@@ -143,8 +146,7 @@
           </td>
           <td class="text-muted" style="font-size:12px;">{{ lead.created_at|date:"Y-m-d" }}</td>
           <td>
-            <a href="{% url 'sl_detail' lead.id %}"
-               class="btn btn-ghost btn-sm">
+            <a href="{% url 'sl_detail' lead.id %}" class="btn btn-ghost btn-sm">
               <i data-feather="eye"></i>
             </a>
           </td>
@@ -250,7 +252,6 @@
 </div>
 
 <style>
-/* ── Status badges ──────────────────────────────────────────────────── */
 .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
 .badge-status-new           { background:#dbeafe; color:#1d4ed8; }
 .badge-status-contacted     { background:#fef9c3; color:#854d0e; }
@@ -258,7 +259,7 @@
 .badge-status-follow-up     { background:#ede9fe; color:#5b21b6; }
 .badge-status-converted     { background:#dcfce7; color:#15803d; }
 .badge-status-lost          { background:#fee2e2; color:#b91c1c; }
-/* ── Source badges ──────────────────────────────────────────────────── */
+.badge-source-metaads       { background:#e0e7ff; color:#3730a3; }
 .badge-source-meta-ads      { background:#e0e7ff; color:#3730a3; }
 .badge-source-instagram     { background:#fce7f3; color:#9d174d; }
 .badge-source-tiktok        { background:#f0fdf4; color:#166534; }
@@ -270,9 +271,6 @@
 </style>
 
 <script>
-// Initialize feather icons
-if (typeof feather !== 'undefined') {
-    feather.replace();
-}
+if (typeof feather !== 'undefined') { feather.replace(); }
 </script>
 {% endblock %}

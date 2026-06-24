@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load sl_tags %}
 {% block title %}Lead #{{ lead.id }} — {{ lead.mobile }}{% endblock %}
 {% block page_title %}Lead #{{ lead.id }}{% endblock %}
 
@@ -29,11 +30,11 @@
       <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="margin:0;">Lead Information</h3>
         <div style="display:flex;gap:8px;">
-          <span class="badge badge-source-{{ lead.source|replace:"_"|"-" }}">
-            {{ lead.source|replace:"_"|" "|title }}
+          <span class="badge badge-source-{{ lead.source|cut:"_"|slugify }}">
+            {{ lead.source|replace:"_"|title }}
           </span>
-          <span class="badge badge-status-{{ lead.status|replace:"_"|"-" }}">
-            {{ lead.status|replace:"_"|" "|title }}
+          <span class="badge badge-status-{{ lead.status|cut:"_"|slugify }}">
+            {{ lead.status|replace:"_"|title }}
           </span>
         </div>
       </div>
@@ -190,7 +191,7 @@
             <select name="source" class="form-control">
               {% for src in source_list %}
                 <option value="{{ src }}" {% if lead.source == src %}selected{% endif %}>
-                  {{ src|replace:"_"|" "|title }}
+                  {{ src|replace:"_"|title }}
                 </option>
               {% endfor %}
             </select>
@@ -200,7 +201,7 @@
             <select name="status" class="form-control">
               {% for s in status_list %}
                 <option value="{{ s }}" {% if lead.status == s %}selected{% endif %}>
-                  {{ s|replace:"_"|" "|title }}
+                  {{ s|replace:"_"|title }}
                 </option>
               {% endfor %}
             </select>
@@ -274,6 +275,7 @@
 .badge-status-converted  { background:#dcfce7; color:#15803d; }
 .badge-status-lost       { background:#fee2e2; color:#b91c1c; }
 .badge-source-meta-ads   { background:#e0e7ff; color:#3730a3; }
+.badge-source-metaads    { background:#e0e7ff; color:#3730a3; }
 .badge-source-instagram  { background:#fce7f3; color:#9d174d; }
 .badge-source-tiktok     { background:#f0fdf4; color:#166534; }
 .badge-source-google     { background:#fef3c7; color:#92400e; }
@@ -283,8 +285,6 @@
 </style>
 
 <script>
-if (typeof feather !== 'undefined') {
-    feather.replace();
-}
+if (typeof feather !== 'undefined') { feather.replace(); }
 </script>
 {% endblock %}
