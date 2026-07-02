@@ -268,6 +268,16 @@
   color: #fff;
 }
 
+
+/* Production order cards - matched to Sales Card theme */
+.pd-orders-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1500px){.pd-orders-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1200px){.pd-orders-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.pd-orders-grid{grid-template-columns:1fr;gap:12px}}
+.pd-order-card{background:radial-gradient(circle at 18% 0%,rgba(37,99,235,.18),transparent 34%),linear-gradient(145deg,#10245a 0%,#081536 58%,#071127 100%);border:1px solid rgba(59,130,246,.56);border-top:4px solid #60a5fa;border-radius:12px;padding:16px 20px;min-height:218px;box-shadow:0 10px 24px rgba(2,6,23,.26),inset 0 1px 0 rgba(255,255,255,.04);color:#dbeafe;display:flex;flex-direction:column;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;overflow:hidden}
+.pd-order-card:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(2,6,23,.32),0 0 0 1px rgba(96,165,250,.16) inset;border-color:rgba(96,165,250,.82)}
+.pdoc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.pdoc-ref{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:800;letter-spacing:.6px;color:#7db4ff;background:rgba(37,99,235,.25);border:1px solid rgba(96,165,250,.34);border-radius:8px;padding:6px 10px;text-transform:uppercase;white-space:nowrap}.pdoc-title{font-size:18px;font-weight:800;color:#fff;line-height:1.15;margin-bottom:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pdoc-customer{font-size:12px;color:#8fc4ff;display:flex;align-items:center;gap:5px;margin-bottom:12px;white-space:nowrap;overflow:hidden}.pdoc-customer span{overflow:hidden;text-overflow:ellipsis}.pdoc-line{height:1px;background:rgba(96,165,250,.22);margin-bottom:10px}.pdoc-info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.pdoc-k{font-size:9px;text-transform:uppercase;letter-spacing:.65px;font-weight:900;color:#7db4ff;margin-bottom:3px}.pdoc-v{font-size:12px;font-weight:800;color:#eaf2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pdoc-v.muted{color:#8fb2ee}.pdoc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}.pdoc-actions{display:flex;gap:6px;flex-wrap:wrap}.pdoc-actions .btn-pd{padding:5px 9px;font-size:10px}.pd-badge{padding:6px 12px;font-size:11px;box-shadow:0 6px 14px rgba(0,0,0,.16)}
+
 /* Empty State */
 .pd-empty {
   text-align: center;
@@ -387,88 +397,42 @@
     {% endfor %}
   </div>
 
-  <!-- Orders Table -->
+  <!-- Orders Cards -->
   {% if orders %}
-  <div class="pd-table-container">
-    <table class="pd-table">
-      <thead>
-        <tr>
-          <th>Sale Ref</th>
-          <th>Customer</th>
-          <th>Sale Name</th>
-          <th>Status</th>
-          <th>Confirmed By</th>
-          <th>Last Updated</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for order in orders %}
-        <tr>
-          <td><strong style="color:#60a5fa;">{{ order.sale_ref|default:'N/A' }}</strong></td>
-          <td>
-            {{ order.customer_name|default:'N/A' }}
-            {% if order.customer_phone %}
-            <br><small style="color:#7ea8e8;">{{ order.customer_phone }}</small>
-            {% endif %}
-          </td>
-          <td>{{ order.sale_name|default:'—' }}</td>
-          <td>
-            {% with status_name=order.status_name|default:order.status.name|default:'Received' %}
-            {% with status_lower=status_name|lower %}
-            {% if 'production' in status_lower or status_lower == 'in_production' %}
-              {% with badge_class='in-production' %}
-              <span class="pd-badge {{ badge_class }}">
-                {{ status_name }}
-              </span>
-              {% endwith %}
-            {% elif 'quality' in status_lower %}
-              {% with badge_class='in-production' %}
-              <span class="pd-badge {{ badge_class }}">
-                {{ status_name }}
-              </span>
-              {% endwith %}
-            {% elif 'complete' in status_lower %}
-              {% with badge_class='completed' %}
-              <span class="pd-badge {{ badge_class }}">
-                {{ status_name }}
-              </span>
-              {% endwith %}
-            {% elif 'deliver' in status_lower %}
-              {% with badge_class='delivered' %}
-              <span class="pd-badge {{ badge_class }}">
-                {{ status_name }}
-              </span>
-              {% endwith %}
-            {% else %}
-              {% with badge_class='received' %}
-              <span class="pd-badge {{ badge_class }}">
-                {{ status_name }}
-              </span>
-              {% endwith %}
-            {% endif %}
-            {% endwith %}
-            {% endwith %}
-          </td>
-          <td>{{ order.confirmed_by_name|default:order.confirmed_by.username|default:'Not confirmed' }}</td>
-          <td style="color:#8fb2ee;">{{ order.updated_at|date:"Y-m-d H:i"|default:'—' }}</td>
-          <td class="pd-actions">
-            <a href="{% url 'production:view_order' order.id %}" class="btn-pd btn-pd-secondary">
-              <i data-feather="eye" style="width:11px;height:11px;"></i> View
-            </a>
-            <a href="{% url 'production:edit_order' order.id %}" class="btn-pd btn-pd-primary">
-              <i data-feather="edit-2" style="width:11px;height:11px;"></i> Edit
-            </a>
-            {% if perms.production.delete or 'delete' in permissions.production %}
-            <a href="{% url 'production:delete_order' order.id %}" class="btn-pd btn-pd-outline" style="color:#ff6b6b; border-color:rgba(255,107,107,.4);">
-              <i data-feather="trash-2" style="width:11px;height:11px;"></i> Delete
-            </a>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="pd-orders-grid">
+    {% for order in orders %}
+    <div class="pd-order-card">
+      <div class="pdoc-top">
+        <span class="pdoc-ref">{{ order.sale_ref|default:'N/A' }}</span>
+        {% with status_name=order.status_name|default:order.status.name|default:'Received' %}
+        {% with status_lower=status_name|lower %}
+        <span class="pd-badge {% if 'production' in status_lower or status_lower == 'in_production' or 'quality' in status_lower %}in-production{% elif 'complete' in status_lower %}completed{% elif 'deliver' in status_lower %}delivered{% else %}received{% endif %}">{{ status_name }}</span>
+        {% endwith %}
+        {% endwith %}
+      </div>
+      <div class="pdoc-title">{{ order.sale_name|default:'—' }}</div>
+      <div class="pdoc-customer">
+        <i data-feather="user" style="width:12px;height:12px;flex-shrink:0;color:#60a5fa;"></i>
+        <span>{{ order.customer_name|default:'N/A' }}</span>
+      </div>
+      <div class="pdoc-line"></div>
+      <div class="pdoc-info">
+        <div><div class="pdoc-k">Phone</div><div class="pdoc-v muted">{{ order.customer_phone|default:'—' }}</div></div>
+        <div><div class="pdoc-k">Confirmed By</div><div class="pdoc-v">{{ order.confirmed_by_name|default:order.confirmed_by.username|default:'Not confirmed' }}</div></div>
+        <div><div class="pdoc-k">Last Updated</div><div class="pdoc-v muted">{{ order.updated_at|date:"Y-m-d H:i"|default:'—' }}</div></div>
+        <div><div class="pdoc-k">Order ID</div><div class="pdoc-v">#{{ order.id }}</div></div>
+      </div>
+      <div class="pdoc-foot">
+        <div class="pdoc-actions">
+          <a href="{% url 'production:view_order' order.id %}" class="btn-pd btn-pd-secondary"><i data-feather="eye" style="width:11px;height:11px;"></i> View</a>
+          <a href="{% url 'production:edit_order' order.id %}" class="btn-pd btn-pd-primary"><i data-feather="edit-2" style="width:11px;height:11px;"></i> Edit</a>
+          {% if perms.production.delete or 'delete' in permissions.production %}
+          <a href="{% url 'production:delete_order' order.id %}" class="btn-pd btn-pd-outline" style="color:#ff6b6b;border-color:rgba(255,107,107,.4);"><i data-feather="trash-2" style="width:11px;height:11px;"></i> Delete</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
   </div>
   {% else %}
   <div class="pd-empty">
