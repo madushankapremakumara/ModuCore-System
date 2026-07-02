@@ -49,7 +49,7 @@
 .sf-search-inp:focus { outline:none; border-color:var(--sf-blue); }
 .sf-search-inp::placeholder { color:var(--sf-muted); }
 
-/* ── Status tabs — equal width ── */
+/* ── Status tabs ── */
 .sf-tabs { display:grid; grid-template-columns:repeat(auto-fill, minmax(80px,1fr)); gap:5px; margin-bottom:14px; }
 .sf-tab { padding:5px 6px; border-radius:6px; font-size:11px; font-weight:700; text-decoration:none; border:1.5px solid transparent; transition:.12s; white-space:nowrap; text-align:center; line-height:1.5; display:block; }
 .sf-tab-all { background:var(--sf-card); color:var(--sf-muted); border-color:var(--sf-border); }
@@ -59,67 +59,117 @@
 .sf-meta { font-size:11px; color:var(--sf-muted); margin-bottom:10px; }
 .sf-meta strong { color:var(--sf-text); }
 
-/* ── Cards grid ── */
-.sf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-@media(max-width:1000px) { .sf-grid { grid-template-columns:repeat(2,1fr); } }
-@media(max-width:560px)  { .sf-grid { grid-template-columns:1fr; gap:6px; } }
-
-/* ── Sale card ── */
-.sf-card {
-  background: var(--sf-card);
-  border: 1px solid var(--sf-border);
-  border-top: 3px solid var(--sf-border);
-  border-radius: 8px;
-  padding: 9px 11px 8px;
-  box-shadow: var(--sf-card-sh);
-  text-decoration: none; color: inherit;
-  display: flex; flex-direction: column;
-  transition: transform .14s, box-shadow .14s, border-color .14s;
-  -webkit-tap-highlight-color: transparent; cursor: pointer;
+/* ── Cards grid: 4 cards per row on large screens ── */
+.sf-grid {
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:16px;
+  align-items:start;
 }
-.sf-card:hover { transform:translateY(-1px); box-shadow:var(--sf-card-sh-h); border-color:#c7d2fe; border-top-color:var(--sf-blue); }
+@media(max-width:1500px) { .sf-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+@media(max-width:1200px) { .sf-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media(max-width:700px)  { .sf-grid { grid-template-columns:1fr; gap:12px; } }
+
+/* ── Compact sale card matching provided size ── */
+.sf-card {
+  background:
+    #FFFFFF;
+  border:1px solid #e5e7eb;
+  border-top:1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 20px;
+  min-height: 218px;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+  text-decoration: none;
+  color:#111827;
+  display: flex;
+  flex-direction: column;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+.sf-card:hover {
+  transform: translateY(-2px);
+  box-shadow:0 6px 16px rgba(0,0,0,.12);
+  border-color:#d1d5db;
+}
 .sf-card:active { transform:translateY(0); }
 
-/* Top row */
-.sc-top  { display:flex; justify-content:space-between; margin-bottom:4px; }
-.sc-ref  { font-family:monospace; font-size:9px; font-weight:700; color:var(--sf-muted); }
-.sc-date { font-size:9px; color:var(--sf-muted); }
+/* Top row: ref + status */
+.sc-top  { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; }
+.sc-ref  {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  color:#374151;
+  background:#f9fafb;
+  border:1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-transform: uppercase;
+}
+.sc-date { font-size:12px; font-weight:800; color:#4b5563; white-space:nowrap; }
+.sc-date-bottom { margin-left:auto; }
 
 /* Title */
-.sc-name { font-size:13px; font-weight:700; color:var(--sf-text); margin-bottom:2px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.sc-name {
+  font-size: 18px;
+  font-weight: 800;
+  color:#111827;
+  margin-bottom: 7px;
+  line-height: 1.15;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
 
 /* Customer */
-.sc-cust { font-size:11px; color:var(--sf-sub); display:flex; align-items:center; gap:3px; margin-bottom:7px; white-space:nowrap; overflow:hidden; }
+.sc-cust { font-size:12px; color:#4b5563; display:flex; align-items:center; gap:5px; margin-bottom:12px; white-space:nowrap; overflow:hidden; }
 .sc-cust span { overflow:hidden; text-overflow:ellipsis; }
-.sc-cust .dot { color:var(--sf-muted); flex-shrink:0; }
+.sc-cust .dot { color:#4f77b7; flex-shrink:0; }
+.sc-cust svg { color:#6b7280 !important; }
 
 /* Chips row */
-.sc-chips { display:flex; align-items:center; gap:4px; margin-bottom:7px; flex-wrap:wrap; }
-.sc-chip { font-size:9px; font-weight:700; padding:1px 6px; border-radius:8px; white-space:nowrap; }
+.sc-chips { display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap; min-height:22px; }
+.sc-chip {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space:nowrap;
+  background:#f3f4f6 !important;
+  color:#374151 !important;
+  border:1px solid #d1d5db !important;
+}
 
 /* Divider */
-.sc-div { height:1px; background:var(--sf-border); margin-bottom:7px; }
+.sc-div { height:1px; background:#e5e7eb; margin-bottom:10px; }
 
 /* Amounts */
-.sc-amts { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-bottom:6px; }
+.sc-amts { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:8px; }
 .sc-a { text-align:center; }
-.sc-a .al { font-size:8px; text-transform:uppercase; letter-spacing:.4px; font-weight:700; color:var(--sf-muted); margin-bottom:1px; }
-.sc-a .av { font-size:11px; font-weight:800; font-family:monospace; color:var(--sf-text); }
-.sc-a.tot .av { color:var(--sf-blue);  }
-.sc-a.pad .av { color:var(--sf-green); }
-.sc-a.bal .av { color:var(--sf-red);   }
-.sc-a.bal.ok  .av { color:var(--sf-green); }
+.sc-a .al { font-size:9px; text-transform:uppercase; letter-spacing:.65px; font-weight:900; color:#4b5563; margin-bottom:4px; }
+.sc-a .av { font-size:12px; font-weight:900; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; color:#111827; }
+.sc-a.tot .av { color:#111827;  }
+.sc-a.pad .av { color:#059669; }
+.sc-a.bal .av { color:#dc2626;   }
+.sc-a.bal.ok  .av { color:#059669; }
 
 /* Progress */
-.sc-prog { height:3px; background:#e2e8f0; border-radius:2px; margin-bottom:7px; overflow:hidden; }
-.sc-prog-bar { height:100%; border-radius:2px; }
+.sc-prog { height:5px; background:#e5e7eb; border-radius:999px; margin-bottom:10px; overflow:hidden; }
+.sc-prog-bar { height:100%; border-radius:999px; }
 
 /* Footer */
-.sc-foot { display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:auto; }
-.sc-agent { display:flex; align-items:center; gap:3px; font-size:9px; color:var(--sf-muted); overflow:hidden; }
-.sc-agent span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px; }
-.sc-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:9px; font-weight:800; color:#fff; white-space:nowrap; flex-shrink:0; letter-spacing:.1px; }
-.sc-badge-empty { font-size:9px; color:var(--sf-muted); }
+.sc-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; }
+.sc-agent { display:flex; align-items:center; gap:5px; font-size:12px; color:#4b5563; overflow:hidden; }
+.sc-agent svg { color:#111827; flex-shrink:0; }
+.sc-agent span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px; }
+.sc-badge { display:inline-block; padding:6px 12px; border-radius:999px; font-size:11px; font-weight:900; color:#fff; white-space:nowrap; flex-shrink:0; letter-spacing:.1px; box-shadow:0 6px 14px rgba(0,0,0,.16); }
+.sc-badge-top { margin-left:auto; }
+.sc-badge-empty { font-size:11px; color:#94a3b8; }
 
 /* ── Buttons ── */
 .btn-sf { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:6px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; white-space:nowrap; }
@@ -257,10 +307,16 @@
        class="sf-card"
        style="border-top-color:{{ sale.status.color|default:'#e2e8f0' }};">
 
-      <!-- Ref + date -->
+      <!-- Ref + status -->
       <div class="sc-top">
         <span class="sc-ref">{{ sale.sale_ref|default:'—' }}</span>
-        <span class="sc-date">{{ sale.created_at|date:"Y-m-d" }}</span>
+        {% if sale.status.name %}
+        <span class="sc-badge sc-badge-top" style="background:{{ sale.status.color|default:'#e2e8f0' }};">
+          {{ sale.status.name }}
+        </span>
+        {% else %}
+        <span class="sc-badge-empty">No status</span>
+        {% endif %}
       </div>
 
       <!-- Name -->
@@ -270,7 +326,7 @@
       <div class="sc-cust">
         <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2.5"
-             stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:#94a3b8;">
+             stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
         </svg>
@@ -285,16 +341,16 @@
       {% if sale.item_type or sale.unit_price or sale.quantity %}
       <div class="sc-chips">
         {% if sale.item_type %}
-        <span class="sc-chip" style="background:rgba(37,99,235,.1);color:#2563eb;border:1px solid rgba(37,99,235,.2);">{{ sale.item_type }}</span>
+        <span class="sc-chip">{{ sale.item_type }}</span>
         {% endif %}
         {% if sale.unit_price and sale.unit_price > 0 %}
-        <span class="sc-chip" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;">{{ currency }} {{ sale.unit_price|floatformat:0 }}/unit</span>
+        <span class="sc-chip">{{ currency }} {{ sale.unit_price|floatformat:0 }}/unit</span>
         {% endif %}
         {% if sale.quantity and sale.quantity > 0 %}
-        <span class="sc-chip" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;">Qty {{ sale.quantity|floatformat:"-2" }}</span>
+        <span class="sc-chip">Qty {{ sale.quantity|floatformat:"-2" }}</span>
         {% endif %}
         {% if sale.discount and sale.discount > 0 %}
-        <span class="sc-chip" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">
+        <span class="sc-chip" style="background:rgba(220,38,38,.18) !important;color:#fecaca !important;border-color:rgba(248,113,113,.28) !important;">
           {% if sale.discount_type == 'fixed' %}−{{ currency }} {{ sale.discount|floatformat:0 }}{% else %}{{ sale.discount|floatformat:"-2" }}% off{% endif %}
         </span>
         {% endif %}
@@ -305,7 +361,7 @@
 
       <div class="sc-div"></div>
 
-      <!-- Amounts -->
+      <!-- Amounts kept as requested -->
       <div class="sc-amts">
         <div class="sc-a tot">
           <div class="al">Total</div>
@@ -324,32 +380,25 @@
       <!-- Progress -->
       <div class="sc-prog">
         <div class="sc-prog-bar"
-             style="width:{{ pct }}%; background:{% if pct >= 100 %}#16a34a{% elif pct >= 50 %}#2563eb{% else %}#d97706{% endif %};"></div>
+             style="width:{{ pct }}%; background:{% if pct >= 100 %}#22c55e{% elif pct >= 50 %}#3b82f6{% else %}#f59e0b{% endif %};"></div>
       </div>
 
-      <!-- Footer: agent / pct + status -->
+      <!-- Footer: agent + date -->
       <div class="sc-foot">
         <div class="sc-agent">
-          {% if is_manager %}
           <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
                fill="none" stroke="currentColor" stroke-width="2.5"
                stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
+          {% if is_manager %}
           <span>{{ sale.assigned_to.username|default:'—' }}</span>
           {% else %}
           <span>{{ pct|floatformat:1 }}% collected</span>
           {% endif %}
         </div>
-
-        {% if sale.status.name %}
-        <span class="sc-badge" style="background:{{ sale.status.color|default:'#e2e8f0' }};">
-          {{ sale.status.name }}
-        </span>
-        {% else %}
-        <span class="sc-badge-empty">No status</span>
-        {% endif %}
+        <span class="sc-date sc-date-bottom">{{ sale.created_at|date:"Y-m-d" }}</span>
       </div>
 
     </a>

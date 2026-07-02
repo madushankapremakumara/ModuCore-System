@@ -9,12 +9,12 @@
   --c-muted:#94a3b8; --c-border:#e2e8f0; --c-input:#fff;
   --c-blue:#2563eb; --c-green:#16a34a; --c-red:#dc2626; --c-amber:#d97706;
 }
-.sf-wrap { color:var(--c-text); }
-.sf-form-card { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; max-width:740px; box-shadow:0 2px 12px rgba(0,0,0,.07); }
-.sf-form-hd   { padding:18px 24px; border-bottom:1px solid var(--c-border); display:flex; align-items:center; gap:10px; }
+.sf-wrap { color:var(--c-text); display:flex; justify-content:center; padding:20px 0; }
+.sf-form-card { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; width:100%; max-width:740px; box-shadow:0 2px 12px rgba(0,0,0,.07); overflow:hidden; }
+.sf-form-hd   { padding:18px 24px; border-bottom:1px solid var(--c-border); display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.02); }
 .sf-form-hd h3{ margin:0; font-size:16px; font-weight:700; color:var(--c-text); }
 .sf-form-bd   { padding:24px; }
-.sf-form-ft   { padding:14px 24px; border-top:1px solid var(--c-border); display:flex; gap:8px; justify-content:flex-end; }
+.sf-form-ft   { padding:14px 24px; border-top:1px solid var(--c-border); display:flex; gap:8px; justify-content:space-between; align-items:center; }
 .sf-sec       { margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--c-border); }
 .sf-sec:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
 .sf-sec-lbl   { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:var(--c-muted); margin-bottom:14px; display:flex; align-items:center; gap:6px; }
@@ -109,18 +109,13 @@
 .cs-hint a { color:var(--c-blue); text-decoration:none; font-weight:500; }
 .sf-bc { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--c-muted); margin-bottom:14px; }
 .sf-bc a { text-decoration:none; color:inherit; } .sf-bc a:hover { color:var(--c-blue); }
+
+.sf-step{display:none;animation:sfFade .2s ease}.sf-step.active{display:block}@keyframes sfFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sf-nav-left,.sf-nav-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sf-save-note{font-size:12px;color:var(--c-muted);}
+#sf-prev{display:none}#sf-submit{display:none}
 </style>
 
 <div class="sf-wrap">
-<div class="sf-bc">
-  <a href="{% url 'sf_index'  %}">Sales Force</a>
-  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
-  {% if action == 'edit' %}
-  <a href="{% url 'sf_sale_detail' sale.id  %}">{{ sale.sale_ref }}</a>
-  <i data-feather="chevron-right" style="width:12px;height:12px;"></i><span>Edit</span>
-  {% else %}<span>New Sale</span>{% endif %}
-</div>
-
 <div class="sf-form-card">
   <div class="sf-form-hd">
     <i data-feather="{% if action == 'edit' %}edit-2{% else %}plus-circle{% endif %}"
@@ -133,7 +128,7 @@
         {% csrf_token %}
 
     <div class="sf-form-bd">
-
+      <section class="sf-step active" data-step="1">
       <!-- ── Customer ── -->
       <div class="sf-sec">
         <div class="sf-sec-lbl"><i data-feather="user" style="width:11px;height:11px;"></i> Customer</div>
@@ -153,7 +148,9 @@
           <p class="cs-hint">No customer yet? <a href="{% url 'sf_customer_add'  %}">Add new →</a></p>
         </div>
       </div>
+      </section>
 
+      <section class="sf-step" data-step="2">
       <!-- ── Sale Details ── -->
       <div class="sf-sec">
         <div class="sf-sec-lbl"><i data-feather="file-text" style="width:11px;height:11px;"></i> Sale Details</div>
@@ -191,7 +188,9 @@
           <textarea name="description" placeholder="Brief description…">{{ form.description }}</textarea>
         </div>
       </div>
+      </section>
 
+      <section class="sf-step" data-step="3">
       <!-- ── Pricing ── -->
       <div class="sf-sec">
         <div class="sf-sec-lbl"><i data-feather="tag" style="width:11px;height:11px;"></i> Pricing</div>
@@ -223,7 +222,6 @@
           </div>
         </div>
 
-        <!-- Live breakdown -->
         <div class="sf-calc" id="sf-calc-box" style="display:none;">
           <div class="sf-calc-ttl">Price Breakdown</div>
           <div class="sf-calc-row"><span class="cl">Unit Price × Qty</span><span class="cv" id="calc-sub">{{ currency }} 0.00</span></div>
@@ -232,7 +230,6 @@
           <div class="sf-calc-row grand"><span class="cl">Grand Total</span><span class="cv" id="calc-grand">{{ currency }} 0.00</span></div>
         </div>
 
-        <!-- Manual total -->
         <div id="manual-wrap">
           <div class="sf-field" style="margin-top:14px;">
             <label>Total Amount ({{ currency }}) <span class="req">*</span></label>
@@ -271,7 +268,9 @@
           </div>
         </div>
       </div>
+      </section>
 
+      <section class="sf-step" data-step="4">
       <!-- ── Production Module ── -->
       <div class="sf-sec">
         <div class="sf-sec-lbl"><i data-feather="cpu" style="width:11px;height:11px;"></i> Production Module</div>
@@ -323,7 +322,6 @@
       </div>
 
       {% if action == 'add' %}
-      <!-- ── Deposit invoice option (new sales only) ── -->
       <div style="margin-top:6px;" id="deposit-wrap">
         <div style="padding:14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;">
           <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
@@ -338,7 +336,6 @@
               </div>
             </div>
           </label>
-          <!-- Percentage input — shown when checkbox is ticked -->
           <div id="dep-pct-row" style="display:none;align-items:center;gap:8px;margin-top:12px;">
             <label style="font-size:12px;font-weight:700;color:#15803d;white-space:nowrap;">Deposit %</label>
             <input type="number" name="deposit_pct" id="dep-pct-inp"
@@ -355,14 +352,16 @@
         </div>
       </div>
       {% endif %}
+      </section>
     </div>
 
     <div class="sf-form-ft">
-      <a href="{% url 'sf_index'  %}" class="btn-sf bs">Cancel</a>
-      <button type="submit" class="btn-sf bp">
-        <i data-feather="save" style="width:14px;height:14px;"></i>
-        {% if action == 'edit' %}Save Changes{% else %}Create Sale{% endif %}
-      </button>
+      <div class="sf-nav-left"><a href="{% url 'sf_index'  %}" class="btn-sf bs">Cancel</a><span class="sf-save-note" id="save-note">Auto-save active</span></div>
+      <div class="sf-nav-right">
+        <button type="button" class="btn-sf bs" id="sf-prev" onclick="sfWizardPrev()">Previous</button>
+        <button type="button" class="btn-sf bp" id="sf-next" onclick="sfWizardNext()">Next</button>
+        <button type="submit" class="btn-sf bp" id="sf-submit"><i data-feather="save" style="width:14px;height:14px;"></i>{% if action == 'edit' %}Save Changes{% else %}Create Sale{% endif %}</button>
+      </div>
     </div>
   </form>
 </div>
@@ -375,14 +374,12 @@ let discValue = parseFloat('{{ form.discount|default:0 }}') || 0;
 let discType  = '{{ form.discount_type|default:"percent" }}';
 let chargeIdx = {{ existing_charges|length }};
 
-/* ── Init discount display ── */
 (function(){
   if(discValue>0) document.getElementById('disc_display').value = discType==='percent' ? discValue+'%' : String(discValue);
   sfUpdateDiscBtns();
   sfCalc();
 })();
 
-/* ── Discount ── */
 function sfParseDisc(raw){
   const s = raw.trim();
   if(s.endsWith('%')){ discType='percent'; discValue=parseFloat(s)||0; }
@@ -402,7 +399,6 @@ function sfUpdateDiscBtns(){
   document.getElementById('disc-lbl-type').textContent = discType==='percent'?'(%)':'('+CUR+')';
 }
 
-/* ── Additional charges ── */
 function addCharge(){
   chargeIdx++;
   const row = document.createElement('div');
@@ -429,7 +425,6 @@ function getChargesTotal(){
   return total;
 }
 
-/* ── Main calculator ── */
 function sfCalc(){
   const up  = parseFloat(document.getElementById('unit_price').value)||0;
   const qty = parseFloat(document.getElementById('quantity').value)||0;
@@ -466,14 +461,12 @@ function sfCalc(){
     calcBox.style.display='block'; manWrap.style.display='none';
     manInp.removeAttribute('name'); autoHid.value=grand.toFixed(2);
   } else {
-    // Even in manual mode, add charges to whatever the user typed
     const manVal = parseFloat(manInp&&manInp.value||0)||0;
     calcBox.style.display='none'; manWrap.style.display='block';
     manInp.setAttribute('name','total_amount'); autoHid.removeAttribute('name');
   }
 }
 
-/* ── Production image preview ── */
 function previewProdImg(input){
   if(!input.files||!input.files[0]) return;
   const file=input.files[0];
@@ -485,7 +478,6 @@ function previewProdImg(input){
   if(nameEl) nameEl.textContent=file.name;
 }
 
-/* ── Customer search ── */
 (function(){
   const inp=document.getElementById('cs_inp'), hid=document.getElementById('customer_id');
   const drop=document.getElementById('cs_drop'), sel=document.getElementById('cs_sel');
@@ -510,6 +502,16 @@ function previewProdImg(input){
   window.csClear=()=>{hid.value='';sel.style.display='none';inp.style.display='';inp.value='';inp.focus();};
   document.addEventListener('click',e=>{if(!e.target.closest('.cs-wrap'))drop.style.display='none';});
 })();
+
+let currentStep=1;let sfSubmitting=false;const AUTO_KEY='sf-sale-form:{{ action }}:{% if sale %}{{ sale.id }}{% else %}new{% endif %}';
+function sfWizardGo(n){currentStep=Math.max(1,Math.min(4,n));document.querySelectorAll('.sf-step').forEach(s=>s.classList.toggle('active',Number(s.dataset.step)===currentStep));document.getElementById('sf-prev').style.display=currentStep===1?'none':'inline-flex';document.getElementById('sf-next').style.display=currentStep===4?'none':'inline-flex';document.getElementById('sf-submit').style.display=currentStep===4?'inline-flex':'none';sfAutoSave(false);}
+function sfWizardNext(){sfWizardGo(currentStep+1)}function sfWizardPrev(){sfWizardGo(currentStep-1)}
+function sfAutoSave(mark=true){try{const d={_step:currentStep};document.querySelectorAll('#sf-form input[name],#sf-form textarea[name],#sf-form select[name]').forEach(e=>{if(e.name==='csrfmiddlewaretoken'||e.type==='file')return;if(e.name.endsWith('[]')){(d[e.name]=d[e.name]||[]).push(e.value)}else if(e.type==='checkbox')d[e.name]=e.checked?'1':'';else d[e.name]=e.value});localStorage.setItem(AUTO_KEY,JSON.stringify(d));if(mark)document.getElementById('save-note').textContent='Draft saved';}catch(e){}}
+function sfRestore(){try{const d=JSON.parse(localStorage.getItem(AUTO_KEY)||'null');if(!d)return;document.querySelectorAll('#sf-form input[name],#sf-form textarea[name],#sf-form select[name]').forEach(e=>{if(e.name==='csrfmiddlewaretoken'||e.type==='file')return;if(e.name.endsWith('[]'))return;if(d[e.name]!==undefined){if(e.type==='checkbox')e.checked=!!d[e.name];else e.value=d[e.name];}});if(document.getElementById('dep-chk'))document.getElementById('dep-pct-row').style.display=document.getElementById('dep-chk').checked?'flex':'none';sfCalc();sfWizardGo(Number(d._step)||1);document.getElementById('save-note').textContent='Draft restored';}catch(e){}}
+document.querySelectorAll('#sf-form input,#sf-form textarea,#sf-form select').forEach(e=>{if(e.type!=='file'){e.addEventListener('input',()=>sfAutoSave());e.addEventListener('change',()=>sfAutoSave());}});
+document.getElementById('sf-form').addEventListener('submit',function(e){const n=document.querySelector('[name="name"]');if(n&&!n.value.trim()){e.preventDefault();sfWizardGo(2);setTimeout(()=>n.reportValidity(),80);return}sfSubmitting=true;try{localStorage.removeItem(AUTO_KEY)}catch(err){}});
+window.addEventListener('beforeunload',e=>{if(!sfSubmitting){sfAutoSave(false)}});
+sfRestore();sfWizardGo(currentStep);
 
 if(typeof feather!=='undefined') feather.replace();
 </script>
