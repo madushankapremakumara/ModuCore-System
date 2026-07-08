@@ -16,10 +16,10 @@ Fixes applied:
 """
 from datetime import date as _date
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
 from django.db.models import Q
 
 from core.decorators import require_permission, login_required
+from core.notifications import notify_user
 from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote, SocialLeadsTeam
 from modules.social_leads.helpers import (
     is_admin, get_visible_leads, get_lead_by_id, get_notes_for_lead,
@@ -122,7 +122,13 @@ def create_lead(request):
         assigned_to_str    = request.POST.get("assigned_to", "").strip()
 
         if not mobile:
-            messages.error(request, "Mobile number is required.")
+            notify_user(
+                request.user,
+                "Mobile number is required.",
+                module="social_leads",
+                verb="lead.create_error",
+                level="danger",
+            )
             return redirect("sl_index")
 
         follow_up_date = None
@@ -165,7 +171,13 @@ def create_lead(request):
                 link=f"/m/social_leads/leads/{lead.id}/",
             )
 
-        messages.success(request, f"Lead #{lead.id} created successfully.")
+        notify_user(
+            request.user,
+            f"Lead #{lead.id} created successfully.",
+            module="social_leads",
+            verb="lead.created",
+            level="success",
+        )
         return redirect("sl_index")
 
     return redirect("sl_index")
@@ -178,12 +190,24 @@ def detail(request, lead_id):
     lead = get_lead_by_id(lead_id)
 
     if not lead:
-        messages.error(request, "Lead not found.")
+        notify_user(
+            request.user,
+            "Lead not found.",
+            module="social_leads",
+            verb="lead.not_found",
+            level="danger",
+        )
         return redirect("sl_index")
 
     is_admin_user = is_admin(user)
     if not is_admin_user and lead.assigned_to != user:
-        messages.error(request, "Access denied.")
+        notify_user(
+            request.user,
+            "Access denied.",
+            module="social_leads",
+            verb="lead.access_denied",
+            level="danger",
+        )
         return redirect("sl_index")
 
     notes_list   = get_notes_for_lead(lead_id)
@@ -219,12 +243,24 @@ def update_lead(request, lead_id):
     lead = get_lead_by_id(lead_id)
 
     if not lead:
-        messages.error(request, "Lead not found.")
+        notify_user(
+            request.user,
+            "Lead not found.",
+            module="social_leads",
+            verb="lead.not_found",
+            level="danger",
+        )
         return redirect("sl_index")
 
     is_admin_user = is_admin(user)
     if not is_admin_user and lead.assigned_to != user:
-        messages.error(request, "Access denied.")
+        notify_user(
+            request.user,
+            "Access denied.",
+            module="social_leads",
+            verb="lead.access_denied",
+            level="danger",
+        )
         return redirect("sl_index")
 
     if request.method == "POST":
@@ -268,6 +304,7 @@ def update_lead(request, lead_id):
         # Notify newly assigned user if assignment changed
         if assigned_to_id != (old_assigned_to.id if old_assigned_to else None):
             from core.notifications import notify_user
+            from core.models import User
             new_assigned = User.objects.filter(pk=assigned_to_id).first()
             if new_assigned:
                 notify_user(
@@ -278,7 +315,13 @@ def update_lead(request, lead_id):
                     link=f"/m/social_leads/leads/{lead.id}/",
                 )
 
-        messages.success(request, "Lead updated.")
+        notify_user(
+            request.user,
+            "Lead updated.",
+            module="social_leads",
+            verb="lead.updated",
+            level="success",
+        )
         return redirect("sl_detail", lead_id=lead.id)
 
     return redirect("sl_detail", lead_id=lead.id)
@@ -291,21 +334,45 @@ def add_note(request, lead_id):
     lead = get_lead_by_id(lead_id)
 
     if not lead:
-        messages.error(request, "Lead not found.")
+        notify_user(
+            request.user,
+            "Lead not found.",
+            module="social_leads",
+            verb="lead.not_found",
+            level="danger",
+        )
         return redirect("sl_index")
 
     is_admin_user = is_admin(user)
     if not is_admin_user and lead.assigned_to != user:
-        messages.error(request, "Access denied.")
+        notify_user(
+            request.user,
+            "Access denied.",
+            module="social_leads",
+            verb="lead.access_denied",
+            level="danger",
+        )
         return redirect("sl_index")
 
     text = request.POST.get("text", "").strip()
     if not text:
-        messages.error(request, "Note text cannot be empty.")
+        notify_user(
+            request.user,
+            "Note text cannot be empty.",
+            module="social_leads",
+            verb="note.empty",
+            level="danger",
+        )
         return redirect("sl_detail", lead_id=lead.id)
 
     SocialLeadsNote.objects.create(lead=lead, user=user, text=text)
-    messages.success(request, "Note added.")
+    notify_user(
+        request.user,
+        "Note added.",
+        module="social_leads",
+        verb="note.added",
+        level="success",
+    )
     return redirect("sl_detail", lead_id=lead.id)
 
 
@@ -316,16 +383,34 @@ def delete_lead(request, lead_id):
     lead = get_lead_by_id(lead_id)
 
     if not lead:
-        messages.error(request, "Lead not found.")
+        notify_user(
+            request.user,
+            "Lead not found.",
+            module="social_leads",
+            verb="lead.not_found",
+            level="danger",
+        )
         return redirect("sl_index")
 
     is_admin_user = is_admin(user)
     if not is_admin_user and lead.assigned_to != user:
-        messages.error(request, "Access denied.")
+        notify_user(
+            request.user,
+            "Access denied.",
+            module="social_leads",
+            verb="lead.access_denied",
+            level="danger",
+        )
         return redirect("sl_index")
 
     lead.delete()
-    messages.success(request, "Lead deleted.")
+    notify_user(
+        request.user,
+        "Lead deleted.",
+        module="social_leads",
+        verb="lead.deleted",
+        level="success",
+    )
     return redirect("sl_index")
 
 
@@ -362,15 +447,39 @@ def team_add(request):
     if request.method == "POST":
         user_id_str = request.POST.get("user_id", "").strip()
         if not user_id_str:
-            messages.error(request, "Select a user to add.")
+            notify_user(
+                request.user,
+                "Select a user to add.",
+                module="social_leads",
+                verb="team.select_user",
+                level="danger",
+            )
         else:
             try:
                 if add_team_member(int(user_id_str)):
-                    messages.success(request, "Sales executive added to team.")
+                    notify_user(
+                        request.user,
+                        "Sales executive added to team.",
+                        module="social_leads",
+                        verb="team.member_added",
+                        level="success",
+                    )
                 else:
-                    messages.error(request, "Failed to add user — already in team?")
+                    notify_user(
+                        request.user,
+                        "Failed to add user — already in team?",
+                        module="social_leads",
+                        verb="team.add_failed",
+                        level="danger",
+                    )
             except ValueError:
-                messages.error(request, "Invalid user ID.")
+                notify_user(
+                    request.user,
+                    "Invalid user ID.",
+                    module="social_leads",
+                    verb="team.invalid_id",
+                    level="danger",
+                )
     return redirect("sl_dashboard")
 
 
@@ -380,13 +489,31 @@ def team_remove(request):
     if request.method == "POST":
         user_id_str = request.POST.get("user_id", "").strip()
         if not user_id_str:
-            messages.error(request, "Select a user to remove.")
+            notify_user(
+                request.user,
+                "Select a user to remove.",
+                module="social_leads",
+                verb="team.select_user",
+                level="danger",
+            )
         else:
             try:
                 remove_team_member(int(user_id_str))
-                messages.success(request, "Sales executive removed from team.")
+                notify_user(
+                    request.user,
+                    "Sales executive removed from team.",
+                    module="social_leads",
+                    verb="team.member_removed",
+                    level="success",
+                )
             except ValueError:
-                messages.error(request, "Invalid user ID.")
+                notify_user(
+                    request.user,
+                    "Invalid user ID.",
+                    module="social_leads",
+                    verb="team.invalid_id",
+                    level="danger",
+                )
     return redirect("sl_dashboard")
 
 
