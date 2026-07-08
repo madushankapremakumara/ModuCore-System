@@ -34,6 +34,21 @@ ModuCore is a modular Django-based authentication and role management system. Mo
 - **Permission-aware**: All views integrate with the RBAC (Role-Based Access Control) system
 - **Config-driven**: Module metadata is defined in `apps.py` and synced to the database
 
+### Currently Installed Modules
+
+As of this writing, `settings.toml` enables these six modules via `installed_modules` (in both the `[default]` and `[production]` sections):
+
+| Slug | Name | Has Models? | Structure |
+|------|------|-------------|-----------|
+| `sample_inventory` | Inventory | No — stub `views.py` only | Simple |
+| `reports` | Reports | No — stub `views.py` only | Simple |
+| `sales_force` | Sales Force | Yes (`SfCustomer`, `SfSale`, `SfPayment`, `SfInvoice`, etc.) | Complex, split `views/` |
+| `production` | Production | Yes | Complex |
+| `inter_com` | Inter-Com | Yes | Complex, split `views/` |
+| `social_leads` | Social Leads | Yes | Complex, split `views/` |
+
+`sample_inventory` and `reports` are currently minimal placeholder modules — each has only an `apps.py`, `urls.py`, and a single `views.py` with one view rendering a static template. Neither defines any models, so the `Si`-prefix examples used later in this guide (e.g. `SiProduct`) are illustrative only and do not reflect code that exists in this repository. `sales_force` is the most fully-built module and is used as the primary real-world reference throughout this guide.
+
 ---
 
 ## Module Architecture
@@ -237,7 +252,10 @@ class MmProject(models.Model):
 
 Follow the pattern used in existing modules:
 - `sales_force` → `SfCustomer`, `SfSale`, `SfPayment`
-- `sample_inventory` → (would use `Si` prefix)
+- `production` → uses a `Prod` prefix (e.g. `ProdOrder`, `ProdTimeline`)
+- `inter_com` → uses an `Ic` prefix
+- `social_leads` → uses the full `SocialLeads` prefix (e.g. `SocialLeadsLead`, `SocialLeadsNote`) rather than an abbreviation
+- `sample_inventory` → currently has no models at all; if you add any, an `Si` prefix would follow the convention
 - Your module `my_module` → `MmProject`, `MmTask`, etc.
 
 ---
@@ -645,7 +663,7 @@ After running migrations, the module registry automatically syncs `MODULE_META` 
 
 ```toml
 [default]
-installed_modules = ["sample_inventory", "reports", "sales_force", "my_module"]
+installed_modules = ["sample_inventory", "reports", "sales_force", "production", "inter_com", "social_leads", "my_module"]
 ```
 
 ### Step 2: Run Migrations
@@ -1048,6 +1066,8 @@ def seed_statuses(sender, **kwargs):
 
 ## Complete Example: Creating a "Projects" Module
 
+> **Note:** The `projects` module used in this walkthrough is a hypothetical, from-scratch example built to demonstrate the full workflow end-to-end. It does not exist in this repository — for a real, working module to read alongside this example, look at `modules/sales_force/` (complex, split `views/`) or `modules/production/` (complex, single-directory views).
+
 Let's create a complete module from scratch:
 
 ### 1. Directory Structure
@@ -1388,7 +1408,7 @@ Add to `settings.toml`:
 
 ```toml
 [default]
-installed_modules = ["sample_inventory", "reports", "sales_force", "projects"]
+installed_modules = ["sample_inventory", "reports", "sales_force", "production", "inter_com", "social_leads", "projects"]
 ```
 
 ### 9. Run Migrations
