@@ -3,6 +3,7 @@ core/context_processors.py — Injects sidebar_modules, permissions, node_pendin
 into every template context. Replaces Flask's @app.context_processor.
 """
 from core.module_registry import get_enabled_modules_for_user
+from core.notifications import unread_count
 
 
 def inject_globals(request):
@@ -21,4 +22,5 @@ def inject_globals(request):
         "permissions":     getattr(request, "moducore_permissions", {}),
         "node_pending":    getattr(request, "node_pending", False),
         "node_ip":         getattr(request, "client_ip", None),
+        "unread_notifications_count": unread_count(user),
     }

@@ -103,9 +103,144 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+
+<!-- Floating notification button — tracks updates from core and every module -->
+<button id="notifFab" class="notif-fab" title="Notifications" aria-label="Notifications">
+  <i data-feather="bell"></i>
+  <span id="notifFabBadge" class="notif-fab-badge{% if not unread_notifications_count %} hidden{% endif %}">{{ unread_notifications_count }}</span>
+</button>
+
+<div id="notifPanel" class="notif-panel">
+  <div class="notif-panel-header">
+    <span class="notif-panel-title">Notifications</span>
+    <button id="notifMarkAll" class="notif-panel-mark-all">Mark all read</button>
+  </div>
+  <div id="notifList" class="notif-list">
+    <div class="notif-empty">
+      <i data-feather="bell-off"></i>
+      <div>Loading…</div>
+    </div>
+  </div>
+</div>
 {% endif %}
 
 <script>feather.replace();</script>
+{% if current_user %}
+<script>
+(function () {
+  var $fab      = $('#notifFab');
+  var $badge    = $('#notifFabBadge');
+  var $panel    = $('#notifPanel');
+  var $list     = $('#notifList');
+  var $markAll  = $('#notifMarkAll');
+  var POLL_MS   = 30000;
+  var isOpen    = false;
+
+  function getCookie(name) {
+    var match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return match ? decodeURIComponent(match.pop()) : '';
+  }
+  var csrfToken = getCookie('csrftoken');
+
+  function escapeHtml(s) {
+    return $('<div>').text(s || '').html();
+  }
+
+  function levelIconMap(level) {
+    return { info: 'info', success: 'check-circle', warning: 'alert-triangle', danger: 'x-circle' }[level] || 'info';
+  }
+
+  function renderBadge(count) {
+    $badge.text(count > 99 ? '99+' : count);
+    $badge.toggleClass('hidden', !count);
+  }
+
+  function renderList(items) {
+    if (!items.length) {
+      $list.html(
+        '<div class="notif-empty"><i data-feather="bell-off"></i><div>You\'re all caught up.</div></div>'
+      );
+      feather.replace();
+      return;
+    }
+    var html = items.map(function (n) {
+      return (
+        '<div class="notif-item ' + (n.is_read ? '' : 'unread') + ' level-' + n.level +
+          '" data-id="' + n.id + '" data-link="' + escapeHtml(n.link) + '">' +
+          '<div class="notif-item-dot"></div>' +
+          '<div class="notif-item-body">' +
+            '<div class="notif-item-message">' + escapeHtml(n.message) + '</div>' +
+            '<div class="notif-item-meta">' +
+              '<span class="notif-item-module">' + escapeHtml(n.module) + '</span>' +
+              '<span>&middot;</span><span>' + escapeHtml(n.created_at) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    $list.html(html);
+  }
+
+  function fetchFeed(renderPanel) {
+    $.getJSON('/notifications/feed/')
+      .done(function (data) {
+        renderBadge(data.unread_count);
+        if (renderPanel) renderList(data.notifications);
+      })
+      .fail(function () { /* silent — network hiccup shouldn't spam the UI */ });
+  }
+
+  function openPanel() {
+    isOpen = true;
+    $panel.addClass('open');
+    $list.html('<div class="notif-empty"><i data-feather="bell-off"></i><div>Loading…</div></div>');
+    feather.replace();
+    fetchFeed(true);
+  }
+
+  function closePanel() {
+    isOpen = false;
+    $panel.removeClass('open');
+  }
+
+  $fab.on('click', function (e) {
+    e.stopPropagation();
+    isOpen ? closePanel() : openPanel();
+  });
+
+  $(document).on('click', function (e) {
+    if (isOpen && !$(e.target).closest('#notifPanel, #notifFab').length) closePanel();
+  });
+
+  $markAll.on('click', function () {
+    $.post({
+      url: '/notifications/read-all/',
+      headers: { 'X-CSRFToken': csrfToken },
+    }).done(function () {
+      fetchFeed(true);
+    });
+  });
+
+  $list.on('click', '.notif-item', function () {
+    var $item = $(this);
+    var id    = $item.data('id');
+    var link  = $item.data('link');
+    var wasUnread = $item.hasClass('unread');
+    $item.removeClass('unread');
+    $.post({
+      url: '/notifications/' + id + '/read/',
+      headers: { 'X-CSRFToken': csrfToken },
+    }).always(function () {
+      if (wasUnread) fetchFeed(false);
+      if (link) window.location.href = link;
+    });
+  });
+
+  fetchFeed(false);
+  setInterval(function () { fetchFeed(isOpen); }, POLL_MS);
+})();
+</script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

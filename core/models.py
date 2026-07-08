@@ -150,7 +150,41 @@ class AuditLog(models.Model):
         return f"[{self.timestamp:%Y-%m-%d %H:%M}] {self.username} — {self.action}"
 
 
-# ── NetworkNode ───────────────────────────────────────────────────────────────
+# ── Notification ──────────────────────────────────────────────────────────────
+# System-wide notification center. Any module (or core itself) can create a
+# Notification for a user via core.notifications.notify_user() / notify_admins().
+# This is intentionally generic (module_slug + verb + message + link) rather than
+# a GenericForeignKey to a source object, so it stays decoupled from every
+# module's models and never needs a migration when a new module is added.
+
+class Notification(models.Model):
+    LEVEL_CHOICES = [
+        ("info",    "Info"),
+        ("success", "Success"),
+        ("warning", "Warning"),
+        ("danger",  "Danger"),
+    ]
+
+    user        = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="notifications"
+    )
+    module_slug = models.CharField(max_length=60, default="core")  # "core" or a module slug
+    verb        = models.CharField(max_length=80, blank=True, default="")  # e.g. "user.created"
+    message     = models.CharField(max_length=255)
+    link        = models.CharField(max_length=300, blank=True, default="")
+    level       = models.CharField(max_length=10, choices=LEVEL_CHOICES, default="info")
+    is_read     = models.BooleanField(default=False)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes  = [
+            models.Index(fields=["user", "is_read"]),
+            models.Index(fields=["created_at"]),
+        ]
+
+    def __str__(self):
+        return f"[{self.module_slug}] {self.message[:40]} → {self.user.username}"
 
 NODE_STATUS = [
     ("active",  "Active"),

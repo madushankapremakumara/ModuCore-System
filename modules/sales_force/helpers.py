@@ -72,10 +72,24 @@ def generate_ref(sale_id: int) -> str:
 
 
 # ── Notifications ─────────────────────────────────────────────────────────────
+# NOTE: SfNotification is this module's original, module-scoped notification
+# store (kept for backward compatibility — e.g. invoices.py still reads/marks
+# it directly). These two functions now *also* push into the core system-wide
+# Notification model via core.notifications, so sales_force events show up
+# in the global floating notification menu alongside core and other modules'
+# events, without needing a separate UI just for this module.
 
 def notify(user_id: int, message: str, link: str = ""):
     try:
         SfNotification.objects.create(user_id=user_id, message=message, link=link or "")
+    except Exception:
+        pass
+    try:
+        from core.notifications import notify_user
+        notify_user(
+            User.objects.filter(pk=user_id).first(), message,
+            module="sales_force", link=link,
+        )
     except Exception:
         pass
 
@@ -96,6 +110,11 @@ def notify_admins(message: str, link: str = ""):
             SfNotification(user_id=uid, message=message, link=link or "")
             for uid in admin_ids
         ])
+    except Exception:
+        pass
+    try:
+        from core.notifications import notify_admins as core_notify_admins
+        core_notify_admins(message, module="sales_force", link=link)
     except Exception:
         pass
 

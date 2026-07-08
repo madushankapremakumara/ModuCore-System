@@ -8,10 +8,11 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path("",          include("core.urls.dashboard")),
-    path("auth/",     include("core.urls.auth")),
-    path("admin/",    include("core.urls.admin")),
-    path("network/",  include("core.urls.network")),
+    path("",              include("core.urls.dashboard")),
+    path("auth/",         include("core.urls.auth")),
+    path("admin/",        include("core.urls.admin")),
+    path("network/",      include("core.urls.network")),
+    path("notifications/", include("core.urls.notifications")),
 ]
 
 # ── Auto-register module URLs ─────────────────────────────────────────────────

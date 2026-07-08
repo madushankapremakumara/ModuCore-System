@@ -10,6 +10,7 @@ from django.conf import settings
 from core.decorators import login_required, admin_required, super_admin_required
 from core.models import User, Role, Module, RolePermission, AuditLog
 from core.audit import log_action
+from core.notifications import notify_user, notify_admins, notify_role
 
 ALL_ACTIONS = ["view", "create", "edit", "delete", "admin"]
 
@@ -68,6 +69,10 @@ def create_user(request):
                 log_action(request.user.id, request.user.username,
                            "user.create", target=f"user:{user.id}",
                            detail=f"Created '{username}' with role {role.name}")
+                notify_user(
+                    user, f"Welcome, {username}! Your account was created with the '{role.name}' role.",
+                    module="core", verb="user.created", level="success",
+                )
                 messages.success(request, f"User '{username}' created successfully.")
                 return redirect("/admin/users/")
             except Exception as e:
@@ -122,6 +127,10 @@ def reset_password(request, user_id):
             target.save(update_fields=["password", "must_change_pw"])
             log_action(request.user.id, request.user.username,
                        "user.reset_password", target=f"user:{user_id}")
+            notify_user(
+                target, "Your password was reset by an administrator. You'll need to set a new one on next login.",
+                module="core", verb="user.reset_password", level="warning",
+            )
             messages.success(request, "Password reset. User must change it on next login.")
     return redirect(f"/admin/users/{user_id}/edit/")
 
@@ -141,6 +150,13 @@ def toggle_active(request, user_id):
             verb   = "activated" if target.is_active else "deactivated"
             log_action(request.user.id, request.user.username,
                        action, target=f"user:{user_id}")
+            notify_user(
+                target,
+                "Your account has been reactivated." if target.is_active
+                else "Your account has been deactivated. Contact an administrator for details.",
+                module="core", verb=action,
+                level="success" if target.is_active else "danger",
+            )
             messages.success(request, f"User '{target.username}' {verb}.")
     return redirect("/admin/users/")
 
@@ -230,6 +246,11 @@ def edit_role_permissions(request, role_id):
         log_action(request.user.id, request.user.username,
                    "permission.update", target=f"role:{role_id}",
                    detail=f"Updated permissions for {len(new_perms)} modules")
+        notify_role(
+            role.name, f"Your role's permissions were updated by {request.user.username}.",
+            module="core", verb="permission.update", level="warning",
+            link="/admin/roles/",
+        )
         messages.success(request, "Permissions updated.")
         return redirect("/admin/roles/")
 

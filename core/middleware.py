@@ -80,6 +80,15 @@ class NetworkGuardMiddleware:
             NetworkNode.objects.create(
                 ip_address=ip, name=auto_name, status="pending"
             )
+            try:
+                from core.notifications import notify_admins
+                notify_admins(
+                    f"New device '{auto_name}' ({ip}) is requesting network access.",
+                    module="core", verb="node.pending", level="warning",
+                    link="/network/?status=pending",
+                )
+            except Exception:
+                pass
             return "new"
 
         if node.status == "active":
