@@ -4,13 +4,13 @@ Replaces routes/network_routes.py.
 """
 import socket
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
 from django.http import JsonResponse
 from django.utils import timezone
 
 from core.decorators import admin_required
 from core.models import NetworkNode
 from core.audit import log_action
+from core.notifications import notify_user
 
 
 def _get_local_ip() -> str:
@@ -75,7 +75,10 @@ def add_node(request):
             log_action(request.user.id, request.user.username,
                        "node.register", target=f"node:{node.id}",
                        detail=f"Registered {ip} as '{node.name}'")
-            messages.success(request, f"Node '{node.name}' added successfully.")
+            notify_user(
+                request.user, f"Node '{node.name}' added successfully.",
+                module="core", verb="node.registered", level="success",
+            )
             return redirect("/network/")
 
     return render(request, "admin/network_form.html",
@@ -96,7 +99,10 @@ def edit_node(request, node_id):
         log_action(request.user.id, request.user.username,
                    "node.edit", target=f"node:{node_id}",
                    detail=f"Updated node '{node.name}'")
-        messages.success(request, "Node updated.")
+        notify_user(
+            request.user, "Node updated.",
+            module="core", verb="node.updated", level="success",
+        )
         return redirect("/network/")
 
     return render(request, "admin/network_form.html",
@@ -108,7 +114,10 @@ def change_status(request, node_id):
     if request.method == "POST":
         new_status = request.POST.get("status")
         if new_status not in ("active", "blocked", "pending"):
-            messages.error(request, "Invalid status.")
+            notify_user(
+                request.user, "Invalid status.",
+                module="core", verb="node.status_error", level="error",
+            )
             return redirect("/network/")
 
         node = get_object_or_404(NetworkNode, pk=node_id)
@@ -120,7 +129,10 @@ def change_status(request, node_id):
                    action_map[new_status], target=f"node:{node_id}",
                    detail=f"Set status={new_status} for {node.ip_address}")
         labels = {"active": "approved", "blocked": "blocked", "pending": "set to pending"}
-        messages.success(request, f"Node {labels[new_status]}.")
+        notify_user(
+            request.user, f"Node {labels[new_status]}.",
+            module="core", verb=f"node.{new_status}", level="success",
+        )
     return redirect("/network/")
 
 
@@ -133,7 +145,10 @@ def remove_node(request, node_id):
         log_action(request.user.id, request.user.username,
                    "node.delete", target=f"node:{node_id}",
                    detail=f"Deleted node {name}")
-        messages.success(request, f"Node '{name}' removed.")
+        notify_user(
+            request.user, f"Node '{name}' removed.",
+            module="core", verb="node.deleted", level="success",
+        )
     return redirect("/network/")
 
 

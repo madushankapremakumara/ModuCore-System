@@ -3,11 +3,11 @@ core/views/auth.py — Login, logout, forced password change.
 Replaces routes/auth_routes.py.
 """
 from django.shortcuts import render, redirect
-from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.utils import timezone
 from core.decorators import login_required
 from core.audit import log_action
+from core.notifications import notify_user
 
 
 def login_view(request):
@@ -41,10 +41,16 @@ def login_view(request):
                        target=f"user:{user.id}", detail="Login successful", ip=ip)
 
             if user.must_change_pw:
-                messages.warning(request, "Please set a new password before continuing.")
+                notify_user(
+                    user, "Please set a new password before continuing.",
+                    module="core", verb="auth.password_change_required", level="warning",
+                )
                 return redirect("/auth/change-password/")
 
-            messages.success(request, f"Welcome back, {user.username}!")
+            notify_user(
+                user, f"Welcome back, {user.username}!",
+                module="core", verb="auth.login", level="success",
+            )
             next_url = request.GET.get("next") or "/"
             return redirect(next_url)
 
@@ -54,10 +60,14 @@ def login_view(request):
 def logout_view(request):
     user_id  = request.user.id if request.user.is_authenticated else None
     username = request.user.username if request.user.is_authenticated else None
+    user_obj = request.user if request.user.is_authenticated else None
     logout(request)
     if user_id:
         log_action(user_id, username, "auth.logout", target=f"user:{user_id}")
-    messages.info(request, "You have been logged out.")
+    notify_user(
+        user_obj, "You have been logged out.",
+        module="core", verb="auth.logout", level="info",
+    )
     return redirect("/auth/login/")
 
 
@@ -86,7 +96,10 @@ def change_password(request):
                 update_session_auth_hash(request, user)
                 log_action(user.id, user.username,
                            "user.change_password", target=f"user:{user.id}")
-                messages.success(request, "Password changed successfully.")
+                notify_user(
+                    user, "Password changed successfully.",
+                    module="core", verb="user.change_password", level="success",
+                )
                 return redirect("/")
 
     return render(request, "auth/change_password.html", {"error": error})
