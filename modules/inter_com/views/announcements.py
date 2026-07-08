@@ -6,6 +6,8 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 
 from core.decorators import require_permission
+from core.notifications import notify_users
+from core.models import User
 from modules.inter_com.helpers import send_message, is_admin
 from modules.inter_com.models import IcMessage
 
@@ -35,6 +37,14 @@ def create_announcement(request):
 
         send_message(request, content=content, message_type="announcement")
         messages.success(request, "Announcement posted!")
+        # Notify all active users about the new announcement
+        notify_users(
+            User.objects.filter(is_active=True),
+            f"📢 New announcement: {content[:100]}",
+            module="inter_com",
+            verb="announcement.posted",
+            link="/m/inter_com/announcements/",
+        )
         return redirect("ic_announcement_list")
 
     return render(request, "modules/inter_com/announcement_create.html")

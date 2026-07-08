@@ -153,6 +153,18 @@ def create_lead(request):
             assigned_to_id=assigned_to_id,
         )
 
+        # Notify the assigned user about the new lead
+        from core.notifications import notify_user
+        assigned_user = lead.assigned_to
+        if assigned_user:
+            notify_user(
+                assigned_user,
+                f"🎯 New lead #{lead.id} assigned to you",
+                module="social_leads",
+                verb="lead.assigned",
+                link=f"/m/social_leads/leads/{lead.id}/",
+            )
+
         messages.success(request, f"Lead #{lead.id} created successfully.")
         return redirect("sl_index")
 
@@ -240,6 +252,9 @@ def update_lead(request, lead_id):
         else:
             assigned_to_id = lead.assigned_to_id
 
+        # Check if assignment changed
+        old_assigned_to = lead.assigned_to
+        
         lead.mobile         = mobile
         lead.source         = source
         lead.description    = description
@@ -249,6 +264,19 @@ def update_lead(request, lead_id):
         lead.assigned_to_id = assigned_to_id
         lead.updated_by     = user
         lead.save()
+
+        # Notify newly assigned user if assignment changed
+        if assigned_to_id != (old_assigned_to.id if old_assigned_to else None):
+            from core.notifications import notify_user
+            new_assigned = User.objects.filter(pk=assigned_to_id).first()
+            if new_assigned:
+                notify_user(
+                    new_assigned,
+                    f"🔄 Lead #{lead.id} reassigned to you",
+                    module="social_leads",
+                    verb="lead.reassigned",
+                    link=f"/m/social_leads/leads/{lead.id}/",
+                )
 
         messages.success(request, "Lead updated.")
         return redirect("sl_detail", lead_id=lead.id)

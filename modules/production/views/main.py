@@ -106,6 +106,16 @@ def confirm_order(request, sale_id):
         created_by=request.user,
     )
     
+    # Notify sales person about order confirmation
+    from core.notifications import notify_user
+    notify_user(
+        sale.assigned_to,
+        f"✅ Production confirmed your order {sale.sale_ref}",
+        module="production",
+        verb="order.confirmed",
+        link=f"/m/production/orders/{prod_order.id}/",
+    )
+    
     messages.success(request, "Order confirmed successfully!")
     return redirect("production:view_order", prod_order_id=prod_order.id)
 
@@ -191,6 +201,16 @@ def update_status(request, prod_order_id):
         status=new_status,
         notes=notes,
         created_by=request.user,
+    )
+    
+    # Notify sales person about status change
+    from core.notifications import notify_user
+    notify_user(
+        order.sale.assigned_to if order.sale else None,
+        f"📊 Order {order.sale.sale_ref if order.sale else f'#{order.id}'} status updated to {new_status.name}",
+        module="production",
+        verb="order.status_changed",
+        link=f"/m/production/orders/{order.id}/",
     )
     
     messages.success(request, "Status updated successfully!")
