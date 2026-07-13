@@ -71,10 +71,12 @@ def create_user(request):
                 notify_user(
                     user, f"Welcome, {username}! Your account was created with the '{role.name}' role.",
                     module="core", verb="user.created", level="success",
+                    link="/",
                 )
                 notify_user(
                     request.user, f"User '{username}' created successfully.",
                     module="core", verb="user.created", level="success",
+                    link="/admin/users/",
                 )
                 return redirect("/admin/users/")
             except Exception as e:
