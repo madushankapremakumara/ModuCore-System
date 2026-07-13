@@ -168,7 +168,7 @@ def create_lead(request):
                 f"🎯 New lead #{lead.id} assigned to you",
                 module="social_leads",
                 verb="lead.assigned",
-                link=f"/m/social_leads/leads/{lead.id}/",
+                link=f"/m/social_leads/{lead.id}/",
             )
 
         notify_user(
@@ -312,7 +312,7 @@ def update_lead(request, lead_id):
                     f"🔄 Lead #{lead.id} reassigned to you",
                     module="social_leads",
                     verb="lead.reassigned",
-                    link=f"/m/social_leads/leads/{lead.id}/",
+                    link=f"/m/social_leads/{lead.id}/",
                 )
 
         notify_user(
