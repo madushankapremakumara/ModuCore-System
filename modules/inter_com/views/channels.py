@@ -152,7 +152,7 @@ def join_channel(request, channel_id):
                 f"👥 {request.user.username} joined your channel #{channel.name}",
                 module="inter_com",
                 verb="channel.member_joined",
-                link=f"/m/inter_com/channels/{channel.id}/",
+                link=f"/m/inter_com/channel/{channel.id}/",
             )
     else:
         messages.info(request, "Already a member of this channel.")
