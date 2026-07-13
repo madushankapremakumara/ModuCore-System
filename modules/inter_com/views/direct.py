@@ -85,12 +85,13 @@ def send_direct_message(request, user_id):
 
     # Notify recipient about the new direct message
     from core.notifications import notify_user
-    notify_user(
-        target_user,
-        f"💬 New message from {request.user.username}: {content[:50]}",
-        module="inter_com",
-        verb="message.received",
-        link=f"/m/inter_com/chat/{user_id}/",
+        notify_user(
+            target_user,
+            f"💬 New message from {request.user.username}: {content[:50]}",
+            module="inter_com",
+            verb="message.received",
+            link=f"/m/inter_com/chat/{user_id}/",
+        )
     )
 
     if "attachment" in request.FILES:

@@ -113,7 +113,7 @@ def confirm_order(request, sale_id):
         f"✅ Production confirmed your order {sale.sale_ref}",
         module="production",
         verb="order.confirmed",
-        link=f"/m/production/orders/{prod_order.id}/",
+        link=f"/m/production/order/{prod_order.id}/",
     )
     
     messages.success(request, "Order confirmed successfully!")
@@ -210,7 +210,7 @@ def update_status(request, prod_order_id):
         f"📊 Order {order.sale.sale_ref if order.sale else f'#{order.id}'} status updated to {new_status.name}",
         module="production",
         verb="order.status_changed",
-        link=f"/m/production/orders/{order.id}/",
+        link=f"/m/production/order/{order.id}/",
     )
     
     messages.success(request, "Status updated successfully!")
