@@ -194,6 +194,19 @@ def sale_add(request):
 
         messages.success(request, f"Sale {sale.sale_ref} created.")
 
+        # Send notification for sale assigned (even if self-assigned)
+        try:
+            from core.notifications import notify_user
+            notify_user(
+                sale.assigned_to,
+                f"📦 New sale {sale.sale_ref} assigned to you",
+                module="sales_force",
+                verb="sale.assigned",
+                link=f"/m/sales_force/sales/{sale.pk}/",
+            )
+        except Exception:
+            pass
+
         # Auto-request deposit invoice
         if request.POST.get("auto_deposit_invoice"):
             try:
