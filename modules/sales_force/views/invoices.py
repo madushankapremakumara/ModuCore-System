@@ -146,6 +146,19 @@ def invoice_approve(request, inv_id):
             f"✅ Invoice {inv.invoice_no} approved — you can now download it.",
             link=f"/m/sales_force/invoices/{inv_id}/view/",
         )
+        # Also send with core notification system with proper verb
+        try:
+            from core.notifications import notify_user
+            from core.models import User
+            notify_user(
+                User.objects.filter(pk=inv.requested_by_id).first(),
+                f"✅ Invoice {inv.invoice_no} approved — you can now download it.",
+                module="sales_force",
+                verb="invoice.approved",
+                link=f"/m/sales_force/invoices/{inv_id}/view/",
+            )
+        except Exception:
+            pass
         messages.success(request, f"Invoice {inv.invoice_no} approved.")
     return redirect("/m/sales_force/invoices/")
 
@@ -164,6 +177,19 @@ def invoice_reject(request, inv_id):
         if reason:
             msg += f" Reason: {reason}"
         notify(inv.requested_by_id, msg, link="/m/sales_force/invoices/")
+        # Also send with core notification system with proper verb
+        try:
+            from core.notifications import notify_user
+            from core.models import User
+            notify_user(
+                User.objects.filter(pk=inv.requested_by_id).first(),
+                msg,
+                module="sales_force",
+                verb="invoice.rejected",
+                link="/m/sales_force/invoices/",
+            )
+        except Exception:
+            pass
         messages.warning(request, f"Invoice {inv.invoice_no} rejected.")
     return redirect("/m/sales_force/invoices/")
 
