@@ -49,6 +49,10 @@ def index(request):
 
 @admin_required
 def add_node(request):
+    """
+    Adding a network node is an important administrative action.
+    Log in audit log and notify the admin.
+    """
     error = None
     if request.method == "POST":
         ip          = request.POST.get("ip_address", "").strip()
@@ -87,6 +91,10 @@ def add_node(request):
 
 @admin_required
 def edit_node(request, node_id):
+    """
+    Editing a network node is an administrative action.
+    Log in audit log and notify the admin.
+    """
     node  = get_object_or_404(NetworkNode, pk=node_id)
     error = None
 
@@ -111,6 +119,10 @@ def edit_node(request, node_id):
 
 @admin_required
 def change_status(request, node_id):
+    """
+    Changing a node's status is an important security action.
+    Log in audit log and notify the admin. Error notifications are appropriate too.
+    """
     if request.method == "POST":
         new_status = request.POST.get("status")
         if new_status not in ("active", "blocked", "pending"):
@@ -138,6 +150,10 @@ def change_status(request, node_id):
 
 @admin_required
 def remove_node(request, node_id):
+    """
+    Removing a network node is an administrative action.
+    Log in audit log and notify the admin.
+    """
     if request.method == "POST":
         node = get_object_or_404(NetworkNode, pk=node_id)
         name = node.name

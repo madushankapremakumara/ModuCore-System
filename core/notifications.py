@@ -6,6 +6,21 @@ into a user's notification menu. Mirrors the defensive style of
 core/audit.py: failures (e.g. DB not migrated yet) are swallowed so a
 notification call never breaks the caller's request.
 
+NOTIFICATION GUIDELINES:
+- Notifications should ONLY be sent for IMPORTANT business/security events.
+- DO NOT send notifications for routine activities like:
+  * User login/logout (these are logged in audit log, but don't need notifications)
+  * Permission denied errors (this would spam users)
+  * Login required redirects (routine access control)
+- DO send notifications for:
+  * Account creation/deletion
+  * Password resets/changes
+  * User activation/deactivation
+  * Role/permission changes
+  * Module enable/disable
+  * Important business events from modules (e.g., new sale, lead assignment)
+  * Security events (new device pending approval, blocked IP attempts)
+
 Usage from core:
     from core.notifications import notify_user, notify_admins
     notify_user(user, "Your account was created.", module="core", verb="user.created")

@@ -124,6 +124,10 @@ def edit_user(request, user_id):
 
 @admin_required
 def reset_password(request, user_id):
+    """
+    Password reset is an important security event - notify both the admin and the affected user.
+    Also logged in audit log.
+    """
     if request.method == "POST":
         new_pw = request.POST.get("new_password", "")
         if len(new_pw) < 8:
@@ -151,6 +155,11 @@ def reset_password(request, user_id):
 
 @admin_required
 def toggle_active(request, user_id):
+    """
+    User activation/deactivation is an important administrative action.
+    Notify the affected user and the admin. Also logged in audit log.
+    Error notifications are also appropriate here.
+    """
     if request.method == "POST":
         target = get_object_or_404(User.objects.select_related("role"), pk=user_id)
         if target.pk == request.user.pk:
