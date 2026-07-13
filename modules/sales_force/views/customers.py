@@ -7,6 +7,7 @@ from django.db.models import Count, Q
 from django.http import JsonResponse
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.sales_force.models import SfCustomer, CURRENCY
 
 
@@ -62,6 +63,15 @@ def customer_add(request):
             created_by=request.user,
         )
         messages.success(request, f"Customer '{name}' added.")
+        
+        # Log the customer creation for audit purposes
+        log_action(
+            request.user.id, request.user.username, "customer.create",
+            target=f"customer:{name}",
+            detail=f"Created customer '{name}'",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         next_url = request.GET.get("next") or "/m/sales_force/customers/"
         return redirect(next_url)
     return render(request, "modules/sales_force/customer_form.html",
@@ -85,6 +95,14 @@ def customer_edit(request, cid):
         customer.notes   = request.POST.get("notes", "").strip()
         customer.save()
         messages.success(request, f"Customer '{name}' updated.")
+        
+        # Log the customer edit for audit purposes
+        log_action(
+            request.user.id, request.user.username, "customer.edit",
+            target=f"customer:{cid}",
+            detail=f"Updated customer '{name}'",
+            ip=getattr(request, "client_ip", None)
+        )
         return redirect("/m/sales_force/customers/")
     return render(request, "modules/sales_force/customer_form.html", {
         "form":     {

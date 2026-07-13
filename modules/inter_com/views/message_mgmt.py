@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.inter_com.helpers import mark_as_read, get_unread_count, get_recent_conversations
 from modules.inter_com.models import IcMessage, IcConversation
 from core.models import User

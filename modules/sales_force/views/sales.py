@@ -9,6 +9,7 @@ from django.db.models import Sum, Q
 from django.utils import timezone
 
 from core.decorators import require_permission, login_required
+from core.audit import log_action
 from modules.sales_force.models import SfSale, SfStatus, SfCustomer, SfAdditionalCharge, CURRENCY
 from modules.sales_force.helpers import (
     is_manager, access_filter, get_sale_with_amounts,
@@ -194,6 +195,14 @@ def sale_add(request):
 
         messages.success(request, f"Sale {sale.sale_ref} created.")
 
+        # Log the sale creation for audit purposes
+        log_action(
+            request.user.id, request.user.username, "sale.create",
+            target=f"sale:{sale.id}",
+            detail=f"Created sale {sale.sale_ref} for customer '{sale.customer.name if sale.customer else 'Unknown'}'",
+            ip=getattr(request, "client_ip", None)
+        )
+
         # Send notification for sale assigned (even if self-assigned)
         try:
             from core.notifications import notify_user
@@ -305,6 +314,14 @@ def sale_edit(request, sale_id):
         ])
 
         messages.success(request, "Sale updated.")
+        
+        # Log the sale edit for audit purposes
+        log_action(
+            request.user.id, request.user.username, "sale.edit",
+            target=f"sale:{sale_id}",
+            detail=f"Updated sale {sale.sale_ref}",
+            ip=getattr(request, "client_ip", None)
+        )
         return redirect(f"/m/sales_force/sales/{sale_id}/")
 
     # Build form dict from model instance for template compatibility

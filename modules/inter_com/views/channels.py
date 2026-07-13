@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.inter_com.helpers import send_message, mark_messages_read, save_attachment, unique_channel_slug
 from modules.inter_com.models import IcChannel, IcChannelMember, IcMessage
 
@@ -83,6 +84,15 @@ def create_channel(request):
         IcChannelMember.objects.create(channel=channel, user=request.user, role="owner")
 
         messages.success(request, f"Channel '#{name}' created successfully!")
+        
+        # Log the channel creation for audit purposes
+        log_action(
+            request.user.id, request.user.username, "channel.create",
+            target=f"channel:{channel.id}",
+            detail=f"Created channel '{name}' ({channel.channel_type})",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         # Notify admins about the new channel
         from core.notifications import notify_admins
         notify_admins(
