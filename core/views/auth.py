@@ -1,13 +1,15 @@
 """
 core/views/auth.py — Login, logout, forced password change.
 Replaces routes/auth_routes.py.
+
+NOTE: User login/logout are routine activities that should NOT trigger notifications.
+They are still logged in the audit log for security tracking.
 """
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.utils import timezone
 from core.decorators import login_required
 from core.audit import log_action
-from core.notifications import notify_user
 
 
 def login_view(request):
@@ -41,16 +43,8 @@ def login_view(request):
                        target=f"user:{user.id}", detail="Login successful", ip=ip)
 
             if user.must_change_pw:
-                notify_user(
-                    user, "Please set a new password before continuing.",
-                    module="core", verb="auth.password_change_required", level="warning",
-                )
                 return redirect("/auth/change-password/")
 
-            notify_user(
-                user, f"Welcome back, {user.username}!",
-                module="core", verb="auth.login", level="success",
-            )
             next_url = request.GET.get("next") or "/"
             return redirect(next_url)
 
@@ -60,19 +54,18 @@ def login_view(request):
 def logout_view(request):
     user_id  = request.user.id if request.user.is_authenticated else None
     username = request.user.username if request.user.is_authenticated else None
-    user_obj = request.user if request.user.is_authenticated else None
     logout(request)
     if user_id:
         log_action(user_id, username, "auth.logout", target=f"user:{user_id}")
-    notify_user(
-        user_obj, "You have been logged out.",
-        module="core", verb="auth.logout", level="info",
-    )
     return redirect("/auth/login/")
 
 
 @login_required
 def change_password(request):
+    """
+    Password change is an important security event that should notify the user.
+    This is still logged in audit log as well.
+    """
     error = None
     if request.method == "POST":
         old_pw  = request.POST.get("old_password", "")
@@ -94,6 +87,7 @@ def change_password(request):
                 # Re-login to refresh session after password change
                 from django.contrib.auth import update_session_auth_hash
                 update_session_auth_hash(request, user)
+                from core.notifications import notify_user
                 log_action(user.id, user.username,
                            "user.change_password", target=f"user:{user.id}")
                 notify_user(
