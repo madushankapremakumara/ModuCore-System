@@ -63,6 +63,20 @@ class NetworkGuardMiddleware:
 
         if access in ("pending", "new"):
             request.node_pending = True
+            # Log node registration for audit purposes
+            try:
+                from core.models import NetworkNode
+                from core.audit import log_action
+                node = NetworkNode.objects.filter(ip_address=ip).first()
+                if node:
+                    log_action(
+                        None, None, "node.register",
+                        target=f"node:{node.id}",
+                        detail=f"Auto-registered {ip} as '{node.name}' (status: {node.status})",
+                        ip=ip
+                    )
+            except Exception:
+                pass
 
         return self.get_response(request)
 
@@ -80,6 +94,15 @@ class NetworkGuardMiddleware:
             NetworkNode.objects.create(
                 ip_address=ip, name=auto_name, status="pending"
             )
+            try:
+                from core.notifications import notify_admins
+                notify_admins(
+                    f"New device '{auto_name}' ({ip}) is requesting network access.",
+                    module="core", verb="node.pending", level="warning",
+                    link="/network/?status=pending",
+                )
+            except Exception:
+                pass
             return "new"
 
         if node.status == "active":

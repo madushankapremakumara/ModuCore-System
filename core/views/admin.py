@@ -3,13 +3,13 @@ core/views/admin.py — User mgmt, Role mgmt, Module mgmt, Audit log.
 Replaces routes/admin_routes.py.
 """
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
 from django.db.models import Count, Q
 from django.conf import settings
 
 from core.decorators import login_required, admin_required, super_admin_required
 from core.models import User, Role, Module, RolePermission, AuditLog
 from core.audit import log_action
+from core.notifications import notify_user, notify_admins, notify_role
 
 ALL_ACTIONS = ["view", "create", "edit", "delete", "admin"]
 
@@ -68,7 +68,16 @@ def create_user(request):
                 log_action(request.user.id, request.user.username,
                            "user.create", target=f"user:{user.id}",
                            detail=f"Created '{username}' with role {role.name}")
-                messages.success(request, f"User '{username}' created successfully.")
+                notify_user(
+                    user, f"Welcome, {username}! Your account was created with the '{role.name}' role.",
+                    module="core", verb="user.created", level="success",
+                    link="/",
+                )
+                notify_user(
+                    request.user, f"User '{username}' created successfully.",
+                    module="core", verb="user.created", level="success",
+                    link="/admin/users/",
+                )
                 return redirect("/admin/users/")
             except Exception as e:
                 error = str(e)
@@ -84,7 +93,10 @@ def edit_user(request, user_id):
     error  = None
 
     if target.role_name == "super_admin" and request.user.role_name != "super_admin":
-        messages.error(request, "Only super admins can edit a super admin account.")
+        notify_user(
+            request.user, "Only super admins can edit a super admin account.",
+            module="core", verb="user.permission_denied", level="error",
+        )
         return redirect("/admin/users/")
 
     if request.method == "POST":
@@ -102,7 +114,10 @@ def edit_user(request, user_id):
             log_action(request.user.id, request.user.username,
                        "user.edit", target=f"user:{user_id}",
                        detail="Updated email/role/active")
-            messages.success(request, "User updated.")
+            notify_user(
+                request.user, "User updated.",
+                module="core", verb="user.updated", level="success",
+            )
             return redirect("/admin/users/")
 
     return render(request, "admin/user_form.html",
@@ -111,10 +126,17 @@ def edit_user(request, user_id):
 
 @admin_required
 def reset_password(request, user_id):
+    """
+    Password reset is an important security event - notify both the admin and the affected user.
+    Also logged in audit log.
+    """
     if request.method == "POST":
         new_pw = request.POST.get("new_password", "")
         if len(new_pw) < 8:
-            messages.error(request, "Password must be at least 8 characters.")
+            notify_user(
+                request.user, "Password must be at least 8 characters.",
+                module="core", verb="user.password_reset_error", level="error",
+            )
         else:
             target = get_object_or_404(User, pk=user_id)
             target.set_password(new_pw)
@@ -122,18 +144,36 @@ def reset_password(request, user_id):
             target.save(update_fields=["password", "must_change_pw"])
             log_action(request.user.id, request.user.username,
                        "user.reset_password", target=f"user:{user_id}")
-            messages.success(request, "Password reset. User must change it on next login.")
+            notify_user(
+                target, "Your password was reset by an administrator. You'll need to set a new one on next login.",
+                module="core", verb="user.reset_password", level="warning",
+            )
+            notify_user(
+                request.user, "Password reset. User must change it on next login.",
+                module="core", verb="user.reset_password", level="success",
+            )
     return redirect(f"/admin/users/{user_id}/edit/")
 
 
 @admin_required
 def toggle_active(request, user_id):
+    """
+    User activation/deactivation is an important administrative action.
+    Notify the affected user and the admin. Also logged in audit log.
+    Error notifications are also appropriate here.
+    """
     if request.method == "POST":
         target = get_object_or_404(User.objects.select_related("role"), pk=user_id)
         if target.pk == request.user.pk:
-            messages.error(request, "You cannot deactivate your own account.")
+            notify_user(
+                request.user, "You cannot deactivate your own account.",
+                module="core", verb="user.self_deactivate_denied", level="error",
+            )
         elif target.role_name == "super_admin" and request.user.role_name != "super_admin":
-            messages.error(request, "Only super admins can deactivate a super admin.")
+            notify_user(
+                request.user, "Only super admins can deactivate a super admin.",
+                module="core", verb="user.permission_denied", level="error",
+            )
         else:
             target.is_active = not target.is_active
             target.save(update_fields=["is_active"])
@@ -141,7 +181,17 @@ def toggle_active(request, user_id):
             verb   = "activated" if target.is_active else "deactivated"
             log_action(request.user.id, request.user.username,
                        action, target=f"user:{user_id}")
-            messages.success(request, f"User '{target.username}' {verb}.")
+            notify_user(
+                target,
+                "Your account has been reactivated." if target.is_active
+                else "Your account has been deactivated. Contact an administrator for details.",
+                module="core", verb=action,
+                level="success" if target.is_active else "danger",
+            )
+            notify_user(
+                request.user, f"User '{target.username}' {verb}.",
+                module="core", verb=action, level="success" if target.is_active else "danger",
+            )
     return redirect("/admin/users/")
 
 
@@ -168,7 +218,10 @@ def create_role(request):
             log_action(request.user.id, request.user.username,
                        "role.create", target=f"role:{role.id}",
                        detail=f"Created role '{name}'")
-            messages.success(request, f"Role '{name}' created.")
+            notify_user(
+                request.user, f"Role '{name}' created.",
+                module="core", verb="role.created", level="success",
+            )
             return redirect(f"/admin/roles/{role.id}/permissions/")
     return render(request, "admin/role_form.html", {"error": error, "role": None})
 
@@ -179,13 +232,19 @@ def edit_role(request, role_id):
     error = None
     if request.method == "POST":
         if role.is_system:
-            error = "System roles cannot be modified."
+            notify_user(
+                request.user, "System roles cannot be modified.",
+                module="core", verb="role.system_role_denied", level="error",
+            )
         else:
             role.description = request.POST.get("description", "").strip()
             role.save(update_fields=["description"])
             log_action(request.user.id, request.user.username,
                        "role.edit", target=f"role:{role_id}")
-            messages.success(request, "Role updated.")
+            notify_user(
+                request.user, "Role updated.",
+                module="core", verb="role.updated", level="success",
+            )
             return redirect("/admin/roles/")
     return render(request, "admin/role_form.html", {"error": error, "role": role})
 
@@ -195,7 +254,10 @@ def edit_role_permissions(request, role_id):
     role = get_object_or_404(Role, pk=role_id)
 
     if role.name == "super_admin":
-        messages.info(request, "Super admin permissions cannot be modified.")
+        notify_user(
+            request.user, "Super admin permissions cannot be modified.",
+            module="core", verb="role.permission_denied", level="info",
+        )
         return redirect("/admin/roles/")
 
     modules = Module.objects.filter(is_enabled=True).order_by("sort_order")
@@ -230,7 +292,15 @@ def edit_role_permissions(request, role_id):
         log_action(request.user.id, request.user.username,
                    "permission.update", target=f"role:{role_id}",
                    detail=f"Updated permissions for {len(new_perms)} modules")
-        messages.success(request, "Permissions updated.")
+        notify_role(
+            role.name, f"Your role's permissions were updated by {request.user.username}.",
+            module="core", verb="permission.update", level="warning",
+            link="/admin/roles/",
+        )
+        notify_user(
+            request.user, "Permissions updated.",
+            module="core", verb="permission.update", level="success",
+        )
         return redirect("/admin/roles/")
 
     return render(request, "admin/role_permissions.html",
@@ -242,17 +312,26 @@ def delete_role(request, role_id):
     if request.method == "POST":
         role = get_object_or_404(Role, pk=role_id)
         if role.is_system:
-            messages.error(request, "System roles cannot be deleted.")
+            notify_user(
+                request.user, "System roles cannot be deleted.",
+                module="core", verb="role.delete_denied", level="error",
+            )
         elif role.users.exists():
             count = role.users.count()
-            messages.error(request, f"Cannot delete: {count} user(s) are assigned this role.")
+            notify_user(
+                request.user, f"Cannot delete: {count} user(s) are assigned this role.",
+                module="core", verb="role.delete_denied", level="error",
+            )
         else:
             name = role.name
             role.delete()
             log_action(request.user.id, request.user.username,
                        "role.delete", target=f"role:{role_id}",
                        detail=f"Deleted role '{name}'")
-            messages.success(request, "Role deleted.")
+            notify_user(
+                request.user, "Role deleted.",
+                module="core", verb="role.deleted", level="success",
+            )
     return redirect("/admin/roles/")
 
 
@@ -274,7 +353,10 @@ def toggle_module(request, module_id):
         action = "module.enable" if enabled else "module.disable"
         log_action(request.user.id, request.user.username,
                    action, target=f"module:{module_id}")
-        messages.success(request, f"Module {'enabled' if enabled else 'disabled'}.")
+        notify_user(
+            request.user, f"Module {'enabled' if enabled else 'disabled'}.",
+            module="core", verb=action, level="success",
+        )
     return redirect("/admin/modules/")
 
 

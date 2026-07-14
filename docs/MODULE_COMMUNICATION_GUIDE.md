@@ -35,6 +35,10 @@ The ModuCore system is built on a modular architecture where self-contained modu
 3. **Convention over Configuration**: Standard patterns reduce boilerplate and improve predictability
 4. **Explicit Contracts**: Clear interfaces between modules and core
 
+### A Note on Examples in This Guide
+
+Most code samples below use `sales_force` because it's the most fully-built module currently in this repository (models, split `views/` package, `helpers.py`, `templatetags/`, `seed.py`). Three other modules — `production`, `inter_com`, and `social_leads` — are similarly complete and worth reading directly for additional real examples. `sample_inventory` and `reports` are intentionally minimal stub modules (a single `views.py`, no models) and are not representative of a full module. A few sections further down (Signal-Based Communication, Shared Services) describe patterns that are **not yet implemented anywhere in this codebase** — they're marked explicitly where that's the case.
+
 ---
 
 ## Architecture Overview
@@ -201,8 +205,10 @@ INSTALLED_APPS = [
 
 ```toml
 [default]
-installed_modules = ["sample_inventory", "reports", "sales_force"]
+installed_modules = ["sample_inventory", "reports", "sales_force", "production", "inter_com", "social_leads"]
 ```
+
+This is the actual current value in this repository's `settings.toml` (mirrored in both the `[default]` and `[production]` sections). `sample_inventory` and `reports` are stub modules with no models; `sales_force`, `production`, `inter_com`, and `social_leads` are fully built out with models, and `sales_force`/`inter_com`/`social_leads` split their views into a `views/` package.
 
 This config-driven approach allows enabling/disabling modules without code changes.
 
@@ -841,10 +847,10 @@ def generate_report(request):
 
 ### Shared Data Through Core
 
-Store shared data in core models when multiple modules need access:
+Store shared data in core models when multiple modules need access. This is another proposed pattern — there is no `CoreAttachment` model or generic-relation infrastructure in `core/models.py` today; modules that need file attachments currently roll their own per-module solution (e.g. `sales_force`'s `save_prod_image` helper writes files to a fixed `static/production_images` directory rather than using a shared attachment model):
 
 ```python
-# Instead of cross-module FKs, use generic relations or core models
+# Instead of cross-module FKs, use generic relations or core models (proposed)
 from django.contrib.contenttypes.fields import GenericForeignKey
 
 class CoreAttachment(models.Model):
@@ -885,6 +891,8 @@ def customer_report(request):
 ---
 
 ## Signal-Based Communication
+
+> **Not currently used in this codebase.** No module in this repository defines a `signals.py`, connects a custom `Signal`, or listens to `post_save` for cross-module events — this section is a proposed pattern for future loose coupling, not a description of existing code. If you introduce it, this would be new architecture for the project, not an established convention.
 
 ### Django Signals for Loose Coupling
 
@@ -954,10 +962,10 @@ class ReportsConfig(AppConfig):
 
 ### Helper Functions
 
-Modules can expose helper functions for others to use:
+Modules can expose helper functions for others to use. This pattern is real and already in use — `modules/sales_force/helpers.py` exists today and is imported directly by the module's own `views/` package (e.g. `access_filter`, `is_manager`, `generate_ref`, `make_invoice`). The example below is illustrative of the *cross-module* variant of this pattern (one module importing another's helper); `get_customer_total_spent` itself is a hypothetical function name for demonstration and is not present in the current `helpers.py`:
 
 ```python
-# modules/sales_force/helpers.py
+# modules/sales_force/helpers.py (hypothetical addition)
 def get_customer_total_spent(customer_id):
     """Calculate total spent by a customer."""
     from modules.sales_force.models import SfPayment
@@ -980,10 +988,10 @@ def customer_report(request):
 
 ### Common Utilities
 
-Create a shared utilities module in core for common operations:
+> **Not currently used in this codebase.** There is no `core/utils.py` in this repository today. Formatting helpers like currency formatting currently live inside individual modules (e.g. `sf_tags.py`'s `currency_fmt` filter in `sales_force`) rather than in a shared core utility file. The snippet below is a suggested pattern if/when duplicate formatting logic across modules becomes worth centralizing:
 
 ```python
-# core/utils.py
+# core/utils.py (proposed — does not exist yet)
 def format_currency(amount, currency="LKR"):
     """Format amount with currency symbol."""
     symbols = {"LKR": "Rs.", "USD": "$", "EUR": "€"}
@@ -998,10 +1006,10 @@ def generate_reference(prefix, number):
 
 ### Module-Provided Services
 
-Modules can provide services that other modules consume via well-defined interfaces:
+> **Not currently used in this codebase.** No module defines a `services.py` or a class-based public API like `SalesForceService`. Modules that need shared logic today just import functions directly from another module's `helpers.py` (see above), which is a simpler but more tightly-coupled approach. The class-based service pattern below is a proposed structure for when a module's public surface grows large enough to warrant a dedicated interface:
 
 ```python
-# modules/sales_force/services.py
+# modules/sales_force/services.py (proposed — does not exist yet)
 class SalesForceService:
     """Public API for sales_force module functionality."""
     
