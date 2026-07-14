@@ -2,114 +2,139 @@
 {% block title %}Channels - Inter-Com{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h1><i data-feather="hash"></i> Channels</h1>
-                <div>
-                    {% if 'create' in permissions.inter_com %}
-                    <a href="{% url 'ic_create_channel' %}" class="btn btn-primary">
-                        <i data-feather="plus"></i> Create Channel
-                    </a>
-                    {% endif %}
-                    <a href="{% url 'ic_index' %}" class="btn btn-secondary">
-                        <i data-feather="arrow-left"></i> Back to Inbox
-                    </a>
-                </div>
+<style>
+.ic-wrap {
+  --ic-card:#fff; --ic-surf:#f8fafc; --ic-text:#0f172a; --ic-sub:#475569; --ic-muted:#94a3b8;
+  --ic-border:#e2e8f0; --ic-blue:#2563eb; --ic-green:#16a34a; --ic-amber:#d97706; --ic-purple:#7c3aed;
+  color:var(--ic-text); width:100%; max-width:100%; overflow-x:hidden;
+}
+.ic-page-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+.ic-page-header h2 { margin:0; font-size:20px; font-weight:700; color:var(--ic-text); display:flex; align-items:center; gap:8px; }
+.ic-header-acts { display:flex; gap:8px; flex-wrap:wrap; }
+
+.ic-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+@media (max-width:860px){ .ic-grid2{ grid-template-columns:1fr; } }
+
+.ic-card { background:var(--ic-card); border:1px solid var(--ic-border); border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.ic-card-header { padding:14px 18px; border-bottom:1px solid var(--ic-border); display:flex; align-items:center; gap:8px; }
+.ic-card-header.my { background:#eff6ff; }
+.ic-card-header.pub { background:#f0fdf4; }
+.ic-card-header h5 { margin:0; font-size:13px; font-weight:700; color:var(--ic-text); display:flex; align-items:center; gap:8px; }
+.ic-card-body { padding:14px 18px; }
+
+.ic-chan-item { padding:14px; border:1px solid var(--ic-border); border-radius:12px; background:#fff; margin-bottom:10px; text-decoration:none; display:block; color:var(--ic-text); transition:.12s; }
+.ic-chan-item:last-child { margin-bottom:0; }
+.ic-chan-item:hover { background:var(--ic-surf); border-color:#bfdbfe; color:var(--ic-text); }
+.ic-chan-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+.ic-chan-top h6 { margin:0; font-size:14px; font-weight:700; color:var(--ic-text); }
+.ic-chan-desc { font-size:11.5px; color:var(--ic-muted); }
+.ic-chan-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+.ic-chan-meta { font-size:10.5px; color:var(--ic-muted); }
+
+.ic-badge { display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:999px; font-size:9.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; white-space:nowrap; }
+.ic-badge.member-count { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); text-transform:none; font-weight:700; }
+.ic-badge.type-public { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+.ic-badge.type-private { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
+.ic-badge.type-restricted { background:#f5f3ff; color:#7c3aed; border:1px solid #ddd6fe; }
+.ic-badge.joined { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+
+.ic-empty { text-align:center; padding:30px 16px; color:var(--ic-muted); }
+.ic-empty small { font-size:11px; display:block; margin-top:4px; }
+
+.btn-ic { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; }
+.btn-ic-primary { background:var(--ic-blue); color:#fff; } .btn-ic-primary:hover { background:#1d4ed8; color:#fff; }
+.btn-ic-secondary { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); } .btn-ic-secondary:hover { background:#eef2f7; }
+.btn-ic-outline { background:transparent; color:var(--ic-blue); border:1px solid #bfdbfe; } .btn-ic-outline:hover { background:#eff6ff; }
+.btn-ic-sm { padding:5px 11px; font-size:11px; }
+</style>
+
+<div class="ic-wrap">
+  <div class="ic-page-header">
+    <div>
+      <h2><i data-feather="hash" style="width:18px;height:18px;"></i> Channels</h2>
+    </div>
+    <div class="ic-header-acts">
+      {% if 'create' in permissions.inter_com %}
+      <a href="{% url 'ic_create_channel' %}" class="btn-ic btn-ic-primary">
+        <i data-feather="plus" style="width:12px;height:12px;"></i> Create Channel
+      </a>
+      {% endif %}
+      <a href="{% url 'ic_index' %}" class="btn-ic btn-ic-secondary">
+        <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to Inbox
+      </a>
+    </div>
+  </div>
+
+  <div class="ic-grid2">
+    <!-- My Channels -->
+    <div class="ic-card">
+      <div class="ic-card-header my">
+        <h5><i data-feather="inbox" style="width:14px;height:14px;"></i> My Channels</h5>
+      </div>
+      <div class="ic-card-body">
+        {% if my_channels %}
+          {% for channel in my_channels %}
+          <a href="{% url 'ic_view_channel' channel_id=channel.id %}" class="ic-chan-item">
+            <div class="ic-chan-top">
+              <h6># {{ channel.name }}</h6>
+              <span class="ic-badge member-count">{{ channel.member_count }} members</span>
             </div>
+            <div class="ic-chan-desc">{{ channel.description|default:"No description" }}</div>
+            <div class="ic-chan-foot">
+              <span class="ic-badge
+                  {% if channel.channel_type == 'public' %}type-public
+                  {% elif channel.channel_type == 'private' %}type-private
+                  {% else %}type-restricted{% endif %}">
+                {{ channel.channel_type }}
+              </span>
+              <span class="ic-chan-meta">Created by {{ channel.created_by.username|default:"—" }}</span>
+            </div>
+          </a>
+          {% endfor %}
+        {% else %}
+        <div class="ic-empty">
+          <em>You haven't joined any channels yet</em>
+          <small>Browse public channels below or create your own</small>
         </div>
+        {% endif %}
+      </div>
     </div>
 
-    <div class="row">
-        <!-- My Channels -->
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i data-feather="inbox"></i> My Channels</h5>
-                </div>
-                <div class="card-body">
-                    {% if my_channels %}
-                    <div class="list-group">
-                        {% for channel in my_channels %}
-                        <a href="{% url 'ic_view_channel' channel_id=channel.id %}"
-                           class="list-group-item list-group-item-action">
-                            <div class="d-flex w-100 justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="mb-1"># {{ channel.name }}</h6>
-                                    <small class="text-muted">{{ channel.description|default:"No description" }}</small>
-                                </div>
-                                <span class="badge bg-light text-dark">{{ channel.member_count }} members</span>
-                            </div>
-                            <div class="mt-2">
-                                <small class="text-muted">
-                                    <span class="badge
-                                        {% if channel.channel_type == 'public' %}bg-success
-                                        {% elif channel.channel_type == 'private' %}bg-warning
-                                        {% else %}bg-info{% endif %}">
-                                        {{ channel.channel_type }}
-                                    </span>
-                                    Created by {{ channel.created_by.username|default:"—" }}
-                                </small>
-                            </div>
-                        </a>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="text-center text-muted py-4">
-                        <em>You haven't joined any channels yet</em><br>
-                        <small>Browse public channels below or create your own</small>
-                    </div>
-                    {% endif %}
-                </div>
+    <!-- Public Channels -->
+    <div class="ic-card">
+      <div class="ic-card-header pub">
+        <h5><i data-feather="globe" style="width:14px;height:14px;"></i> Public Channels</h5>
+      </div>
+      <div class="ic-card-body">
+        {% if public_channels %}
+          {% for channel in public_channels %}
+          <div class="ic-chan-item" style="cursor:default;">
+            <div class="ic-chan-top">
+              <h6># {{ channel.name }}</h6>
+              <span class="ic-badge member-count">{{ channel.member_count }} members</span>
             </div>
-        </div>
-
-        <!-- Public Channels -->
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i data-feather="globe"></i> Public Channels</h5>
-                </div>
-                <div class="card-body">
-                    {% if public_channels %}
-                    <div class="list-group">
-                        {% for channel in public_channels %}
-                        <div class="list-group-item">
-                            <div class="d-flex w-100 justify-content-between align-items-center mb-2">
-                                <div>
-                                    <h6 class="mb-1"># {{ channel.name }}</h6>
-                                    <small class="text-muted">{{ channel.description|default:"No description" }}</small>
-                                </div>
-                                <span class="badge bg-light text-dark">{{ channel.member_count }} members</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted">
-                                    Created by {{ channel.created_by.username|default:"—" }}
-                                </small>
-                                {% if channel.id in my_channel_ids %}
-                                <span class="badge bg-success">Joined</span>
-                                {% else %}
-                                <form action="{% url 'ic_join_channel' channel_id=channel.id %}" method="POST" style="display:inline;">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                        <i data-feather="plus"></i> Join
-                                    </button>
-                                </form>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="text-center text-muted py-4">
-                        <em>No public channels available</em>
-                    </div>
-                    {% endif %}
-                </div>
+            <div class="ic-chan-desc">{{ channel.description|default:"No description" }}</div>
+            <div class="ic-chan-foot">
+              <span class="ic-chan-meta">Created by {{ channel.created_by.username|default:"—" }}</span>
+              {% if channel.id in my_channel_ids %}
+              <span class="ic-badge joined">Joined</span>
+              {% else %}
+              <form action="{% url 'ic_join_channel' channel_id=channel.id %}" method="POST" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-ic btn-ic-outline btn-ic-sm">
+                  <i data-feather="plus" style="width:11px;height:11px;"></i> Join
+                </button>
+              </form>
+              {% endif %}
             </div>
-        </div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="ic-empty"><em>No public channels available</em></div>
+        {% endif %}
+      </div>
     </div>
+  </div>
 </div>
 {% endblock %}
 
