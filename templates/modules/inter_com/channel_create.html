@@ -2,56 +2,78 @@
 {% block title %}Create Channel - Inter-Com{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card">
-                <div class="card-header">
-                    <h4 class="mb-0"><i data-feather="plus-circle"></i> Create New Channel</h4>
-                </div>
-                <div class="card-body">
-                    <form method="POST">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label for="name" class="form-label">Channel Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="name" name="name" required
-                                   placeholder="e.g., Project Alpha, Marketing Team">
-                            <small class="text-muted">Choose a clear, descriptive name</small>
-                        </div>
+<style>
+.ic-wrap {
+  --ic-card:#fff; --ic-surf:#f8fafc; --ic-text:#0f172a; --ic-sub:#475569; --ic-muted:#94a3b8;
+  --ic-border:#e2e8f0; --ic-blue:#2563eb;
+  color:var(--ic-text); width:100%; max-width:100%; overflow-x:hidden;
+}
+.ic-form-wrap { max-width:560px; margin:0 auto; }
+.ic-form-container { background:var(--ic-card); border:1px solid var(--ic-border); border-radius:14px; padding:20px 24px; margin-top:14px; box-shadow:0 1px 6px rgba(0,0,0,.06); }
+.ic-form-header { display:flex; align-items:center; gap:8px; padding-bottom:14px; margin-bottom:16px; border-bottom:1px solid var(--ic-border); }
+.ic-form-header h4 { margin:0; font-size:15px; font-weight:700; color:var(--ic-text); display:flex; align-items:center; gap:8px; }
 
-                        <div class="mb-3">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea class="form-control" id="description" name="description" rows="3"
-                                      placeholder="What is this channel about?"></textarea>
-                        </div>
+.form-label { font-size:12px; font-weight:700; color:var(--ic-sub); margin-bottom:6px; display:block; text-transform:uppercase; letter-spacing:.5px; }
+.form-control { width:100%; padding:9px 12px; background:#fff; border:1px solid var(--ic-border); border-radius:8px; color:var(--ic-text); font-size:13px; box-sizing:border-box; transition:.12s; }
+.form-control:focus { outline:none; border-color:var(--ic-blue); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+.form-control::placeholder { color:var(--ic-muted); }
+.form-text { font-size:10.5px; color:var(--ic-muted); margin-top:5px; line-height:1.5; }
+.mb-3 { margin-bottom:16px; }
+.text-danger { color:#dc2626; }
 
-                        <div class="mb-3">
-                            <label for="channel_type" class="form-label">Channel Type</label>
-                            <select class="form-select" id="channel_type" name="channel_type">
-                                <option value="public">Public — Anyone can join</option>
-                                <option value="private">Private — Invite only</option>
-                                <option value="restricted">Restricted — Request to join</option>
-                            </select>
-                            <small class="text-muted">
-                                <strong>Public:</strong> Visible to all users, anyone can join<br>
-                                <strong>Private:</strong> Only invited members can see and join<br>
-                                <strong>Restricted:</strong> Visible but requires approval to join
-                            </small>
-                        </div>
+.form-actions { margin-top:22px; padding-top:16px; border-top:1px solid var(--ic-border); display:flex; justify-content:space-between; gap:12px; }
 
-                        <div class="d-flex justify-content-between">
-                            <a href="{% url 'ic_channel_list' %}" class="btn btn-secondary">
-                                <i data-feather="arrow-left"></i> Cancel
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="check"></i> Create Channel
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+.btn-ic { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; }
+.btn-ic-primary { background:var(--ic-blue); color:#fff; } .btn-ic-primary:hover { background:#1d4ed8; color:#fff; }
+.btn-ic-secondary { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); } .btn-ic-secondary:hover { background:#eef2f7; }
+</style>
+
+<div class="ic-wrap">
+  <div class="ic-form-wrap">
+    <div class="ic-form-container">
+      <div class="ic-form-header">
+        <h4><i data-feather="plus-circle" style="width:16px;height:16px;"></i> Create New Channel</h4>
+      </div>
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="name" class="form-label">Channel Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="name" name="name" required
+                 placeholder="e.g., Project Alpha, Marketing Team">
+          <div class="form-text">Choose a clear, descriptive name</div>
         </div>
+
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3"
+                    placeholder="What is this channel about?"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="channel_type" class="form-label">Channel Type</label>
+          <select class="form-control" id="channel_type" name="channel_type">
+            <option value="public">Public — Anyone can join</option>
+            <option value="private">Private — Invite only</option>
+            <option value="restricted">Restricted — Request to join</option>
+          </select>
+          <div class="form-text">
+            <strong>Public:</strong> Visible to all users, anyone can join<br>
+            <strong>Private:</strong> Only invited members can see and join<br>
+            <strong>Restricted:</strong> Visible but requires approval to join
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'ic_channel_list' %}" class="btn-ic btn-ic-secondary">
+            <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Cancel
+          </a>
+          <button type="submit" class="btn-ic btn-ic-primary">
+            <i data-feather="check" style="width:12px;height:12px;"></i> Create Channel
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
 </div>
 {% endblock %}
 

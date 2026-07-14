@@ -4,119 +4,39 @@
 {% block content %}
 <style>
 .pd-wrap {
-  --pd-card:#0b1635;
-  --pd-text:#eaf2ff;
-  --pd-sub:#9ec5ff;
-  --pd-muted:#8fb2ee;
-  --pd-line:rgba(96,165,250,.24);
-  --pd-blue:#60a5fa;
-  --pd-red:#ff6b6b;
+  --pd-card:#fff;
+  --pd-surf:#f8fafc;
+  --pd-text:#0f172a;
+  --pd-sub:#475569;
+  --pd-muted:#94a3b8;
+  --pd-border:#e2e8f0;
+  --pd-blue:#2563eb;
+  --pd-red:#dc2626;
   color:var(--pd-text);
 }
-.pd-page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-.pd-page-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--pd-text);
-}
+.pd-page-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+.pd-page-header h2 { margin:0; font-size:19px; font-weight:700; color:var(--pd-text); }
+
 .pd-card {
-  background: rgba(15,23,42,.6);
-  border: 1px solid rgba(96,165,250,.2);
-  border-radius: 16px;
-  padding: 24px;
-  max-width: 600px;
-  margin: 0 auto;
+  background:var(--pd-card); border:1px solid var(--pd-border); border-radius:16px;
+  padding:24px; max-width:600px; margin:0 auto; box-shadow:0 1px 6px rgba(0,0,0,.06);
 }
-.pd-card-header {
-  padding: 0 0 16px;
-  border-bottom: 1px solid rgba(96,165,250,.15);
-  margin-bottom: 16px;
-}
-.pd-card-header h5 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--pd-text);
-}
-.pd-alert {
-  background: rgba(255,107,107,.1);
-  border: 1px solid rgba(255,107,107,.3);
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 20px;
-}
-.pd-alert p {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: #ff6b6b;
-}
-.pd-alert small {
-  font-size: 11px;
-  color: #8fb2ee;
-}
-.pd-info-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(96,165,250,.08);
-}
-.pd-info-row:last-child {
-  border-bottom: none;
-}
-.pd-info-label {
-  font-weight: 700;
-  color: #9ec5ff;
-  font-size: 12px;
-}
-.pd-info-value {
-  color: #eaf2ff;
-  font-size: 13px;
-}
-.btn-pd {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: .14s;
-  border: none;
-  cursor: pointer;
-}
-.btn-pd-danger {
-  background: #dc2626;
-  color: #fff;
-}
-.btn-pd-danger:hover {
-  background: #b91c1c;
-}
-.btn-pd-secondary {
-  background: rgba(15,23,42,.68);
-  color: #9ec5ff;
-  border: 1px solid rgba(96,165,250,.25);
-}
-.btn-pd-secondary:hover {
-  background: rgba(30,64,175,.26);
-}
-.pd-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-  justify-content: flex-end;
-}
+.pd-card-header { padding:0 0 16px; border-bottom:1px solid var(--pd-border); margin-bottom:16px; }
+.pd-card-header h5 { margin:0; font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; color:var(--pd-text); }
+
+.pd-alert { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:16px; margin-bottom:20px; }
+.pd-alert p { margin:0 0 8px; font-size:13px; color:#dc2626; }
+.pd-alert small { font-size:11px; color:var(--pd-muted); }
+
+.pd-info-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--pd-border); }
+.pd-info-row:last-child { border-bottom:none; }
+.pd-info-label { font-weight:700; color:var(--pd-sub); font-size:12px; }
+.pd-info-value { color:var(--pd-text); font-size:13px; }
+
+.btn-pd { display:inline-flex; align-items:center; gap:5px; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none; transition:.14s; border:none; cursor:pointer; }
+.btn-pd-danger { background:var(--pd-red); color:#fff; } .btn-pd-danger:hover { background:#b91c1c; }
+.btn-pd-secondary { background:var(--pd-surf); color:var(--pd-sub); border:1px solid var(--pd-border); } .btn-pd-secondary:hover { background:#eef2f7; }
+.pd-actions { display:flex; gap:10px; margin-top:20px; justify-content:flex-end; }
 </style>
 
 <div class="pd-wrap">
