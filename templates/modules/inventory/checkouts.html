@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Checkouts{% endblock %}
+{% block page_title %}Item Checkouts{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'inv_items' %}?type=portable" class="btn btn-ghost">
+    <i data-feather="tool"></i> Portable Items
+  </a>
+{% endblock %}
+
+{% block content %}
+
+{# ── View Toggle ── #}
+<div style="margin-bottom:16px;display:flex;gap:8px;border-bottom:2px solid var(--color-border);padding-bottom:0">
+  <a href="{% url 'inv_checkouts' %}?view=active"
+     style="padding:8px 16px;text-decoration:none;font-weight:600;font-size:14px;
+            border-bottom:2px solid {% if view == 'active' %}var(--color-primary){% else %}transparent{% endif %};
+            color:{% if view == 'active' %}var(--color-primary){% else %}inherit{% endif %};
+            margin-bottom:-2px">
+    Active
+  </a>
+  <a href="{% url 'inv_checkouts' %}?view=all"
+     style="padding:8px 16px;text-decoration:none;font-weight:600;font-size:14px;
+            border-bottom:2px solid {% if view == 'all' %}var(--color-primary){% else %}transparent{% endif %};
+            color:{% if view == 'all' %}var(--color-primary){% else %}inherit{% endif %};
+            margin-bottom:-2px">
+    All History
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p0">
+    {% if checkouts %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Checked Out By</th>
+          <th>Purpose</th>
+          <th>Destination</th>
+          <th>Date Out</th>
+          <th>Expected</th>
+          <th>Status</th>
+          <th>Condition</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for co in checkouts %}
+        <tr style="{% if co.is_overdue %}background:#fff5f5{% elif not co.actual_return %}background:#fffbeb{% endif %}">
+          <td>
+            <a href="{% url 'inv_item_detail' co.item.id %}"
+               style="font-family:monospace;font-weight:700;font-size:13px">{{ co.item.item_id }}</a>
+            <br><span class="text-muted" style="font-size:12px">{{ co.item.name }}</span>
+          </td>
+          <td>{{ co.quantity }}</td>
+          <td style="font-weight:600">{{ co.checked_out_by.username }}</td>
+          <td style="font-size:12px">{{ co.purpose|default:"—" }}</td>
+          <td style="font-size:12px">{{ co.destination|default:"—" }}</td>
+          <td style="font-size:12px">{{ co.checked_out_at|date:"Y-m-d" }}</td>
+          <td style="font-size:12px;{% if co.is_overdue %}color:#dc3545;font-weight:700{% endif %}">
+            {{ co.expected_return|default:"—" }}
+            {% if co.is_overdue %}<br><span style="font-size:10px">OVERDUE</span>{% endif %}
+          </td>
+          <td>
+            {% if co.actual_return %}
+            <span style="color:#198754;font-size:12px;font-weight:600">Returned {{ co.actual_return }}</span>
+            {% elif co.is_overdue %}
+            <span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">OVERDUE</span>
+            {% else %}
+            <span style="background:#ffc107;color:#664d03;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">OUT</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px">
+            {% if co.actual_return %}{{ co.get_returned_condition_display|default:"—" }}{% else %}—{% endif %}
+          </td>
+          <td>
+            {% if not co.actual_return and permissions|has_perm:"inventory.edit" %}
+            <button onclick="openReturnModal({{ co.id }}, '{{ co.checked_out_by.username|escapejs }}')"
+                    class="btn btn-ghost" style="font-size:11px;padding:3px 8px;color:#198754;white-space:nowrap">
+              <i data-feather="log-in" style="width:12px;height:12px"></i> Return
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="padding:10px 20px;font-size:13px;color:#6c757d;border-top:1px solid var(--color-border)">
+      {{ checkouts|length }} record{{ checkouts|length|pluralize }}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="log-out"></i>
+      <p>No {% if view == 'active' %}active {% endif %}checkouts.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Return Modal ── #}
+<div id="return-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;max-width:90vw">
+    <div class="card-header"><h3>Confirm Return</h3></div>
+    <div class="card-body">
+      <p style="font-size:13px;color:#6c757d;margin-bottom:16px">
+        Returning item checked out by <strong id="returnUser"></strong>.
+      </p>
+      <form method="POST" id="returnForm">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Return Date</label>
+          <input type="date" name="actual_return" id="returnDate" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Condition on Return</label>
+          <select name="returned_condition" class="form-control">
+            <option value="">— Not assessed —</option>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+            <option value="damaged">Damaged</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea name="return_notes" class="form-control" rows="2" placeholder="Optional"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirm Return</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('return-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const INV_BASE = "/m/inventory";
+function openReturnModal(coId, user) {
+  document.getElementById('returnForm').action = INV_BASE + '/checkouts/' + coId + '/return/';
+  document.getElementById('returnUser').textContent = user;
+  document.getElementById('returnDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('return-modal').style.display = 'flex';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Item{% else %}Add Item{% endif %}{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit Item — {{ item.item_id }}{% else %}Add New Item{% endif %}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'inv_items' %}" class="btn btn-ghost">
+    <i data-feather="arrow-left"></i> Back to Items
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:700px;margin:0 auto">
+  <div class="card-header">
+    <h3>{% if mode == 'edit' %}Edit Item Details{% else %}New Inventory Item{% endif %}</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{% if mode == 'edit' %}{% url 'inv_item_edit' item.id %}{% else %}{% url 'inv_item_add' %}{% endif %}">
+      {% csrf_token %}
+
+      {# ── Core fields ── #}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Item Name <span style="color:#dc3545">*</span></label>
+          <input type="text" name="name" class="form-control" required
+                 value="{{ item.name|default:'' }}" placeholder="e.g. Executive Chair">
+        </div>
+
+        {% if mode != 'edit' %}
+        <div class="form-group">
+          <label>Category <span style="color:#dc3545">*</span></label>
+          <select name="category_id" class="form-control" required id="catSelect">
+            <option value="">— Select —</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" data-prefix="{{ c.prefix }}"
+              {% if item.category_id == c.id %}selected{% endif %}>
+              {{ c.name }} ({{ c.prefix }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Item Type <span style="color:#dc3545">*</span></label>
+          <select name="item_type" class="form-control" required id="typeSelect"
+                  onchange="updateTypeHint()">
+            <option value="">— Select —</option>
+            <option value="fixed"      {% if item.item_type == 'fixed'      %}selected{% endif %}>Fixed (Furniture / Fixtures)</option>
+            <option value="portable"   {% if item.item_type == 'portable'   %}selected{% endif %}>Portable (Tools / Equipment)</option>
+            <option value="consumable" {% if item.item_type == 'consumable' %}selected{% endif %}>Consumable (Stock / Supplies)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="grid-column:1/-1;display:none" id="typeHint">
+          <div id="typeHintBox" style="padding:10px 14px;border-radius:6px;font-size:13px"></div>
+        </div>
+
+        {% else %}
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Item ID</label>
+          <input type="text" class="form-control" value="{{ item.item_id }}" disabled
+                 style="background:#f8f9fa;font-family:monospace">
+          <small class="text-muted">Item ID is assigned automatically and cannot be changed.</small>
+        </div>
+        {% endif %}
+
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="2"
+                    placeholder="Optional details about this item">{{ item.description|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" name="quantity" class="form-control" min="0"
+                 value="{{ item.quantity|default:1 }}">
+        </div>
+
+        <div class="form-group" id="minQtyGroup">
+          <label>Minimum Quantity <small class="text-muted">(low-stock alert)</small></label>
+          <input type="number" name="min_quantity" class="form-control" min="0"
+                 value="{{ item.min_quantity|default:0 }}">
+        </div>
+
+        <div class="form-group">
+          <label>Unit</label>
+          <input type="text" name="unit" class="form-control"
+                 value="{{ item.unit|default:'pcs' }}" placeholder="pcs, boxes, reams…">
+        </div>
+
+        <div class="form-group">
+          <label>Location / Room</label>
+          <input type="text" name="location" class="form-control"
+                 value="{{ item.location|default:'' }}" placeholder="e.g. Floor 2, Store Room">
+        </div>
+
+        <div class="form-group">
+          <label>Condition</label>
+          <select name="condition" class="form-control">
+            {% for c_value, c_label in conditions_choices %}
+            <option value="{{ c_value }}" {% if item.condition == c_value %}selected{% endif %}>{{ c_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status" class="form-control">
+            {% for s_value, s_label in statuses_choices %}
+            <option value="{{ s_value }}" {% if item.status == s_value %}selected{% endif %}>{{ s_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Purchase Date</label>
+          <input type="date" name="purchase_date" class="form-control"
+                 value="{{ item.purchase_date|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Purchase Price</label>
+          <input type="number" name="purchase_price" class="form-control" step="0.01" min="0"
+                 value="{{ item.purchase_price|default:'' }}" placeholder="0.00">
+        </div>
+
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Notes</label>
+          <textarea name="notes" class="form-control" rows="2"
+                    placeholder="Any additional notes">{{ item.notes|default:'' }}</textarea>
+        </div>
+
+      </div>
+
+      <div class="form-actions" style="margin-top:8px">
+        <button type="submit" class="btn btn-primary">
+          {% if mode == 'edit' %}Save Changes{% else %}Create Item{% endif %}
+        </button>
+        <a href="{% if mode == 'edit' %}{% url 'inv_item_detail' item.id %}{% else %}{% url 'inv_items' %}{% endif %}"
+           class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const hints = {
+  fixed:      { color:'#e9ecef', border:'#6c757d', text:'<strong>Fixed Asset:</strong> This item stays in the office permanently (furniture, fixtures, equipment mounted in place). Location tracking only.' },
+  portable:   { color:'#e7f1ff', border:'#0d6efd', text:'<strong>Portable Item:</strong> This item can be taken to off-site jobs and must be returned. Checkout / return records will be kept.' },
+  consumable: { color:'#d1e7dd', border:'#198754', text:'<strong>Consumable:</strong> Stock is deducted with each use. Set a minimum quantity to receive low-stock alerts.' },
+};
+function updateTypeHint() {
+  const sel = document.getElementById('typeSelect');
+  const val = sel ? sel.value : null;
+  const box = document.getElementById('typeHintBox');
+  const grp = document.getElementById('typeHint');
+  const minGrp = document.getElementById('minQtyGroup');
+  if (val && hints[val]) {
+    const h = hints[val];
+    box.style.cssText = `background:${h.color};border-left:3px solid ${h.border};`;
+    box.innerHTML = h.text;
+    grp.style.display = 'block';
+    if (minGrp) minGrp.style.display = val === 'consumable' ? '' : 'none';
+  } else if (grp) {
+    grp.style.display = 'none';
+  }
+}
+document.addEventListener('DOMContentLoaded', updateTypeHint);
+</script>
+{% endblock %}

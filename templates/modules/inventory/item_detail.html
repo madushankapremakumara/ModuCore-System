@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}{{ item.item_id }} — {{ item.name }}{% endblock %}
+{% block page_title %}{{ item.item_id }} — {{ item.name }}{% endblock %}
+
+{% block topbar_actions %}
+  {% if permissions|has_perm:"inventory.edit" %}
+  <a href="{% url 'inv_item_edit' item.id %}" class="btn btn-primary">
+    <i data-feather="edit-2"></i> Edit
+  </a>
+  {% endif %}
+  {% if permissions|has_perm:"inventory.delete" %}
+  <button onclick="document.getElementById('del-modal').style.display='flex'" class="btn btn-ghost" style="color:#dc3545">
+    <i data-feather="trash-2"></i>
+  </button>
+  {% endif %}
+  <a href="{% url 'inv_items' %}" class="btn btn-ghost">
+    <i data-feather="arrow-left"></i> Back
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start">
+
+  {# ── Left: Item Info ── #}
+  <div>
+    <div class="card">
+      <div class="card-body">
+        <div style="font-family:monospace;font-size:20px;font-weight:700;margin-bottom:4px">{{ item.item_id }}</div>
+        <div style="font-size:15px;margin-bottom:16px">{{ item.name }}</div>
+
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <tr>
+            <td style="padding:6px 0;color:#6c757d;width:45%">Category</td>
+            <td style="padding:6px 0;font-weight:500">{{ item.category.name }}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:#6c757d">Type</td>
+            <td style="padding:6px 0">
+              <i data-feather="{% if item.item_type == 'fixed' %}anchor{% elif item.item_type == 'portable' %}tool{% else %}layers{% endif %}" style="width:13px;height:13px"></i>
+              {{ item.get_item_type_display }}
+            </td>
+          </tr>
+          {% if item.item_type == 'consumable' %}
+          <tr>
+            <td style="padding:6px 0;color:#6c757d">Stock</td>
+            <td style="padding:6px 0;font-weight:700;color:{% if item.quantity <= item.min_quantity %}#dc3545{% else %}#198754{% endif %}">
+              {{ item.quantity }} {{ item.unit }}
+              {% if item.quantity <= item.min_quantity %} <span style="font-size:11px">⚠ Low</span>{% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:#6c757d;width:45%">Min Quantity</td>
+            <td style="padding:6px 0;font-weight:500">{{ item.min_quantity }} {{ item.unit }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td style="padding:6px 0;color:#6c757d;width:45%">Quantity</td>
+            <td style="padding:6px 0;font-weight:500">{{ item.quantity }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td style="padding:6px 0;color:#6c757d;width:45%">Location</td>
+            <td style="padding:6px 0;font-weight:500">{{ item.location|default:"—" }}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:#6c757d">Condition</td>
+            <td style="padding:6px 0;font-weight:600;color:
+              {% if item.condition == 'good' %}#198754
+              {% elif item.condition == 'fair' %}#ffc107
+              {% elif item.condition == 'poor' %}#fd7e14
+              {% elif item.condition == 'damaged' %}#dc3545
+              {% else %}#6c757d{% endif %}">{{ item.get_condition_display }}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:#6c757d">Status</td>
+            <td style="padding:6px 0;font-weight:600;color:
+              {% if item.status == 'available' %}#198754
+              {% elif item.status == 'checked_out' %}#ffc107
+              {% elif item.status == 'maintenance' %}#fd7e14
+              {% else %}#6c757d{% endif %}">{{ item.get_status_display }}</td>
+          </tr>
+          {% if item.purchase_date %}
+          <tr>
+            <td style="padding:6px 0;color:#6c757d;width:45%">Purchased</td>
+            <td style="padding:6px 0;font-weight:500">{{ item.purchase_date }}</td>
+          </tr>
+          {% endif %}
+          {% if item.purchase_price %}
+          <tr>
+            <td style="padding:6px 0;color:#6c757d;width:45%">Price</td>
+            <td style="padding:6px 0;font-weight:500">LKR {{ item.purchase_price|floatformat:2 }}</td>
+          </tr>
+          {% endif %}
+          {% if item.description %}
+          <tr>
+            <td colspan="2" style="padding:8px 0 2px;color:#6c757d;font-size:12px">Description</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="font-size:13px">{{ item.description }}</td>
+          </tr>
+          {% endif %}
+          {% if item.notes %}
+          <tr>
+            <td colspan="2" style="padding:8px 0 2px;color:#6c757d;font-size:12px">Notes</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="font-size:13px;color:#6c757d">{{ item.notes }}</td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+    {# ── Quick Actions ── #}
+    {% if item.item_type == 'portable' and permissions|has_perm:"inventory.create" %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><h3><i data-feather="log-out" style="width:14px;height:14px;margin-right:6px"></i>Check Out Item</h3></div>
+      <div class="card-body">
+        {% if active_co %}
+        <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:12px">
+          <strong>Currently checked out</strong> by {{ active_co.checked_out_by.username }}<br>
+          <span class="text-muted">Since {{ active_co.checked_out_at|date:"Y-m-d" }}</span>
+        </div>
+        {% endif %}
+        <form method="POST" action="{% url 'inv_checkout_new' %}">
+          {% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <div class="form-group">
+            <label style="font-size:12px">Checked Out By</label>
+            <select name="checked_out_by" class="form-control">
+              {% for u in all_users %}
+              <option value="{{ u.id }}">{{ u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Purpose / Job</label>
+            <input type="text" name="purpose" class="form-control" placeholder="Off-site job description">
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Destination</label>
+            <input type="text" name="destination" class="form-control" placeholder="Site address / location">
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Expected Return</label>
+            <input type="date" name="expected_return" class="form-control">
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Authorized By</label>
+            <select name="authorized_by" class="form-control">
+              <option value="">— None —</option>
+              {% for u in all_users %}
+              <option value="{{ u.id }}">{{ u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Check Out</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if item.item_type == 'consumable' and permissions|has_perm:"inventory.edit" %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><h3><i data-feather="activity" style="width:14px;height:14px;margin-right:6px"></i>Record Transaction</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'inv_transaction_add' %}">
+          {% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <div class="form-group">
+            <label style="font-size:12px">Type</label>
+            <select name="transaction_type" class="form-control" id="txType" onchange="updateTxLabel()">
+              <option value="usage">Usage (deduct stock)</option>
+              <option value="restock">Restock (add stock)</option>
+              <option value="adjustment">Adjustment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px" id="qtyLabel">Quantity Used</label>
+            <input type="number" name="quantity" class="form-control" min="1" required placeholder="e.g. 5">
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Reference / PO#</label>
+            <input type="text" name="reference" class="form-control" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Notes</label>
+            <input type="text" name="notes" class="form-control" placeholder="Optional">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Record</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  {# ── Right: History ── #}
+  <div>
+    {% if item.item_type == 'portable' %}
+    <div class="card">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Checkout History</h3>
+        <span class="text-muted" style="font-size:13px">{{ history|length }} record{{ history|length|pluralize }}</span>
+      </div>
+      <div class="card-body p0">
+        {% if history %}
+        <table class="table">
+          <thead>
+            <tr><th>Checked Out</th><th>By</th><th>Purpose</th><th>Destination</th><th>Expected</th><th>Returned</th><th>Condition</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for co in history %}
+            <tr style="{% if not co.actual_return %}background:#fffbeb{% endif %}">
+              <td style="font-size:12px">{{ co.checked_out_at|date:"Y-m-d H:i" }}</td>
+              <td style="font-weight:600">{{ co.checked_out_by.username }}</td>
+              <td style="font-size:12px">{{ co.purpose|default:"—" }}</td>
+              <td style="font-size:12px">{{ co.destination|default:"—" }}</td>
+              <td style="font-size:12px;{% if not co.actual_return and co.expected_return and co.expected_return < today %}color:#dc3545{% endif %}">
+                {{ co.expected_return|default:"—" }}
+              </td>
+              <td>
+                {% if co.actual_return %}
+                <span style="color:#198754;font-size:12px">{{ co.actual_return }}</span>
+                {% else %}
+                <span style="background:#fff3cd;color:#664d03;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">OUT</span>
+                {% endif %}
+              </td>
+              <td style="font-size:12px">{{ co.get_returned_condition_display|default:"—" }}</td>
+              <td>
+                {% if not co.actual_return and permissions|has_perm:"inventory.edit" %}
+                <button onclick="openReturnModal({{ co.id }}, '{{ co.checked_out_by.username|escapejs }}')"
+                        class="btn btn-ghost" style="font-size:11px;padding:3px 8px;color:#198754">
+                  Return
+                </button>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i data-feather="log-out"></i><p>No checkout history yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% elif item.item_type == 'consumable' %}
+    <div class="card">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Transaction History</h3>
+        <span class="text-muted" style="font-size:13px">{{ history|length }} record{{ history|length|pluralize }}</span>
+      </div>
+      <div class="card-body p0">
+        {% if history %}
+        <table class="table">
+          <thead><tr><th>Date</th><th>Type</th><th>Change</th><th>Balance</th><th>By</th><th>Ref / Notes</th></tr></thead>
+          <tbody>
+            {% for tx in history %}
+            <tr>
+              <td style="font-size:12px">{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                <span class="badge badge-{% if tx.transaction_type == 'usage' %}danger{% elif tx.transaction_type == 'restock' %}success{% else %}secondary{% endif %}">{{ tx.transaction_type }}</span>
+              </td>
+              <td style="font-weight:700;color:{% if tx.quantity_change < 0 %}#dc3545{% else %}#198754{% endif %}">
+                {% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ item.unit }}
+              </td>
+              <td style="font-family:monospace">{{ tx.quantity_after }} {{ item.unit }}</td>
+              <td style="font-size:12px">{{ tx.performed_by.username|default:"—" }}</td>
+              <td style="font-size:12px;color:#6c757d">{{ tx.reference|default:"" }}{% if tx.reference and tx.notes %} · {% endif %}{{ tx.notes|default:"" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i data-feather="activity"></i><p>No transactions yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% else %}
+    {# Fixed items — just show a note #}
+    <div class="card">
+      <div class="card-body">
+        <div class="empty-state">
+          <i data-feather="anchor"></i>
+          <p style="color:#6c757d">Fixed assets do not have movement history.<br>Use Edit to update condition, location, or status.</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Return Modal ── #}
+<div id="return-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;max-width:90vw">
+    <div class="card-header"><h3>Return Item</h3></div>
+    <div class="card-body">
+      <p style="font-size:13px;color:#6c757d;margin-bottom:16px">Marking item as returned from <strong id="returnUser"></strong>.</p>
+      <form method="POST" id="returnForm">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Return Date</label>
+          <input type="date" name="actual_return" class="form-control" id="returnDate">
+        </div>
+        <div class="form-group">
+          <label>Condition on Return</label>
+          <select name="returned_condition" class="form-control">
+            <option value="">— Not assessed —</option>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+            <option value="damaged">Damaged</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Return Notes</label>
+          <textarea name="return_notes" class="form-control" rows="2" placeholder="Optional"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirm Return</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('return-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ── Delete Confirm Modal ── #}
+<div id="del-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:380px;max-width:90vw">
+    <div class="card-header"><h3 style="color:#dc3545">Delete Item</h3></div>
+    <div class="card-body">
+      <p>Are you sure you want to delete <strong>{{ item.item_id }} — {{ item.name }}</strong>? This cannot be undone.</p>
+      <form method="POST" action="{% url 'inv_item_delete' item.id %}">
+        {% csrf_token %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="background:#dc3545;border-color:#dc3545">Delete</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('del-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const INV_BASE = "/m/inventory";
+function openReturnModal(coId, user) {
+  document.getElementById('returnForm').action = INV_BASE + '/checkouts/' + coId + '/return/';
+  document.getElementById('returnUser').textContent = user;
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('returnDate').value = today;
+  document.getElementById('return-modal').style.display = 'flex';
+}
+function updateTxLabel() {
+  const t = document.getElementById('txType')?.value;
+  const labels = { usage: 'Quantity Used', restock: 'Quantity Added', adjustment: 'Quantity Change (use - for deduction)' };
+  const el = document.getElementById('qtyLabel');
+  if (el && labels[t]) el.textContent = labels[t];
+}
+</script>
+{% endblock %}

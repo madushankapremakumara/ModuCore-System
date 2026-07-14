@@ -1,0 +1,73 @@
+"""
+modules/inventory/views/categories.py
+"""
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.db import IntegrityError
+from django.db.models import Count
+
+from core.decorators import require_permission
+from modules.inventory.models import InvCategory
+
+
+@require_permission("inventory", "view")
+def categories(request):
+    cats = InvCategory.objects.annotate(item_count=Count("items")).order_by("name")
+    return render(request, "modules/inventory/categories.html", {
+        "categories": cats,
+    })
+
+
+@require_permission("inventory", "create")
+def category_add(request):
+    if request.method == "POST":
+        name   = request.POST.get("name", "").strip()
+        prefix = request.POST.get("prefix", "").strip().upper()
+        desc   = request.POST.get("description", "").strip()
+        if not name or not prefix:
+            messages.error(request, "Name and prefix are required.")
+        elif len(prefix) > 5:
+            messages.error(request, "Prefix must be 5 characters or fewer.")
+        else:
+            try:
+                InvCategory.objects.create(
+                    name=name, prefix=prefix, description=desc,
+                    created_by=request.user,
+                )
+                messages.success(request, f"Category '{name}' created.")
+            except IntegrityError as e:
+                messages.error(request, f"Error: {e}")
+    return redirect("inv_categories")
+
+
+@require_permission("inventory", "edit")
+def category_edit(request, cat_id):
+    cat = get_object_or_404(InvCategory, pk=cat_id)
+    if request.method == "POST":
+        name   = request.POST.get("name", "").strip()
+        prefix = request.POST.get("prefix", "").strip().upper()
+        desc   = request.POST.get("description", "").strip()
+        if not name or not prefix:
+            messages.error(request, "Name and prefix are required.")
+        else:
+            try:
+                cat.name        = name
+                cat.prefix      = prefix
+                cat.description = desc
+                cat.save()
+                messages.success(request, "Category updated.")
+            except IntegrityError as e:
+                messages.error(request, f"Error: {e}")
+    return redirect("inv_categories")
+
+
+@require_permission("inventory", "delete")
+def category_delete(request, cat_id):
+    cat = get_object_or_404(InvCategory, pk=cat_id)
+    try:
+        name = cat.name
+        cat.delete()
+        messages.success(request, f"Category '{name}' deleted.")
+    except Exception as e:
+        messages.error(request, f"Cannot delete: {e}")
+    return redirect("inv_categories")

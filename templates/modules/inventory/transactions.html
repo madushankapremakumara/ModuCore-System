@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Stock Transactions{% endblock %}
+{% block page_title %}Consumable Transactions{% endblock %}
+
+{% block topbar_actions %}
+  {% if permissions|has_perm:"inventory.edit" %}
+  <button onclick="document.getElementById('tx-modal').style.display='flex'" class="btn btn-primary">
+    <i data-feather="plus"></i> Record Transaction
+  </button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+
+{# ── Filters ── #}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-body" style="padding:12px 20px">
+    <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="margin:0;min-width:200px">
+        <label style="font-size:12px;font-weight:600">Item</label>
+        <select name="item" class="form-control" style="height:36px">
+          <option value="">All Consumables</option>
+          {% for it in consumables %}
+          <option value="{{ it.id }}" {% if item_filter == it.id %}selected{% endif %}>
+            {{ it.item_id }} — {{ it.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;min-width:150px">
+        <label style="font-size:12px;font-weight:600">Type</label>
+        <select name="type" class="form-control" style="height:36px">
+          <option value="">All Types</option>
+          <option value="usage"      {% if type_filter == 'usage'      %}selected{% endif %}>Usage</option>
+          <option value="restock"    {% if type_filter == 'restock'    %}selected{% endif %}>Restock</option>
+          <option value="adjustment" {% if type_filter == 'adjustment' %}selected{% endif %}>Adjustment</option>
+          <option value="initial"    {% if type_filter == 'initial'    %}selected{% endif %}>Initial</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height:36px">Filter</button>
+      <a href="{% url 'inv_transactions' %}" class="btn btn-ghost" style="height:36px">Clear</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p0">
+    {% if transactions %}
+    <table class="table">
+      <thead>
+        <tr><th>Date</th><th>Item</th><th>Type</th><th>Change</th><th>Balance After</th><th>By</th><th>Reference</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td style="font-size:12px;white-space:nowrap">{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            <a href="{% url 'inv_item_detail' tx.item.id %}"
+               style="font-family:monospace;font-weight:700;font-size:13px">{{ tx.item.item_id }}</a>
+            <br><span class="text-muted" style="font-size:11px">{{ tx.item.name }}</span>
+          </td>
+          <td>
+            <span class="badge badge-{% if tx.transaction_type == 'usage' %}danger{% elif tx.transaction_type == 'restock' %}success{% else %}secondary{% endif %}">{{ tx.transaction_type }}</span>
+          </td>
+          <td style="font-weight:700;color:{% if tx.quantity_change < 0 %}#dc3545{% else %}#198754{% endif %}">
+            {% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}
+          </td>
+          <td style="font-family:monospace">{{ tx.quantity_after }} {{ tx.item.unit }}</td>
+          <td style="font-size:12px">{{ tx.performed_by.username|default:"—" }}</td>
+          <td style="font-size:12px;color:#6c757d">{{ tx.reference|default:"—" }}</td>
+          <td style="font-size:12px;color:#6c757d">{{ tx.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="padding:10px 20px;font-size:13px;color:#6c757d;border-top:1px solid var(--color-border)">
+      Showing {{ transactions|length }} most recent records
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="activity"></i>
+      <p>No transactions found.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── New Transaction Modal ── #}
+<div id="tx-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:440px;max-width:90vw">
+    <div class="card-header"><h3>Record Transaction</h3></div>
+    <div class="card-body">
+      <form method="POST" action="{% url 'inv_transaction_add' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Item <span style="color:#dc3545">*</span></label>
+          <select name="item_id" class="form-control" required>
+            <option value="">— Select consumable —</option>
+            {% for it in consumables %}
+            <option value="{{ it.id }}" {% if item_filter == it.id %}selected{% endif %}>
+              {{ it.item_id }} — {{ it.name }} ({{ it.quantity }} {{ it.unit }} in stock)
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transaction Type <span style="color:#dc3545">*</span></label>
+          <select name="transaction_type" class="form-control" required id="modalTxType" onchange="updateModalLabel()">
+            <option value="usage">Usage — deduct from stock</option>
+            <option value="restock">Restock — add to stock</option>
+            <option value="adjustment">Adjustment — manual correction</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="modalQtyLabel">Quantity Used <span style="color:#dc3545">*</span></label>
+          <input type="number" name="quantity" class="form-control" required min="1" placeholder="e.g. 10">
+          <small class="text-muted" id="modalQtyHint">Enter positive number — direction applied by type.</small>
+        </div>
+        <div class="form-group">
+          <label>Reference / PO Number</label>
+          <input type="text" name="reference" class="form-control" placeholder="e.g. PO-2024-001">
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Optional notes"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Record</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('tx-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateModalLabel() {
+  const t = document.getElementById('modalTxType')?.value;
+  const labels = {
+    usage: ['Quantity Used', 'Stock will be reduced by this amount.'],
+    restock: ['Quantity Added', 'Stock will be increased by this amount.'],
+    adjustment: ['Quantity Change', 'Use a positive number; the server applies direction for adjustments.'],
+  };
+  const el = document.getElementById('modalQtyLabel');
+  const hint = document.getElementById('modalQtyHint');
+  if (el && labels[t]) { el.childNodes[0].textContent = labels[t][0]; }
+  if (hint && labels[t]) hint.textContent = labels[t][1];
+}
+</script>
+{% endblock %}

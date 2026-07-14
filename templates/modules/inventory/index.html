@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Office Inventory{% endblock %}
+{% block page_title %}Office Inventory{% endblock %}
+
+{% block topbar_actions %}
+  {% if permissions|has_perm:"inventory.create" %}
+  <a href="{% url 'inv_item_add' %}" class="btn btn-primary">
+    <i data-feather="plus"></i> Add Item
+  </a>
+  {% endif %}
+  <a href="{% url 'inv_items' %}" class="btn btn-ghost">
+    <i data-feather="list"></i> All Items
+  </a>
+{% endblock %}
+
+{% block content %}
+
+{# ── Summary Cards ── #}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px">
+
+  <div class="card" style="margin:0">
+    <div class="card-body" style="text-align:center;padding:20px">
+      <div style="font-size:32px;font-weight:700;color:var(--color-primary)">{{ stats.total_items }}</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px">Total Active Items</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0">
+    <div class="card-body" style="text-align:center;padding:20px">
+      <div style="font-size:32px;font-weight:700;color:#6c757d">{{ stats.by_type.fixed|default:0 }}</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px"><i data-feather="anchor" style="width:14px;height:14px"></i> Fixed Assets</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0">
+    <div class="card-body" style="text-align:center;padding:20px">
+      <div style="font-size:32px;font-weight:700;color:#0d6efd">{{ stats.by_type.portable|default:0 }}</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px"><i data-feather="tool" style="width:14px;height:14px"></i> Portable Items</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0">
+    <div class="card-body" style="text-align:center;padding:20px">
+      <div style="font-size:32px;font-weight:700;color:#198754">{{ stats.by_type.consumable|default:0 }}</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px"><i data-feather="layers" style="width:14px;height:14px"></i> Consumable Types</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0;border-color:{% if stats.active_checkouts > 0 %}#ffc107{% else %}var(--color-border){% endif %}">
+    <div class="card-body" style="text-align:center;padding:20px">
+      <div style="font-size:32px;font-weight:700;color:#ffc107">{{ stats.active_checkouts }}</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px"><i data-feather="log-out" style="width:14px;height:14px"></i> Items Out</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0;border-color:{% if stats.low_stock_count > 0 %}#dc3545{% else %}var(--color-border){% endif %}">
+    <div class="card-body" style="text-align:center;padding:20px">
+      <div style="font-size:32px;font-weight:700;color:#dc3545">{{ stats.low_stock_count }}</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px"><i data-feather="alert-triangle" style="width:14px;height:14px"></i> Low Stock</div>
+    </div>
+  </div>
+
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+  {# ── Overdue Checkouts ── #}
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h3><i data-feather="alert-circle" style="width:16px;height:16px;color:#dc3545;margin-right:6px"></i>Overdue Returns</h3>
+      <a href="{% url 'inv_checkouts' %}" class="btn btn-ghost" style="font-size:12px">View all</a>
+    </div>
+    <div class="card-body p0">
+      {% if overdue %}
+      <table class="table">
+        <thead><tr><th>Item</th><th>Checked out by</th><th>Due</th></tr></thead>
+        <tbody>
+          {% for co in overdue %}
+          <tr>
+            <td><strong>{{ co.item.item_id }}</strong><br><span class="text-muted" style="font-size:12px">{{ co.item.name }}</span></td>
+            <td>{{ co.checked_out_by.username }}</td>
+            <td style="color:#dc3545;font-weight:600">{{ co.expected_return }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i data-feather="check-circle" style="color:#198754"></i><p>No overdue returns.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Low Stock Alerts ── #}
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h3><i data-feather="alert-triangle" style="width:16px;height:16px;color:#ffc107;margin-right:6px"></i>Low Stock</h3>
+      <a href="{% url 'inv_items' %}?type=consumable" class="btn btn-ghost" style="font-size:12px">View all</a>
+    </div>
+    <div class="card-body p0">
+      {% if low_stock %}
+      <table class="table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Min</th></tr></thead>
+        <tbody>
+          {% for it in low_stock %}
+          <tr>
+            <td>
+              <a href="{% url 'inv_item_detail' it.id %}" style="font-weight:600">{{ it.item_id }}</a>
+              <br><span class="text-muted" style="font-size:12px">{{ it.name }}</span>
+            </td>
+            <td style="color:{% if it.quantity == 0 %}#dc3545{% else %}#fd7e14{% endif %};font-weight:700">{{ it.quantity }} {{ it.unit }}</td>
+            <td class="text-muted">{{ it.min_quantity }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i data-feather="check-circle" style="color:#198754"></i><p>All consumables are sufficiently stocked.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Active Checkouts ── #}
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h3><i data-feather="log-out" style="width:16px;height:16px;margin-right:6px"></i>Currently Out</h3>
+      <a href="{% url 'inv_checkouts' %}" class="btn btn-ghost" style="font-size:12px">Manage</a>
+    </div>
+    <div class="card-body p0">
+      {% if active_checkouts %}
+      <table class="table">
+        <thead><tr><th>Item</th><th>By</th><th>Expected</th></tr></thead>
+        <tbody>
+          {% for co in active_checkouts %}
+          <tr>
+            <td><strong>{{ co.item.item_id }}</strong> — {{ co.item.name }}</td>
+            <td>{{ co.checked_out_by.username }}</td>
+            <td class="text-muted" style="font-size:12px">{{ co.expected_return|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i data-feather="inbox"></i><p>No items currently checked out.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Recent Transactions ── #}
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h3><i data-feather="activity" style="width:16px;height:16px;margin-right:6px"></i>Recent Transactions</h3>
+      <a href="{% url 'inv_transactions' %}" class="btn btn-ghost" style="font-size:12px">View all</a>
+    </div>
+    <div class="card-body p0">
+      {% if recent_tx %}
+      <table class="table">
+        <thead><tr><th>Item</th><th>Change</th><th>Type</th><th>By</th></tr></thead>
+        <tbody>
+          {% for tx in recent_tx %}
+          <tr>
+            <td><strong>{{ tx.item.item_id }}</strong></td>
+            <td style="font-weight:700;color:{% if tx.quantity_change < 0 %}#dc3545{% else %}#198754{% endif %}">
+              {% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}
+            </td>
+            <td><span class="badge badge-{% if tx.transaction_type == 'usage' %}danger{% elif tx.transaction_type == 'restock' %}success{% else %}secondary{% endif %}">{{ tx.transaction_type }}</span></td>
+            <td class="text-muted" style="font-size:12px">{{ tx.performed_by.username|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i data-feather="inbox"></i><p>No transactions yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

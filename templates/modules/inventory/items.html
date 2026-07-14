@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Inventory Items{% endblock %}
+{% block page_title %}Inventory Items{% endblock %}
+
+{% block topbar_actions %}
+  {% if permissions|has_perm:"inventory.create" %}
+  <a href="{% url 'inv_item_add' %}" class="btn btn-primary">
+    <i data-feather="plus"></i> Add Item
+  </a>
+  {% endif %}
+  <a href="{% url 'inv_categories' %}" class="btn btn-ghost">
+    <i data-feather="tag"></i> Categories
+  </a>
+{% endblock %}
+
+{% block content %}
+
+{# ── Filters ── #}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-body" style="padding:12px 20px">
+    <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="margin:0;min-width:160px">
+        <label style="font-size:12px;font-weight:600">Category</label>
+        <select name="category" class="form-control" style="height:36px">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+          <option value="{{ c.id }}" {% if cat_filter == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;min-width:140px">
+        <label style="font-size:12px;font-weight:600">Type</label>
+        <select name="type" class="form-control" style="height:36px">
+          <option value="">All Types</option>
+          <option value="fixed"      {% if type_filter == 'fixed'      %}selected{% endif %}>Fixed</option>
+          <option value="portable"   {% if type_filter == 'portable'   %}selected{% endif %}>Portable</option>
+          <option value="consumable" {% if type_filter == 'consumable' %}selected{% endif %}>Consumable</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;min-width:140px">
+        <label style="font-size:12px;font-weight:600">Status</label>
+        <select name="status" class="form-control" style="height:36px">
+          <option value="">All Statuses</option>
+          <option value="available"   {% if stat_filter == 'available'   %}selected{% endif %}>Available</option>
+          <option value="checked_out" {% if stat_filter == 'checked_out' %}selected{% endif %}>Checked Out</option>
+          <option value="maintenance" {% if stat_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+          <option value="retired"     {% if stat_filter == 'retired'     %}selected{% endif %}>Retired</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height:36px">Filter</button>
+      <a href="{% url 'inv_items' %}" class="btn btn-ghost" style="height:36px">Clear</a>
+    </form>
+  </div>
+</div>
+
+{# ── Items Table ── #}
+<div class="card">
+  <div class="card-body p0">
+    {% if items %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Item ID</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Qty / Location</th>
+          <th>Condition</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td style="font-family:monospace;font-weight:600;font-size:13px">{{ it.item_id }}</td>
+          <td>{{ it.name }}</td>
+          <td><span style="font-size:12px;background:#f1f3f5;padding:2px 8px;border-radius:4px">{{ it.category.name }}</span></td>
+          <td>
+            {% if it.item_type == 'fixed' %}
+              <span style="color:#6c757d;font-size:12px;font-weight:600"><i data-feather="anchor" style="width:12px;height:12px"></i> Fixed</span>
+            {% elif it.item_type == 'portable' %}
+              <span style="color:#0d6efd;font-size:12px;font-weight:600"><i data-feather="tool" style="width:12px;height:12px"></i> Portable</span>
+            {% else %}
+              <span style="color:#198754;font-size:12px;font-weight:600"><i data-feather="layers" style="width:12px;height:12px"></i> Consumable</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if it.item_type == 'consumable' %}
+              <span style="font-weight:700;color:{% if it.quantity <= it.min_quantity %}#dc3545{% else %}inherit{% endif %}">
+                {{ it.quantity }} {{ it.unit }}
+              </span>
+              {% if it.quantity <= it.min_quantity %}<span style="font-size:11px;color:#dc3545"> ⚠ low</span>{% endif %}
+            {% else %}
+              <span class="text-muted" style="font-size:13px">{{ it.location|default:"—" }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span style="color:
+              {% if it.condition == 'good' %}#198754
+              {% elif it.condition == 'fair' %}#ffc107
+              {% elif it.condition == 'poor' %}#fd7e14
+              {% elif it.condition == 'damaged' %}#dc3545
+              {% else %}#6c757d{% endif %};font-size:12px;font-weight:600">{{ it.get_condition_display }}</span>
+          </td>
+          <td>
+            <span style="font-size:12px;font-weight:600;color:
+              {% if it.status == 'available' %}#198754
+              {% elif it.status == 'checked_out' %}#ffc107
+              {% elif it.status == 'maintenance' %}#fd7e14
+              {% else %}#6c757d{% endif %}">
+              {{ it.get_status_display }}
+            </span>
+          </td>
+          <td>
+            <a href="{% url 'inv_item_detail' it.id %}" class="btn btn-ghost" style="font-size:12px;padding:4px 10px">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="padding:12px 20px;font-size:13px;color:#6c757d;border-top:1px solid var(--color-border)">
+      {{ items|length }} item{{ items|length|pluralize }}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="package"></i>
+      <p>No items found. {% if cat_filter or type_filter or stat_filter %}<a href="{% url 'inv_items' %}">Clear filters</a>{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

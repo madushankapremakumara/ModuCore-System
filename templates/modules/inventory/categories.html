@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Item Categories{% endblock %}
+{% block page_title %}Item Categories{% endblock %}
+
+{% block topbar_actions %}
+  {% if permissions|has_perm:"inventory.create" %}
+  <button onclick="document.getElementById('add-cat-modal').style.display='flex'" class="btn btn-primary">
+    <i data-feather="plus"></i> New Category
+  </button>
+  {% endif %}
+  <a href="{% url 'inv_items' %}" class="btn btn-ghost">
+    <i data-feather="arrow-left"></i> Items
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    {% if categories %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Prefix</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Items</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td style="font-family:monospace;font-weight:700;font-size:15px;color:var(--color-primary)">{{ c.prefix }}</td>
+          <td style="font-weight:600">{{ c.name }}</td>
+          <td class="text-muted" style="font-size:13px">{{ c.description|default:"—" }}</td>
+          <td>
+            <a href="{% url 'inv_items' %}?category={{ c.id }}"
+               style="font-weight:600;text-decoration:none">{{ c.item_count }}</a>
+          </td>
+          <td style="text-align:right">
+            {% if permissions|has_perm:"inventory.edit" %}
+            <button onclick="openEdit({{ c.id }}, '{{ c.name|escapejs }}', '{{ c.prefix|escapejs }}', '{{ c.description|default:''|escapejs }}')"
+                    class="btn btn-ghost" style="font-size:12px;padding:4px 10px">Edit</button>
+            {% endif %}
+            {% if permissions|has_perm:"inventory.delete" %}
+            <button onclick="openDelete({{ c.id }}, '{{ c.name|escapejs }}', {{ c.item_count }})"
+                    class="btn btn-ghost" style="font-size:12px;padding:4px 10px;color:#dc3545">Delete</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i data-feather="tag"></i>
+      <p>No categories yet. Create one to start adding items.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="margin-top:16px;padding:12px 16px;background:#f8f9fa;border-radius:8px;font-size:13px;color:#6c757d">
+  <strong>How item IDs are built:</strong> &nbsp;
+  <code style="background:#e9ecef;padding:2px 6px;border-radius:4px">{PREFIX}-{TYPE}-{SEQ}</code>
+  &nbsp; e.g. &nbsp;
+  <code style="background:#e9ecef;padding:2px 6px;border-radius:4px">FRN-FXD-001</code> &nbsp; (Furniture · Fixed · #1) &nbsp;|&nbsp;
+  <code style="background:#e9ecef;padding:2px 6px;border-radius:4px">STN-CSM-003</code> &nbsp; (Stationery · Consumable · #3)
+</div>
+
+{# ── Add Modal ── #}
+<div id="add-cat-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;max-width:90vw">
+    <div class="card-header"><h3>New Category</h3></div>
+    <div class="card-body">
+      <form method="POST" action="{% url 'inv_category_add' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Category Name <span style="color:#dc3545">*</span></label>
+          <input type="text" name="name" class="form-control" required autofocus placeholder="e.g. Furniture">
+        </div>
+        <div class="form-group">
+          <label>Prefix <span style="color:#dc3545">*</span></label>
+          <input type="text" name="prefix" class="form-control" required maxlength="5"
+                 placeholder="e.g. FRN" style="text-transform:uppercase;font-family:monospace"
+                 oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'')">
+          <small class="text-muted">2–5 uppercase letters. Used in item IDs — cannot be changed once items exist.</small>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" name="description" class="form-control" placeholder="Optional">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('add-cat-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ── Edit Modal ── #}
+<div id="edit-cat-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;max-width:90vw">
+    <div class="card-header"><h3>Edit Category</h3></div>
+    <div class="card-body">
+      <form method="POST" id="editCatForm">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Category Name <span style="color:#dc3545">*</span></label>
+          <input type="text" name="name" id="editName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Prefix <span style="color:#dc3545">*</span></label>
+          <input type="text" name="prefix" id="editPrefix" class="form-control" required maxlength="5"
+                 style="text-transform:uppercase;font-family:monospace"
+                 oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'')">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" name="description" id="editDesc" class="form-control">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('edit-cat-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ── Delete Modal ── #}
+<div id="del-cat-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:380px;max-width:90vw">
+    <div class="card-header"><h3 style="color:#dc3545">Delete Category</h3></div>
+    <div class="card-body">
+      <p id="delCatMsg"></p>
+      <form method="POST" id="delCatForm">
+        {% csrf_token %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="background:#dc3545;border-color:#dc3545">Delete</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('del-cat-modal').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const INV_BASE = "/m/inventory";
+function openEdit(id, name, prefix, desc) {
+  document.getElementById('editCatForm').action = INV_BASE + '/categories/' + id + '/edit/';
+  document.getElementById('editName').value = name;
+  document.getElementById('editPrefix').value = prefix;
+  document.getElementById('editDesc').value = desc;
+  document.getElementById('edit-cat-modal').style.display = 'flex';
+}
+function openDelete(id, name, count) {
+  document.getElementById('delCatForm').action = INV_BASE + '/categories/' + id + '/delete/';
+  document.getElementById('delCatMsg').innerHTML =
+    count > 0
+      ? `<strong style="color:#dc3545">Warning:</strong> "${name}" has ${count} item(s). Deleting it may cause errors. Are you sure?`
+      : `Delete category "<strong>${name}</strong>"? This cannot be undone.`;
+  document.getElementById('del-cat-modal').style.display = 'flex';
+}
+</script>
+{% endblock %}
