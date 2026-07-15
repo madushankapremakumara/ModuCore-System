@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ invoice.invoice_no }} — Invoice</title>
+<title>{{ invoice.invoice_no }} &mdash; Invoice</title>
 <style>
 /* ╔══════════════════════════════════════════════════════════════╗
    ║  DEVELOPER-CUSTOMIZABLE INVOICE TEMPLATE                    ║
@@ -20,7 +20,7 @@
   --border:       #e2e8f0;
   --bg:           #ffffff;
 
-  /* Paper size — change to A4 / Letter etc.                     */
+  /* Paper size &mdash; change to A4 / Letter etc.                     */
   --page-width:   794px;
 }
 
@@ -148,7 +148,7 @@ body {
 
 <!-- Toolbar (no-print) -->
 <div class="toolbar">
-  <span>{{ invoice.invoice_no }} — {{ sale.name }}</span>
+  <span>{{ invoice.invoice_no }} &mdash; {{ sale.name }}</span>
   <span class="status-badge s-{{ invoice.status }}">
     {% if invoice.status == 'approved' %}✅ Approved{% elif invoice.status == 'pending' %}⏳ Pending{% else %}❌ Rejected{% endif %}
   </span>
@@ -203,7 +203,7 @@ body {
       {% if sale.item_type %}<p>Type: {{ sale.item_type }}</p>{% endif %}
       {% if sale.description %}<p>{{ sale.description }}</p>{% endif %}
       {% if sale.production_module_no %}<p>Module: {{ sale.production_module_no }}</p>{% endif %}
-      <p style="margin-top:6px;">Sales Agent: <strong>{{ sale.assigned_to.username|default:'—' }}</strong></p>
+      <p style="margin-top:6px;">Sales Agent: <strong>{{ sale.assigned_to.username|default:'&mdash;' }}</strong></p>
     </div>
   </div>
 
@@ -235,8 +235,8 @@ body {
       <tr>
         <td>1</td>
         <td>{{ sale.name }}{% if sale.description %}<br><span style="font-size:11px;color:#94a3b8;">{{ sale.description }}</span>{% endif %}</td>
-        <td style="text-align:right;">—</td>
-        <td style="text-align:right;">—</td>
+        <td style="text-align:right;">&mdash;</td>
+        <td style="text-align:right;">&mdash;</td>
         <td>{{ currency }} {{ sale.total_amount|floatformat:2 }}</td>
       </tr>
       {% endif %}
@@ -315,10 +315,10 @@ body {
             {% if p.cheque_no %}Cheque #{{ p.cheque_no }}{% endif %}
             {% if p.reference %} &mdash; {{ p.reference }}{% endif %}
           {% else %}
-            {{ p.reference|default:"—" }}
+            {{ p.reference|default:"&mdash;" }}
           {% endif %}
         </td>
-        <td>{{ p.notes|default:'—' }}</td>
+        <td>{{ p.notes|default:'&mdash;' }}</td>
         <td>{{ currency }} {{ p.amount|floatformat:2 }}</td>
       </tr>
       {% endfor %}
@@ -345,7 +345,7 @@ body {
   </div>
   {% endif %}
 
-  <!-- ══ Footer — CUSTOMIZE notes/terms below ══ -->
+  <!-- ══ Footer &mdash; CUSTOMIZE notes/terms below ══ -->
   <div class="inv-footer">
     <div class="note">
       {% if invoice.invoice_type == 'proforma' %}

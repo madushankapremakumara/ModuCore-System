@@ -93,15 +93,31 @@ def payment_delete(request, sale_id, pid):
         if not sale:
             messages.error(request, "Sale not found.")
             return redirect("/m/sales_force/")
-        SfPayment.objects.filter(pk=pid, sale_id=sale_id).delete()
-        log_action(
-            user=request.user,
-            action="sales_force.payment.deleted",
-            target=f"Payment #{pid}",
-            detail=f"Payment #{pid} removed from Sale #{sale_id}",
-            ip_address=request.META.get("REMOTE_ADDR"),
-        )
-        messages.warning(request, "Payment removed.")
+        
+        # Get the payment before deletion to check if it affects Fully Paid status
+        payment = SfPayment.objects.filter(pk=pid, sale_id=sale_id).first()
+        if payment:
+            payment.delete()
+            
+            # Refresh sale amounts after payment deletion
+            updated = get_sale_with_amounts(sale_id, request.user)
+            if updated and updated.balance > 0 and updated.status and updated.status.name == "Fully Paid":
+                # Remove "Fully Paid" status since there's now a balance
+                pending_status = SfStatus.objects.filter(name="Pending").first()
+                if pending_status:
+                    updated.status = pending_status
+                    updated.save(update_fields=["status"])
+            
+            log_action(
+                user=request.user,
+                action="sales_force.payment.deleted",
+                target=f"Payment #{pid}",
+                detail=f"Payment #{pid} removed from Sale #{sale_id}",
+                ip_address=request.META.get("REMOTE_ADDR"),
+            )
+            messages.warning(request, "Payment removed.")
+        else:
+            messages.error(request, "Payment not found.")
     return redirect(f"/m/sales_force/sales/{sale_id}/")
 
 

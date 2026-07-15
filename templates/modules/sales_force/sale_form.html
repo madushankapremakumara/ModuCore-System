@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}{% if action == 'edit' %}Edit Sale{% else %}New Sale{% endif %} — Sales Force{% endblock %}
+{% block title %}{% if action == 'edit' %}Edit Sale{% else %}New Sale{% endif %} &mdash; Sales Force{% endblock %}
 
 {% block content %}
 <style>
@@ -120,7 +120,7 @@
   <div class="sf-form-hd">
     <i data-feather="{% if action == 'edit' %}edit-2{% else %}plus-circle{% endif %}"
        style="width:18px;height:18px;color:var(--c-blue);flex-shrink:0;"></i>
-    <h3>{% if action == 'edit' %}Edit — {{ sale.sale_ref }}{% else %}Create New Sale{% endif %}</h3>
+    <h3>{% if action == 'edit' %}Edit &mdash; {{ sale.sale_ref }}{% else %}Create New Sale{% endif %}</h3>
   </div>
 
   <form id="sf-form" method="post" enctype="multipart/form-data"
@@ -313,7 +313,7 @@
         <div class="sf-sec-lbl" style="margin-bottom:10px;"><i data-feather="circle" style="width:11px;height:11px;"></i> Status</div>
         <div class="sf-field" style="max-width:260px;">
           <select name="status_id">
-            <option value="">— No Status —</option>
+            <option value="">&mdash; No Status &mdash;</option>
             {% for st in statuses %}
             <option value="{{ st.id }}" {% if form.status_id|stringformat:'s' == st.id|stringformat:'s' %}selected{% endif %}>{{ st.name }}</option>
             {% endfor %}
