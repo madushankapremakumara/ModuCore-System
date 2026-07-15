@@ -1,1 +1,49 @@
-Nothing should be ignored based on the provided file changes. The modification of 'modules/sales_force/views/sales.py' is a source code file and does not require any new ignore rules. The current .gitignore is empty and no new rules are needed.
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+*.db
+*.pot
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment and local config
+.env
+.env.*
+local_settings.py
+
+# Test and coverage artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+
+# Django media and static output
+media/
+staticfiles/
+
+# Local database/storage folders
+db/
+static/production_images/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
