@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.utils import timezone
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.sales_force.models import SfInvoice, SfAdditionalCharge, SfPayment, CURRENCY
 from modules.sales_force.helpers import (
     is_manager, sf_unread, make_invoice,
@@ -159,6 +160,15 @@ def invoice_approve(request, inv_id):
             )
         except Exception:
             pass
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.invoice_approved",
+            target=f"invoice:{inv.invoice_no}",
+            detail=f"Approved invoice {inv.invoice_no} for sale {inv.sale_id}",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, f"Invoice {inv.invoice_no} approved.")
     return redirect("/m/sales_force/invoices/")
 
@@ -190,6 +200,15 @@ def invoice_reject(request, inv_id):
             )
         except Exception:
             pass
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.invoice_rejected",
+            target=f"invoice:{inv.invoice_no}",
+            detail=f"Rejected invoice {inv.invoice_no}. Reason: {reason or 'Not provided'}",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.warning(request, f"Invoice {inv.invoice_no} rejected.")
     return redirect("/m/sales_force/invoices/")
 
@@ -201,6 +220,15 @@ def invoice_delete(request, inv_id):
         inv_no  = inv.invoice_no
         sale_id = inv.sale_id
         return_to = request.POST.get("return_to", "")
+        # Log the action for audit trail before deletion
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.invoice_deleted",
+            target=f"invoice:{inv_no}",
+            detail=f"Deleted invoice {inv_no} for sale {sale_id}",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         inv.delete()
         messages.warning(request, f"Invoice {inv_no} permanently deleted.")
         if return_to == "sale":
