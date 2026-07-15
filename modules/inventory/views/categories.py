@@ -7,6 +7,7 @@ from django.db import IntegrityError
 from django.db.models import Count
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.inventory.models import InvCategory
 
 
@@ -34,6 +35,15 @@ def category_add(request):
                     name=name, prefix=prefix, description=desc,
                     created_by=request.user,
                 )
+                
+                # Log the category creation for audit purposes
+                log_action(
+                    request.user.id, request.user.username, "inventory.category.create",
+                    target=f"category:{name}",
+                    detail=f"Created category '{name}' with prefix '{prefix}'",
+                    ip=getattr(request, "client_ip", None)
+                )
+                
                 messages.success(request, f"Category '{name}' created.")
             except IntegrityError as e:
                 messages.error(request, f"Error: {e}")
@@ -51,10 +61,20 @@ def category_edit(request, cat_id):
             messages.error(request, "Name and prefix are required.")
         else:
             try:
+                old_name = cat.name
                 cat.name        = name
                 cat.prefix      = prefix
                 cat.description = desc
                 cat.save()
+                
+                # Log the category edit for audit purposes
+                log_action(
+                    request.user.id, request.user.username, "inventory.category.edit",
+                    target=f"category:{cat_id}",
+                    detail=f"Updated category from '{old_name}' to '{name}'",
+                    ip=getattr(request, "client_ip", None)
+                )
+                
                 messages.success(request, "Category updated.")
             except IntegrityError as e:
                 messages.error(request, f"Error: {e}")
@@ -67,6 +87,15 @@ def category_delete(request, cat_id):
     try:
         name = cat.name
         cat.delete()
+        
+        # Log the category deletion for audit purposes
+        log_action(
+            request.user.id, request.user.username, "inventory.category.delete",
+            target=f"category:{cat_id}",
+            detail=f"Deleted category '{name}'",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         messages.success(request, f"Category '{name}' deleted.")
     except Exception as e:
         messages.error(request, f"Cannot delete: {e}")
