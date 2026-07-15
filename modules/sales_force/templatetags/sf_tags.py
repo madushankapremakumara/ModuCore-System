@@ -3,7 +3,6 @@ modules/sales_force/templatetags/sf_tags.py
 Template tags for the Sales Force module.
 """
 from django import template
-from django.contrib.humanize.templatetags.humanize import intcomma
 
 register = template.Library()
 

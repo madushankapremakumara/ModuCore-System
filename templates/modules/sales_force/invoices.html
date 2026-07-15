@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}Invoices — Sales Force{% endblock %}
+{% block title %}Invoices &mdash; Sales Force{% endblock %}
 {% block content %}
 <style>
 .sf-wrap{--c-card:#fff;--c-surf:#f8fafc;--c-text:#0f172a;--c-sub:#475569;--c-muted:#94a3b8;--c-border:#e2e8f0;--c-blue:#2563eb;--c-green:#16a34a;--c-red:#dc2626;--c-amber:#d97706;--c-purple:#7c3aed;}
@@ -118,11 +118,11 @@
             </a>
             <div style="font-size:11px;color:var(--c-muted);">{{ inv.sale.name }}</div>
           </td>
-          <td style="font-size:13px;">{{ inv.sale.customer.name|default:'—' }}</td>
+          <td style="font-size:13px;">{{ inv.sale.customer.name|default:'&mdash;' }}</td>
           {% if is_manager %}
-          <td style="font-size:12px;color:var(--c-sub);">{{ inv.requested_by.username|default:'—' }}</td>
+          <td style="font-size:12px;color:var(--c-sub);">{{ inv.requested_by.username|default:'&mdash;' }}</td>
           {% endif %}
-          <td style="font-size:12px;color:var(--c-muted);white-space:nowrap;">{{ inv.requested_at|date:"Y-m-d H:i"|default:"—" }}</td>
+          <td style="font-size:12px;color:var(--c-muted);white-space:nowrap;">{{ inv.requested_at|date:"Y-m-d H:i"|default:"&mdash;" }}</td>
           <td>
             {# Type badge #}
             {% if inv.invoice_type == 'proforma' %}

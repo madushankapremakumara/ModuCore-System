@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}Customers — Sales Force{% endblock %}
+{% block title %}Customers &mdash; Sales Force{% endblock %}
 
 {% block content %}
 <style>
@@ -92,15 +92,15 @@
               </div>
             </div>
           </td>
-          <td style="color:var(--c-text);">{{ c.company|default:'—' }}</td>
-          <td style="color:var(--c-text);">{{ c.phone|default:'—' }}</td>
-          <td style="font-size:12px;color:var(--c-text);">{{ c.email|default:'—' }}</td>
+          <td style="color:var(--c-text);">{{ c.company|default:'&mdash;' }}</td>
+          <td style="color:var(--c-text);">{{ c.phone|default:'&mdash;' }}</td>
+          <td style="font-size:12px;color:var(--c-text);">{{ c.email|default:'&mdash;' }}</td>
           <td>
             {% if c.sale_count > 0 %}
             <span class="sale-count">{{ c.sale_count }}</span>
             {% else %}<span style="color:var(--c-muted);">0</span>{% endif %}
           </td>
-          <td style="font-size:12px;color:var(--c-muted);">{{ c.created_at|date:"Y-m-d"|default:"—" }}</td>
+          <td style="font-size:12px;color:var(--c-muted);">{{ c.created_at|date:"Y-m-d"|default:"&mdash;" }}</td>
           <td>
             <div style="display:flex;gap:6px;">
               <a href="{% url 'sf_sale_add'  %}"

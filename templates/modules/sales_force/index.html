@@ -309,7 +309,7 @@
 
       <!-- Ref + status -->
       <div class="sc-top">
-        <span class="sc-ref">{{ sale.sale_ref|default:'—' }}</span>
+        <span class="sc-ref">{{ sale.sale_ref|default:'&mdash;' }}</span>
         {% if sale.status.name %}
         <span class="sc-badge sc-badge-top" style="background:{{ sale.status.color|default:'#e2e8f0' }};">
           {{ sale.status.name }}
@@ -393,7 +393,7 @@
             <circle cx="12" cy="7" r="4"/>
           </svg>
           {% if is_manager %}
-          <span>{{ sale.assigned_to.username|default:'—' }}</span>
+          <span>{{ sale.assigned_to.username|default:'&mdash;' }}</span>
           {% else %}
           <span>{{ pct|floatformat:1 }}% collected</span>
           {% endif %}
