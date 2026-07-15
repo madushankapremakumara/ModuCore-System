@@ -45,6 +45,16 @@ def create_announcement(request):
             verb="announcement.posted",
             link="/m/inter_com/announcements/",
         )
+        # Log the action for audit trail
+        from core.audit import log_action
+        log_action(
+            request.user.id,
+            request.user.username,
+            "inter_com.announcement_posted",
+            target="announcement",
+            detail=f"Posted announcement: {content[:100]}",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         return redirect("ic_announcement_list")
 
     return render(request, "modules/inter_com/announcement_create.html")
