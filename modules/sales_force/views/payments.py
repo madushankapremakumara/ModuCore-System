@@ -5,6 +5,7 @@ from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.sales_force.models import SfPayment, SfStatus, CURRENCY
 from modules.sales_force.helpers import get_sale_with_amounts
 
@@ -48,7 +49,7 @@ def payment_add(request, sale_id):
         messages.error(request, "Cheque number is required.")
         return redirect(f"/m/sales_force/sales/{sale_id}/")
 
-    SfPayment.objects.create(
+    payment = SfPayment.objects.create(
         sale_id        = sale_id,
         amount         = amount,
         payment_date   = pdate,
@@ -58,6 +59,14 @@ def payment_add(request, sale_id):
         reference      = reference,
         notes          = notes_val,
         recorded_by    = request.user,
+    )
+
+    log_action(
+        user=request.user,
+        action="sales_force.payment.created",
+        target=f"Payment #{payment.id}",
+        detail=f"Payment of {CURRENCY} {amount:,.2f} ({method}) recorded for Sale #{sale_id}",
+        ip_address=request.META.get("REMOTE_ADDR"),
     )
 
     # Refresh paid amount and auto-set "Fully Paid" status
@@ -85,6 +94,13 @@ def payment_delete(request, sale_id, pid):
             messages.error(request, "Sale not found.")
             return redirect("/m/sales_force/")
         SfPayment.objects.filter(pk=pid, sale_id=sale_id).delete()
+        log_action(
+            user=request.user,
+            action="sales_force.payment.deleted",
+            target=f"Payment #{pid}",
+            detail=f"Payment #{pid} removed from Sale #{sale_id}",
+            ip_address=request.META.get("REMOTE_ADDR"),
+        )
         messages.warning(request, "Payment removed.")
     return redirect(f"/m/sales_force/sales/{sale_id}/")
 
@@ -101,6 +117,13 @@ def note_add(request, sale_id):
             messages.error(request, "Note cannot be empty.")
         else:
             from modules.sales_force.models import SfSaleNote
-            SfSaleNote.objects.create(sale=sale, note=note_text, created_by=request.user)
+            note = SfSaleNote.objects.create(sale=sale, note=note_text, created_by=request.user)
+            log_action(
+                user=request.user,
+                action="sales_force.note.created",
+                target=f"Note #{note.id}",
+                detail=f"Note added to Sale #{sale_id}",
+                ip_address=request.META.get("REMOTE_ADDR"),
+            )
             messages.success(request, "Note added.")
     return redirect(f"/m/sales_force/sales/{sale_id}/")

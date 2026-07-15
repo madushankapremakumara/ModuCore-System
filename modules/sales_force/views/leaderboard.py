@@ -8,6 +8,7 @@ from django.db.models import Sum, Count
 from django.utils import timezone
 
 from core.decorators import require_permission
+from core.audit import log_action
 from core.models import User
 from modules.sales_force.models import SfLeaderboardMember, SfSale, CURRENCY
 from modules.sales_force.helpers import is_lb_admin, sf_unread
@@ -99,7 +100,14 @@ def leaderboard_member_add(request):
         if SfLeaderboardMember.objects.filter(user_id=user_id).exists():
             messages.warning(request, "That user is already on the leaderboard.")
             return redirect("/m/sales_force/leaderboard/")
-        SfLeaderboardMember.objects.create(user_id=user_id, added_by=request.user)
+        member = SfLeaderboardMember.objects.create(user_id=user_id, added_by=request.user)
+        log_action(
+            user=request.user,
+            action="sales_force.leaderboard_member.added",
+            target=f"Leaderboard Member #{member.id}",
+            detail=f"User #{user_id} added to leaderboard",
+            ip_address=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, "Executive added to leaderboard.")
     return redirect("/m/sales_force/leaderboard/")
 
@@ -108,5 +116,12 @@ def leaderboard_member_add(request):
 def leaderboard_member_remove(request, uid):
     if request.method == "POST":
         SfLeaderboardMember.objects.filter(user_id=uid).delete()
+        log_action(
+            user=request.user,
+            action="sales_force.leaderboard_member.removed",
+            target=f"Leaderboard Member User #{uid}",
+            detail=f"User #{uid} removed from leaderboard",
+            ip_address=request.META.get("REMOTE_ADDR"),
+        )
         messages.warning(request, "Executive removed from leaderboard.")
     return redirect("/m/sales_force/leaderboard/")
