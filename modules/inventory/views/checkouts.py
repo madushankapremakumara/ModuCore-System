@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.utils import timezone
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.inventory.models import InvItem, InvCheckout
 from modules.inventory.helpers import get_overdue_checkouts
 
@@ -53,7 +54,7 @@ def checkout_new(request):
         return redirect("inv_item_detail", item_id=item_id)
 
     try:
-        InvCheckout.objects.create(
+        co = InvCheckout.objects.create(
             item=item, quantity=qty, checked_out_by_id=checked_by,
             purpose=purpose, destination=destination,
             expected_return=exp_return, authorized_by_id=auth_by,
@@ -62,6 +63,15 @@ def checkout_new(request):
         if item.quantity <= qty:
             item.status = "checked_out"
             item.save(update_fields=["status", "updated_at"])
+        
+        # Log the checkout for audit purposes
+        log_action(
+            request.user.id, request.user.username, "inventory.checkout.create",
+            target=f"checkout:{co.id}",
+            detail=f"Checked out '{item.name}' (qty: {qty}) to user ID {checked_by}",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         messages.success(request, f"'{item.name}' checked out successfully.")
     except Exception as e:
         messages.error(request, f"Error: {e}")
@@ -91,6 +101,14 @@ def checkout_return(request, co_id):
         if returned_condition:
             item.condition = returned_condition
         item.save(update_fields=["status", "condition", "updated_at"])
+        
+        # Log the return for audit purposes
+        log_action(
+            request.user.id, request.user.username, "inventory.checkout.return",
+            target=f"checkout:{co.id}",
+            detail=f"Returned '{item.name}' (condition: {returned_condition or 'unchanged'})",
+            ip=getattr(request, "client_ip", None)
+        )
 
         messages.success(request, f"'{item.name}' marked as returned.")
     except Exception as e:
