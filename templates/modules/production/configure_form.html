@@ -155,6 +155,21 @@
   background: var(--pd-surf);
 }
 
+/* Greyed out style for inactive fields */
+.pd-table tbody tr.inactive-row {
+  opacity: 0.5;
+  background: #f8fafc;
+}
+.pd-table tbody tr.inactive-row td {
+  color: #94a3b8;
+}
+.pd-table tbody tr.inactive-row td strong {
+  color: #94a3b8 !important;
+}
+.pd-table tbody tr.inactive-row td code {
+  color: #94a3b8 !important;
+}
+
 .pd-badge {
   display: inline-flex;
   align-items: center;
@@ -467,7 +482,7 @@ select.form-control {
         </thead>
         <tbody>
           {% for field in fields %}
-          <tr>
+          <tr{% if not field.is_active %} class="inactive-row"{% endif %}>
             <td>{{ field.sort_order }}</td>
             <td><strong style="color:#0f172a;">{{ field.field_label }}</strong></td>
             <td><code style="color:#2563eb;">{{ field.field_name }}</code></td>
