@@ -1,43 +1,49 @@
-```
-# Compiled and build artifacts
-*.pyc
+# Python / Django
 __pycache__/
-
-# Dependencies
-.venv/
-venv/
-node_modules/
-
-# Logs and temp files
-*.log
-*.tmp
-*.swp
-
-# Environment
-.env
-.env.local
-*.env.*
-
-# Editors
-.vscode/
-.idea/
-
-# Coverage
-.coverage
-coverage/
-htmlcov/
-
-# Python specific
+*.py[cod]
 *.pyo
 *.pyd
-.Python
-*.so
+*.log
+*.sqlite3
+*.db
+*.pot
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment and local config
+.env
+.env.*
+local_settings.py
+
+# Test and coverage artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build / packaging
+build/
+dist/
 *.egg-info/
 
-# Distribution / packaging
-dist/
-build/
-*.egg
-*.tar.gz
-*.whl
-```
+# Django media and static output
+media/
+staticfiles/
+
+# Local database/storage folders
+db/
+static/production_images/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
