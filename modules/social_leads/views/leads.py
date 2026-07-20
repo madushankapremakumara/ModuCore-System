@@ -322,7 +322,6 @@ def update_lead(request, lead_id):
 
         # Notify newly assigned user if assignment changed
         if assigned_to_id != (old_assigned_to.id if old_assigned_to else None):
-            from core.notifications import notify_user
             from core.models import User
             new_assigned = User.objects.filter(pk=assigned_to_id).first()
             if new_assigned:
