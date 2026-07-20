@@ -161,11 +161,12 @@ def create_lead(request):
         )
 
         log_action(
-            user=request.user,
+            user_id=user.id,
+            username=user.username,
             action="social_leads.lead.created",
             target=f"Lead #{lead.id}",
             detail=f"Lead #{lead.id} created with mobile {mobile}",
-            ip_address=request.META.get("REMOTE_ADDR"),
+            ip=request.META.get("REMOTE_ADDR"),
         )
 
         # Notify the assigned user about the new lead
@@ -311,11 +312,12 @@ def update_lead(request, lead_id):
         lead.save()
 
         log_action(
-            user=request.user,
+            user_id=user.id,
+            username=user.username,
             action="social_leads.lead.updated",
             target=f"Lead #{lead.id}",
             detail=f"Lead #{lead.id} updated (status: {status}, assigned_to: {assigned_to_id})",
-            ip_address=request.META.get("REMOTE_ADDR"),
+            ip=request.META.get("REMOTE_ADDR"),
         )
 
         # Notify newly assigned user if assignment changed
@@ -384,11 +386,12 @@ def add_note(request, lead_id):
 
     note = SocialLeadsNote.objects.create(lead=lead, user=user, text=text)
     log_action(
-        user=request.user,
+        user_id=user.id,
+        username=user.username,
         action="social_leads.note.created",
         target=f"Note #{note.id}",
         detail=f"Note added to Lead #{lead.id}",
-        ip_address=request.META.get("REMOTE_ADDR"),
+        ip=request.META.get("REMOTE_ADDR"),
     )
     notify_user(
         request.user,
@@ -429,11 +432,12 @@ def delete_lead(request, lead_id):
 
     lead.delete()
     log_action(
-        user=request.user,
+        user_id=user.id,
+        username=user.username,
         action="social_leads.lead.deleted",
         target=f"Lead #{lead_id}",
         detail=f"Lead #{lead_id} deleted",
-        ip_address=request.META.get("REMOTE_ADDR"),
+        ip=request.META.get("REMOTE_ADDR"),
     )
     notify_user(
         request.user,
@@ -490,11 +494,12 @@ def team_add(request):
                 user_id = int(user_id_str)
                 if add_team_member(user_id):
                     log_action(
-                        user=request.user,
+                        user_id=user.id,
+                        username=user.username,
                         action="social_leads.team_member.added",
                         target=f"Team Member User #{user_id}",
                         detail=f"User #{user_id} added to sales team",
-                        ip_address=request.META.get("REMOTE_ADDR"),
+                        ip=request.META.get("REMOTE_ADDR"),
                     )
                     notify_user(
                         request.user,
@@ -540,11 +545,12 @@ def team_remove(request):
                 user_id = int(user_id_str)
                 remove_team_member(user_id)
                 log_action(
-                    user=request.user,
+                    user_id=user.id,
+                    username=user.username,
                     action="social_leads.team_member.removed",
                     target=f"Team Member User #{user_id}",
                     detail=f"User #{user_id} removed from sales team",
-                    ip_address=request.META.get("REMOTE_ADDR"),
+                    ip=request.META.get("REMOTE_ADDR"),
                 )
                 notify_user(
                     request.user,
