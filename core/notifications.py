@@ -32,6 +32,8 @@ Usage from a module:
                 link=f"/m/sales_force/sales/{sale.id}/")
 """
 from __future__ import annotations
+from datetime import timedelta
+from django.utils import timezone
 
 
 def notify_user(
@@ -123,6 +125,42 @@ def recent_for_user(user, limit: int = 20):
         return list(Notification.objects.filter(user=user)[:limit])
     except Exception:
         return []
+
+
+def recent_48h_for_user(user, limit: int = 20):
+    """Notifications from the past 48 hours for the bell icon."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return []
+    try:
+        from core.models import Notification
+        cutoff = timezone.now() - timedelta(hours=48)
+        return list(Notification.objects.filter(user=user, created_at__gte=cutoff)[:limit])
+    except Exception:
+        return []
+
+
+def last_7days_for_user(user, limit: int = 100):
+    """Notifications from the past 7 days for the dedicated notifications page."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return []
+    try:
+        from core.models import Notification
+        cutoff = timezone.now() - timedelta(days=7)
+        return list(Notification.objects.filter(user=user, created_at__gte=cutoff)[:limit])
+    except Exception:
+        return []
+
+
+def unread_count_48h(user) -> int:
+    """Count of unread notifications from the past 48 hours."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return 0
+    try:
+        from core.models import Notification
+        cutoff = timezone.now() - timedelta(hours=48)
+        return Notification.objects.filter(user=user, is_read=False, created_at__gte=cutoff).count()
+    except Exception:
+        return 0
 
 
 def mark_read(user, notification_id) -> bool:
