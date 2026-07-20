@@ -48,6 +48,10 @@
     </a>
     {% endif %}
 
+    <a href="/notifications/" class="nav-item {% if request.path == '/notifications/' %}active{% endif %}">
+      <i data-feather="bell"></i><span>Notifications</span>
+    </a>
+
     {% if current_user.role_name == 'super_admin' %}
     <a href="/admin/modules/" class="nav-item {% if '/admin/modules' in request.path %}active{% endif %}">
       <i data-feather="grid"></i><span>Modules</span>
