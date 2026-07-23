@@ -27,5 +27,7 @@ urlpatterns = [
 
     # ── Transactions ──────────────────────────────────────────────────────────
     path("transactions/",                       transactions.transactions,     name="inv_transactions"),
-    path("transactions/add/",                   transactions.transaction_add,  name="inv_transaction_add"),
+    path("transactions/add/",                   transactions.transaction_add,  name="inv_transaction_add")
+    ,
+    
 ]
