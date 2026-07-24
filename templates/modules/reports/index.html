@@ -380,5 +380,12 @@ if (typeof Chart !== 'undefined') {
   });
   {% endif %}
 }
+
+/* Initialize feather icons after DOM is ready */
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof feather !== 'undefined') {
+    feather.replace();
+  }
+});
 </script>
 {% endblock %}

@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load static %}
+{% load moducore_tags %}
 {% block title %}Inventory Report{% endblock %}
 {% block page_title %}Inventory - Detailed Report{% endblock %}
 
@@ -232,5 +234,12 @@ if (typeof Chart !== 'undefined') {
   });
   {% endif %}
 }
+
+/* Initialize feather icons after DOM is ready */
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof feather !== 'undefined') {
+    feather.replace();
+  }
+});
 </script>
 {% endblock %}

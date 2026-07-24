@@ -1,13 +1,46 @@
-```gitignore
-# Compiled Python files
+```
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+*.log
+*.pot
 *.pyc
 __pycache__/
+media/
+staticfiles/
 
-# Database files
-*.db
-
-# Environment files
+# Environment
 .env
 .env.local
-*.env.*
+.env.*
+
+# Dependencies
+venv/
+.venv/
+.envrc
+.env.backup
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+.coverage
+coverage/
+htmlcov/
+
+# Build
+dist/
+build/
+*.egg-info/
 ```
