@@ -98,7 +98,7 @@
               <td>{{ item.assigned_to__username }}</td>
               <td style="text-align:right;font-weight:700;">{{ item.count }}</td>
               <td style="text-align:right;">{{ item.converted }}</td>
-              <td style="text-align:right;">{% if item.count > 0 %}{{ item.converted|floatformat:0|add:"0"|div:item.count|mul:100|floatformat:1 }}%{% else %}0%{% endif %}</td>
+              <td style="text-align:right;">{% if item.count > 0 %}{{ item.converted|floatformat:0|add:"0"|multiply:100|div:item.count|floatformat:1 }}%{% else %}0%{% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>

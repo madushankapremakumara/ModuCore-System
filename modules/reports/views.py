@@ -228,15 +228,13 @@ def sales_force_report(request):
         total_revenue=Sum('total_amount')
     ).order_by('-count')
     
-    # Payments over time
-    payments_over_time = SfPayment.objects.annotate(
-        date=TruncDate('payment_date')
-    ).filter(
+    # Payments over time (by date, not TruncDate due to SQLite issues)
+    payments_over_time = SfPayment.objects.filter(
         payment_date__gte=start_date
-    ).values('date').annotate(
+    ).values('payment_date').annotate(
         total_amount=Sum('amount'),
         count=Count('id')
-    ).order_by('date')
+    ).order_by('payment_date')
     
     # Payment methods breakdown
     payments_by_method = SfPayment.objects.filter(
