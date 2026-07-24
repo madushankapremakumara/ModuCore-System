@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Social Leads Report{% endblock %}
+{% block page_title %}Social Leads - Detailed Report{% endblock %}
+
+{% block content %}
+<style>
+.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #0f172a; --c-sub: #475569; --c-muted: #94a3b8; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
+.filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; }
+.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.chart-card-hd { padding: 14px 18px; border-bottom: 1px solid var(--c-border); }
+.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; }
+.chart-card-bd { padding: 18px; }
+.chart-container { position: relative; height: 300px; width: 100%; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-muted); border-bottom: 2px solid var(--c-border); }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); }
+.data-table tr:last-child td { border-bottom: none; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--c-blue); text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.back-link:hover { text-decoration: underline; }
+.funnel-viz { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
+.funnel-step { display: flex; align-items: center; gap: 12px; }
+.funnel-bar { height: 32px; border-radius: 6px; display: flex; align-items: center; padding: 0 12px; color: #fff; font-size: 12px; font-weight: 700; transition: width .5s; }
+</style>
+
+<a href="{% url 'reports_index' %}" class="back-link"><i data-feather="arrow-left" style="width:14px;height:14px;"></i> Back to Dashboard</a>
+
+<div class="report-wrap">
+  <div class="filter-bar">
+    <form method="get" class="filter-bar">
+      <label style="font-size:13px;font-weight:600;color:var(--c-muted);">Period:</label>
+      <select name="days" onchange="this.form.submit()">
+        <option value="30" {% if days_filter == 30 %}selected{% endif %}>Last 30 days</option>
+        <option value="90" {% if days_filter == 90 %}selected{% endif %}>Last 90 days</option>
+        <option value="180" {% if days_filter == 180 %}selected{% endif %}>Last 6 months</option>
+        <option value="365" {% if days_filter == 365 %}selected{% endif %}>Last year</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="chart-grid">
+    <!-- Leads Over Time -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>📈 Leads Over Time</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="leadsOverTimeChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Conversion Funnel -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>🎯 Conversion Funnel</h4></div>
+      <div class="chart-card-bd">
+        <div class="funnel-viz">
+          <div class="funnel-step">
+            <div class="funnel-bar" style="width:100%;background:#2563eb;">Total: {{ funnel.total }}</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="width:{% if funnel.total > 0 %}{{ funnel.contacted|floatformat:0 }}%{% else %}0%{% endif %};background:#3b82f6;">Contacted: {{ funnel.contacted }}</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="width:{% if funnel.total > 0 %}{{ funnel.interested|floatformat:0 }}%{% else %}0%{% endif %};background:#16a34a;">Interested: {{ funnel.interested }}</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="width:{% if funnel.total > 0 %}{{ funnel.converted|floatformat:0 }}%{% else %}0%{% endif %};background:#059669;">Converted: {{ funnel.converted }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leads by Source -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>📱 Leads by Source</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="leadsBySourceChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Leads by Status -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>📊 Leads by Status</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="leadsByStatusChart"></canvas></div>
+      </div>
+    </div>
+
+    {/* Leads by User */}
+    <div class="chart-card" style="grid-column: span 2;">
+      <div class="chart-card-hd"><h4>👥 Performance by User</h4></div>
+      <div class="chart-card-bd">
+        {% if leads_by_user %}
+        <table class="data-table">
+          <thead><tr><th>User</th><th style="text-align:right;">Total Leads</th><th style="text-align:right;">Converted</th><th style="text-align:right;">Conversion Rate</th></tr></thead>
+          <tbody>
+            {% for item in leads_by_user %}
+            <tr>
+              <td>{{ item.assigned_to__username }}</td>
+              <td style="text-align:right;font-weight:700;">{{ item.count }}</td>
+              <td style="text-align:right;">{{ item.converted }}</td>
+              <td style="text-align:right;">{% if item.count > 0 %}{{ item.converted|floatformat:0|add:"0"|div:item.count|mul:100|floatformat:1 }}%{% else %}0%{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--c-muted);text-align:center;padding:20px;">No user data available</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+if (typeof Chart !== 'undefined') {
+  Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
+  
+  const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  
+  /* Leads Over Time */
+  {% if leads_over_time %}
+  const lotCtx = document.getElementById('leadsOverTimeChart').getContext('2d');
+  new Chart(lotCtx, {
+    type: 'line',
+    data: {
+      labels: {{ leads_over_time|safe }}.map(d => formatDate(d.date)),
+      datasets: [{
+        label: 'New Leads',
+        data: {{ leads_over_time|safe }}.map(d => d.count),
+        borderColor: '#16a34a',
+        backgroundColor: 'rgba(22, 163, 74, 0.1)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+  {% endif %}
+  
+  {/* Leads by Source */}
+  {% if leads_by_source %}
+  const lbsCtx = document.getElementById('leadsBySourceChart').getContext('2d');
+  new Chart(lbsCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ leads_by_source|safe }}.map(d => d.source.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
+      datasets: [{
+        data: {{ leads_by_source|safe }}.map(d => d.count),
+        backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#dc2626', '#0891b2', '#64748b']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+  {% endif %}
+  
+  {/* Leads by Status */}
+  {% if leads_by_status %}
+  const lbs2Ctx = document.getElementById('leadsByStatusChart').getContext('2d');
+  new Chart(lbs2Ctx, {
+    type: 'pie',
+    data: {
+      labels: {{ leads_by_status|safe }}.map(d => d.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
+      datasets: [{
+        data: {{ leads_by_status|safe }}.map(d => d.count),
+        backgroundColor: ['#2563eb', '#3b82f6', '#16a34a', '#059669', '#d97706', '#dc2626', '#64748b']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+  {% endif %}
+}
+</script>
+{% endblock %}
