@@ -5,130 +5,1084 @@
 
 {% block topbar_actions %}
   {% if permissions|has_perm:"inventory.create" %}
-  <a href="{% url 'inv_item_add' %}" class="btn btn-primary">
+  <a href="{% url 'inv_item_add' %}" class="btn-pd btn-pd-primary">
     <i data-feather="plus"></i> Add Item
   </a>
   {% endif %}
-  <a href="{% url 'inv_categories' %}" class="btn btn-ghost">
+  <a href="{% url 'inv_categories' %}" class="btn-pd btn-pd-secondary">
     <i data-feather="tag"></i> Categories
   </a>
 {% endblock %}
 
 {% block content %}
+<style>
+.inv-wrap {
+  --pd-card:#fff;
+  --pd-surf:#f8fafc;
+  --pd-text:#0f172a;
+  --pd-sub:#475569;
+  --pd-muted:#94a3b8;
+  --pd-border:#e2e8f0;
+  --pd-blue:#2563eb;
+  --pd-green:#16a34a;
+  --pd-orange:#d97706;
+  --pd-red:#dc2626;
+  --pd-purple:#7c3aed;
+  color:var(--pd-text);
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+}
 
-{# ── Filters ── #}
-<div class="card" style="margin-bottom:16px">
-  <div class="card-body" style="padding:12px 20px">
-    <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
-      <div class="form-group" style="margin:0;min-width:160px">
-        <label style="font-size:12px;font-weight:600">Category</label>
-        <select name="category" class="form-control" style="height:36px">
-          <option value="">All Categories</option>
-          {% for c in categories %}
-          <option value="{{ c.id }}" {% if cat_filter == c.id %}selected{% endif %}>{{ c.name }}</option>
-          {% endfor %}
-        </select>
+.inv-page-header {
+  padding: 18px 22px !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-page-header h2 {
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.inv-page-header h2 i,
+.inv-page-header h2 svg,
+.inv-page-header h2 [data-feather] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.inv-page-header p {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 13px !important;
+  margin: 3px 0 0 0 !important;
+}
+.inv-page-header .inv-header-acts .btn-pd {
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-primary {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-primary:hover {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+.inv-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid var(--pd-border);
+  flex-wrap: wrap;
+}
+.inv-nav a {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--pd-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  border-radius: 6px 6px 0 0;
+  transition: .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.inv-nav a:hover { color: var(--pd-text); background: var(--pd-surf); }
+.inv-nav a.active { color: var(--pd-blue); border-bottom-color: var(--pd-blue); }
+
+.inv-status-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.inv-status-tab {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: .12s;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.4;
+  display: block;
+  cursor: pointer;
+}
+.inv-status-tab:hover { opacity: 0.85; transform: translateY(-1px); }
+.inv-status-tab .count {
+  display: inline-block;
+  background: rgba(255,255,255,0.3);
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  margin-left: 3px;
+}
+
+.inv-status-tab-all { 
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+  color: #fff; 
+  border-color: #2563eb; 
+}
+.inv-status-tab-all.active { box-shadow: 0 0 0 3px rgba(37,99,235,0.3); }
+
+.inv-status-tab-fixed { 
+  background: linear-gradient(135deg, #94a3b8 0%, #64748b 50%, #475569 100%);
+  color: #fff; 
+  border-color: #64748b; 
+}
+.inv-status-tab-fixed.active { box-shadow: 0 0 0 3px rgba(100,116,139,0.3); }
+
+.inv-status-tab-portable { 
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+  color: #fff; 
+  border-color: #3b82f6; 
+}
+.inv-status-tab-portable.active { box-shadow: 0 0 0 3px rgba(59,130,246,0.3); }
+
+.inv-status-tab-consumable { 
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 50%, #16a34a 100%);
+  color: #fff; 
+  border-color: #22c55e; 
+}
+.inv-status-tab-consumable.active { box-shadow: 0 0 0 3px rgba(34,197,94,0.3); }
+
+.inv-status-tab-available { 
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #15803d 100%);
+  color: #fff; 
+  border-color: #16a34a; 
+}
+.inv-status-tab-available.active { box-shadow: 0 0 0 3px rgba(22,163,74,0.3); }
+
+.inv-status-tab-checked_out { 
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+  color: #fff; 
+  border-color: #f59e0b; 
+}
+.inv-status-tab-checked_out.active { box-shadow: 0 0 0 3px rgba(245,158,11,0.3); }
+
+.inv-status-tab-maintenance { 
+  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%);
+  color: #fff; 
+  border-color: #8b5cf6; 
+}
+.inv-status-tab-maintenance.active { box-shadow: 0 0 0 3px rgba(139,92,246,0.3); }
+
+.inv-status-tab-retired { 
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 50%, #dc2626 100%);
+  color: #fff; 
+  border-color: #ef4444; 
+}
+.inv-status-tab-retired.active { box-shadow: 0 0 0 3px rgba(239,68,68,0.3); }
+
+.inv-filter-card {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.inv-filter-body {
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.inv-filter-body .form-group {
+  margin: 0;
+  min-width: 120px;
+  flex: 1;
+}
+.inv-filter-body .form-group label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pd-muted);
+  display: block;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.inv-filter-body .form-control {
+  height: 34px;
+  padding: 5px 10px;
+  background: #fff;
+  border: 1px solid var(--pd-border);
+  border-radius: 6px;
+  color: var(--pd-text);
+  font-size: 12px;
+  width: 100%;
+  min-width: 100px;
+}
+.inv-filter-body .form-control:focus {
+  outline: none;
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.inv-filter-body .filter-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.inv-card {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.inv-card-body { padding: 0; }
+
+.inv-table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.inv-table-container::-webkit-scrollbar {
+  height: 6px;
+}
+.inv-table-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.inv-table-container::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 700px;
+}
+.inv-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--pd-surf);
+  color: var(--pd-muted);
+  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--pd-border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.inv-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pd-border);
+  color: var(--pd-text);
+  vertical-align: middle;
+}
+.inv-table tr:last-child td { border-bottom: none; }
+.inv-table tbody tr:hover td { background: var(--pd-surf); }
+
+.inv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.inv-badge-fixed { background: #f1f3f5; color: var(--pd-muted); }
+.inv-badge-portable { background: #eff6ff; color: var(--pd-blue); }
+.inv-badge-consumable { background: #f0fdf4; color: var(--pd-green); }
+.inv-badge-condition-good { color: var(--pd-green); }
+.inv-badge-condition-fair { color: var(--pd-orange); }
+.inv-badge-condition-poor { color: #fd7e14; }
+.inv-badge-condition-damaged { color: var(--pd-red); }
+.inv-badge-status-available { color: var(--pd-green); }
+.inv-badge-status-checked_out { color: var(--pd-orange); }
+.inv-badge-status-maintenance { color: #7c3aed; }
+.inv-badge-status-retired { color: var(--pd-muted); }
+
+.btn-pd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: .14s;
+}
+.btn-pd-primary { background: var(--pd-blue); color: #fff; }
+.btn-pd-primary:hover { background: #1d4ed8; color: #fff; }
+.btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
+.btn-pd-secondary:hover { background: #eef2f7; }
+.btn-pd-sm { padding: 3px 8px; font-size: 10px; }
+.btn-pd-success { background: var(--pd-green); color: #fff; }
+.btn-pd-success:hover { background: #15803d; color: #fff; }
+.btn-pd-warning { background: var(--pd-orange); color: #fff; }
+.btn-pd-warning:hover { background: #b45309; color: #fff; }
+
+.inv-footer-count {
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--pd-muted);
+  border-top: 1px solid var(--pd-border);
+}
+.inv-empty {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+.inv-empty h3 { margin: 10px 0 4px; font-size: 14px; font-weight: 700; color: var(--pd-text); }
+.inv-empty p { margin: 0 0 12px; font-size: 12px; color: var(--pd-muted); }
+.text-muted { color: var(--pd-muted); }
+.inv-item-id {
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--pd-blue);
+}
+
+/* ===== LOCATION + NOTES DISPLAY ===== */
+.inv-location-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.inv-location-notes .loc-main {
+  font-size: 12px;
+  color: var(--pd-text);
+}
+.inv-location-notes .loc-note {
+  font-size: 10px;
+  color: var(--pd-muted);
+  font-style: italic;
+}
+.inv-location-notes .loc-note::before {
+  content: "(";
+}
+.inv-location-notes .loc-note::after {
+  content: ")";
+}
+
+/* ===== MODAL STYLES ===== */
+.inv-modal-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,0.6);
+  backdrop-filter:blur(2px);
+  z-index:999;
+  align-items:center;
+  justify-content:center;
+}
+.inv-modal {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  width: 460px;
+  max-width: 92vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25) !important;
+  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.inv-modal-header {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-modal-header h3 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.inv-modal-header h3 i,
+.inv-modal-header h3 svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.inv-modal-body { 
+  padding: 20px 20px 16px !important; 
+  background: #ffffff !important;
+}
+.inv-modal-footer {
+  padding: 14px 20px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  background: #ffffff !important;
+}
+.form-group { margin-bottom: 16px !important; }
+.form-label {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #475569 !important;
+  margin-bottom: 5px !important;
+  display: block !important;
+  letter-spacing: 0.3px !important;
+}
+.form-label .required { color: #dc2626 !important; margin-left: 2px !important; }
+.form-control {
+  width: 100% !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  box-sizing: border-box !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+.form-control:focus {
+  outline: none !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important;
+}
+select.form-control {
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8L1 3h10z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  padding-right: 36px !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  opacity: 1 !important;
+}
+select.form-control option {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+textarea.form-control { resize: vertical; }
+
+/* ===== USAGE CALCULATION ROW ===== */
+.inv-calc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.inv-calc-row .form-group {
+  margin-bottom: 0;
+}
+.inv-calc-info {
+  font-size: 11px;
+  color: var(--pd-muted);
+  padding: 4px 0;
+  text-align: center;
+}
+.inv-calc-info .highlight {
+  font-weight: 700;
+  color: var(--pd-blue);
+}
+
+@media (max-width: 768px) {
+  .inv-table {
+    font-size: 10px;
+    min-width: 600px;
+  }
+  .inv-table th {
+    font-size: 8px;
+    padding: 6px 8px;
+  }
+  .inv-table td {
+    padding: 6px 8px;
+  }
+  .btn-pd-sm {
+    font-size: 8px;
+    padding: 2px 6px;
+  }
+  .btn-pd-sm i,
+  .btn-pd-sm svg {
+    width: 10px;
+    height: 10px;
+  }
+  .inv-badge {
+    font-size: 7px;
+    padding: 1px 5px;
+  }
+  .inv-status-tabs {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .inv-status-tabs::-webkit-scrollbar { display: none; }
+  .inv-status-tab {
+    flex: 0 0 auto;
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+  .inv-status-tab .count { font-size: 7px; }
+  .inv-filter-body {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .inv-filter-body .form-group {
+    min-width: unset;
+    width: 100%;
+  }
+  .inv-filter-body .filter-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .inv-filter-body .filter-actions .btn-pd {
+    justify-content: center;
+    padding: 6px;
+    font-size: 10px;
+  }
+  .inv-page-header h2 { font-size: 16px; }
+  .inv-page-header p { font-size: 10px; }
+  .inv-calc-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .inv-page-header {
+    padding: 12px 14px !important;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .inv-header-acts {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .inv-header-acts .btn-pd {
+    justify-content: center;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .inv-header-acts .btn-pd-primary { grid-column: 1/-1; }
+  .inv-table {
+    font-size: 9px;
+    min-width: 500px;
+  }
+  .inv-table th {
+    font-size: 7px;
+    padding: 4px 6px;
+  }
+  .inv-table td {
+    padding: 4px 6px;
+  }
+  .btn-pd-sm {
+    font-size: 7px;
+    padding: 1px 4px;
+  }
+  .btn-pd-sm i,
+  .btn-pd-sm svg {
+    width: 8px;
+    height: 8px;
+  }
+  .inv-badge {
+    font-size: 6px;
+    padding: 1px 4px;
+  }
+  .inv-status-tab {
+    font-size: 8px;
+    padding: 4px 6px;
+  }
+  .inv-status-tab .count { font-size: 6px; }
+  .inv-filter-body .filter-actions { grid-template-columns: 1fr 1fr; }
+  .inv-filter-body .filter-actions .btn-pd { font-size: 9px; padding: 4px; }
+}
+</style>
+
+<div class="inv-wrap">
+  <div class="inv-nav">
+    <a href="{% url 'inv_items' %}" class="active">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Items
+    </a>
+    <a href="{% url 'inv_categories' %}">
+      <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
+    </a>
+    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    </a>
+  </div>
+
+  <div class="inv-page-header">
+    <div>
+      <h2><i data-feather="package" style="width:18px;height:18px;"></i> Inventory Items</h2>
+      <p><b>Manage all items in your inventory</b></p>
+    </div>
+    <div class="inv-header-acts">
+      {% if permissions|has_perm:"inventory.create" %}
+      <a href="{% url 'inv_item_add' %}" class="btn-pd btn-pd-primary">
+        <i data-feather="plus"></i> Add Item
+      </a>
+      {% endif %}
+      <a href="{% url 'inv_categories' %}" class="btn-pd btn-pd-secondary">
+        <i data-feather="tag"></i> Categories
+      </a>
+    </div>
+  </div>
+
+  <div class="inv-status-tabs">
+    <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter and not stat_filter %}active{% endif %}">
+      All ({{ items|length }})
+    </a>
+    <a href="{% url 'inv_items' %}?type=fixed" class="inv-status-tab inv-status-tab-fixed {% if type_filter == 'fixed' %}active{% endif %}">
+      Fixed ({{ fixed_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?type=portable" class="inv-status-tab inv-status-tab-portable {% if type_filter == 'portable' %}active{% endif %}">
+      Portable ({{ portable_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?type=consumable" class="inv-status-tab inv-status-tab-consumable {% if type_filter == 'consumable' %}active{% endif %}">
+      Consumable ({{ consumable_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if stat_filter == 'available' %}active{% endif %}">
+      Available ({{ available_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=checked_out" class="inv-status-tab inv-status-tab-checked_out {% if stat_filter == 'checked_out' %}active{% endif %}">
+      Checked Out ({{ checked_out_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=maintenance" class="inv-status-tab inv-status-tab-maintenance {% if stat_filter == 'maintenance' %}active{% endif %}">
+      Maint. ({{ maintenance_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=retired" class="inv-status-tab inv-status-tab-retired {% if stat_filter == 'retired' %}active{% endif %}">
+      Retired ({{ retired_count|default:0 }})
+    </a>
+  </div>
+
+  <div class="inv-filter-card">
+    <div class="inv-filter-body">
+      <form method="GET" action="{% url 'inv_items' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if cat_filter == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select name="type" class="form-control">
+            <option value="">All Types</option>
+            <option value="fixed" {% if type_filter == 'fixed' %}selected{% endif %}>Fixed</option>
+            <option value="portable" {% if type_filter == 'portable' %}selected{% endif %}>Portable</option>
+            <option value="consumable" {% if type_filter == 'consumable' %}selected{% endif %}>Consumable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="available" {% if stat_filter == 'available' %}selected{% endif %}>Available</option>
+            <option value="checked_out" {% if stat_filter == 'checked_out' %}selected{% endif %}>Checked Out</option>
+            <option value="maintenance" {% if stat_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+            <option value="retired" {% if stat_filter == 'retired' %}selected{% endif %}>Retired</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn-pd btn-pd-primary" style="height:34px">Filter</button>
+          <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="inv-card">
+    <div class="inv-card-body">
+      {% if items %}
+      <div class="inv-table-container">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Qty</th>
+              <th>Location</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+            <tr>
+              <td>
+                <span style="font-weight:600">{{ it.name }}</span>
+                <br><span style="font-size:9px;color:var(--pd-muted)">{{ it.item_id }} · {{ it.category.name }}</span>
+              </td>
+              <td>
+                {% if it.item_type == 'fixed' %}
+                <span class="inv-badge inv-badge-fixed">Fixed</span>
+                {% elif it.item_type == 'portable' %}
+                <span class="inv-badge inv-badge-portable">Portable</span>
+                {% else %}
+                <span class="inv-badge inv-badge-consumable">Consumable</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if it.item_type == 'consumable' %}
+                <span style="font-weight:700;color:{% if it.quantity <= it.min_quantity %}var(--pd-red){% else %}var(--pd-text){% endif %}">
+                  {{ it.quantity }} {{ it.unit }}
+                </span>
+                {% if it.quantity <= it.min_quantity %}<span style="font-size:8px;color:var(--pd-red)"> ⚠</span>{% endif %}
+                {% else %}
+                <span>{{ it.quantity }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="inv-location-notes">
+                  <span class="loc-main">{{ it.location|default:"—" }}</span>
+                  {% if it.notes %}
+                  <span class="loc-note">{{ it.notes|truncatechars:30 }}</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td style="text-align:right;white-space:nowrap">
+                <!-- View Button -->
+                <a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
+                  <i data-feather="eye" style="width:12px;height:12px"></i> View
+                </a>
+                <!-- Edit Button - Category, Status, Purchase Date, Notes -->
+                <button onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.status }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}')" 
+                        class="btn-pd btn-pd-warning btn-pd-sm">
+                  <i data-feather="edit-2" style="width:12px;height:12px"></i> Edit
+                </button>
+                <!-- Update Button - Shown for All Item Types (Qty calc only enabled for Consumable) -->
+                <button onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_date|default:'' }}', '{{ it.purchase_price|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" 
+                        class="btn-pd btn-pd-success btn-pd-sm">
+                  <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <div class="form-group" style="margin:0;min-width:140px">
-        <label style="font-size:12px;font-weight:600">Type</label>
-        <select name="type" class="form-control" style="height:36px">
-          <option value="">All Types</option>
-          <option value="fixed"      {% if type_filter == 'fixed'      %}selected{% endif %}>Fixed</option>
-          <option value="portable"   {% if type_filter == 'portable'   %}selected{% endif %}>Portable</option>
-          <option value="consumable" {% if type_filter == 'consumable' %}selected{% endif %}>Consumable</option>
-        </select>
+      <div class="inv-footer-count">
+        {{ items|length }} item{{ items|length|pluralize }}
       </div>
-      <div class="form-group" style="margin:0;min-width:140px">
-        <label style="font-size:12px;font-weight:600">Status</label>
-        <select name="status" class="form-control" style="height:36px">
-          <option value="">All Statuses</option>
-          <option value="available"   {% if stat_filter == 'available'   %}selected{% endif %}>Available</option>
-          <option value="checked_out" {% if stat_filter == 'checked_out' %}selected{% endif %}>Checked Out</option>
-          <option value="maintenance" {% if stat_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
-          <option value="retired"     {% if stat_filter == 'retired'     %}selected{% endif %}>Retired</option>
-        </select>
+      {% else %}
+      <div class="inv-empty">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+        <h3>No items found</h3>
+        <p>{% if cat_filter or type_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
       </div>
-      <button type="submit" class="btn btn-primary" style="height:36px">Filter</button>
-      <a href="{% url 'inv_items' %}" class="btn btn-ghost" style="height:36px">Clear</a>
-    </form>
+      {% endif %}
+    </div>
   </div>
 </div>
 
-{# ── Items Table ── #}
-<div class="card">
-  <div class="card-body p0">
-    {% if items %}
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Item ID</th>
-          <th>Name</th>
-          <th>Category</th>
-          <th>Type</th>
-          <th>Qty / Location</th>
-          <th>Condition</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for it in items %}
-        <tr>
-          <td style="font-family:monospace;font-weight:600;font-size:13px">{{ it.item_id }}</td>
-          <td>{{ it.name }}</td>
-          <td><span style="font-size:12px;background:#f1f3f5;padding:2px 8px;border-radius:4px">{{ it.category.name }}</span></td>
-          <td>
-            {% if it.item_type == 'fixed' %}
-              <span style="color:#6c757d;font-size:12px;font-weight:600"><i data-feather="anchor" style="width:12px;height:12px"></i> Fixed</span>
-            {% elif it.item_type == 'portable' %}
-              <span style="color:#0d6efd;font-size:12px;font-weight:600"><i data-feather="tool" style="width:12px;height:12px"></i> Portable</span>
-            {% else %}
-              <span style="color:#198754;font-size:12px;font-weight:600"><i data-feather="layers" style="width:12px;height:12px"></i> Consumable</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if it.item_type == 'consumable' %}
-              <span style="font-weight:700;color:{% if it.quantity <= it.min_quantity %}#dc3545{% else %}inherit{% endif %}">
-                {{ it.quantity }} {{ it.unit }}
-              </span>
-              {% if it.quantity <= it.min_quantity %}<span style="font-size:11px;color:#dc3545"> ⚠ low</span>{% endif %}
-            {% else %}
-              <span class="text-muted" style="font-size:13px">{{ it.location|default:"—" }}</span>
-            {% endif %}
-          </td>
-          <td>
-            <span style="color:
-              {% if it.condition == 'good' %}#198754
-              {% elif it.condition == 'fair' %}#ffc107
-              {% elif it.condition == 'poor' %}#fd7e14
-              {% elif it.condition == 'damaged' %}#dc3545
-              {% else %}#6c757d{% endif %};font-size:12px;font-weight:600">{{ it.get_condition_display }}</span>
-          </td>
-          <td>
-            <span style="font-size:12px;font-weight:600;color:
-              {% if it.status == 'available' %}#198754
-              {% elif it.status == 'checked_out' %}#ffc107
-              {% elif it.status == 'maintenance' %}#fd7e14
-              {% else %}#6c757d{% endif %}">
-              {{ it.get_status_display }}
+<!-- ============================================================ -->
+<!-- ===== EDIT MODAL (Category, Status, Purchase Date, Notes) ===== -->
+<!-- ============================================================ -->
+<div id="editModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="edit-2" style="width:18px;height:18px"></i> Edit Item</h3>
+    </div>
+    <div class="inv-modal-body">
+      <form method="POST" id="editForm" action="">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" id="editItemId">
+        
+        <!-- Item Name - Read Only -->
+        <div class="form-group">
+          <label class="form-label">Item Name</label>
+          <input type="text" name="name" id="editName" class="form-control" readonly>
+        </div>
+        
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label">Category <span class="required">*</span></label>
+          <select name="category_id" id="editCategory" class="form-control" required>
+            <option value="">— Select Category —</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}">{{ c.name }} ({{ c.prefix }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <!-- Status -->
+        <div class="form-group">
+          <label class="form-label">Status <span class="required">*</span></label>
+          <select name="status" id="editStatus" class="form-control" required>
+            <option value="available">Available</option>
+            <option value="checked_out">Checked Out</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        
+        <!-- Purchase Date -->
+        <div class="form-group">
+          <label class="form-label">Purchase Date</label>
+          <input type="date" name="purchase_date" id="editPurchaseDate" class="form-control">
+        </div>
+        
+        <!-- Notes -->
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" id="editNotes" class="form-control" rows="2" placeholder="Additional notes"></textarea>
+          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
+            Notes will appear in location column as (notes)
+          </span>
+        </div>
+        
+        <div class="inv-modal-footer">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ===== UPDATE MODAL (Available Qty, Usage Qty - Consumable Only) ===== -->
+<!-- ============================================================ -->
+<div id="updateModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
+    </div>
+    <div class="inv-modal-body">
+      <form method="POST" id="updateForm" action="">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" id="updateItemId">
+        
+        <!-- Item Name - Read Only -->
+        <div class="form-group">
+          <label class="form-label">Item Name</label>
+          <input type="text" name="name" id="updateName" class="form-control" readonly>
+        </div>
+        
+        <!-- Location -->
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" id="updateLocation" class="form-control" placeholder="e.g. Floor 2, Store Room">
+        </div>
+        
+        <!-- Notes -->
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" id="updateNotes" class="form-control" rows="2" placeholder="Additional notes"></textarea>
+          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
+            Notes will appear in location column as (notes)
+          </span>
+        </div>
+        
+        <!-- Available Qty & Usage Qty Calculation (Consumable Items Only) -->
+        <div class="inv-calc-row" id="updateCalcRow">
+          <div class="form-group">
+            <label class="form-label">Available Qty <span class="required">*</span></label>
+            <input type="number" name="available_qty" id="updateAvailableQty" class="form-control" min="0" step="1" 
+                   oninput="calculateUsageQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Current stock: <span id="updateCurrentQtyDisplay">0</span>
             </span>
-          </td>
-          <td>
-            <a href="{% url 'inv_item_detail' it.id %}" class="btn btn-ghost" style="font-size:12px;padding:4px 10px">View</a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <div style="padding:12px 20px;font-size:13px;color:#6c757d;border-top:1px solid var(--color-border)">
-      {{ items|length }} item{{ items|length|pluralize }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Usage Qty</label>
+            <input type="number" name="usage_qty" id="updateUsageQty" class="form-control" min="0" step="1" 
+                   oninput="calculateAvailableQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Enter either field — the other is calculated automatically
+            </span>
+          </div>
+        </div>
+        
+        <!-- Condition -->
+        <div class="form-group">
+          <label class="form-label">Condition <span class="required">*</span></label>
+          <select name="condition" id="updateCondition" class="form-control" required>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+            <option value="damaged">Damaged</option>
+          </select>
+        </div>
+        
+        <!-- Status -->
+        <div class="form-group">
+          <label class="form-label">Status <span class="required">*</span></label>
+          <select name="status" id="updateStatus" class="form-control" required>
+            <option value="available">Available</option>
+            <option value="checked_out">Checked Out</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        
+        <!-- Purchase Date -->
+        <div class="form-group">
+          <label class="form-label">Purchase Date</label>
+          <input type="date" name="purchase_date" id="updatePurchaseDate" class="form-control">
+        </div>
+        
+        <!-- Purchase Price -->
+        <div class="form-group">
+          <label class="form-label">Purchase Price (LKR)</label>
+          <input type="number" name="purchase_price" id="updatePurchasePrice" class="form-control" min="0" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="inv-modal-footer">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeUpdateModal()">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-success">Update Stock</button>
+        </div>
+      </form>
     </div>
-    {% else %}
-    <div class="empty-state">
-      <i data-feather="package"></i>
-      <p>No items found. {% if cat_filter or type_filter or stat_filter %}<a href="{% url 'inv_items' %}">Clear filters</a>{% endif %}</p>
-    </div>
-    {% endif %}
   </div>
 </div>
+
+<script>
+// ============================================================
+// EDIT MODAL FUNCTIONS
+// ============================================================
+function openEditModal(id, name, categoryId, status, purchaseDate, notes) {
+  document.getElementById('editModal').style.display = 'flex';
+  document.getElementById('editForm').action = '/m/inventory/items/' + id + '/edit/';
+  document.getElementById('editItemId').value = id;
+  document.getElementById('editName').value = name;
+  document.getElementById('editCategory').value = categoryId || '';
+  document.getElementById('editStatus').value = status || 'available';
+  document.getElementById('editPurchaseDate').value = purchaseDate || '';
+  document.getElementById('editNotes').value = notes || '';
+  
+  feather.replace();
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').style.display = 'none';
+}
+
+// ============================================================
+// UPDATE MODAL FUNCTIONS (Qty calc enabled for Consumable only)
+// ============================================================
+var updateCurrentQty = 0;
+
+function openUpdateModal(id, name, currentQty, condition, status, purchaseDate, purchasePrice, notes, location, itemType) {
+  updateCurrentQty = currentQty || 0;
+  
+  document.getElementById('updateModal').style.display = 'flex';
+  document.getElementById('updateForm').action = '/m/inventory/items/' + id + '/edit/';
+  document.getElementById('updateItemId').value = id;
+  document.getElementById('updateName').value = name;
+  document.getElementById('updateLocation').value = location || '';
+  document.getElementById('updateNotes').value = notes || '';
+  document.getElementById('updateAvailableQty').value = currentQty || 0;
+  document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
+  document.getElementById('updateUsageQty').value = 0;
+  document.getElementById('updateCondition').value = condition || 'good';
+  document.getElementById('updateStatus').value = status || 'available';
+  document.getElementById('updatePurchaseDate').value = purchaseDate || '';
+  document.getElementById('updatePurchasePrice').value = purchasePrice || '';
+  
+  // Available Qty / Usage Qty calculation is only relevant for Consumable items.
+  // For Fixed and Portable items this section is hidden entirely.
+  var calcRow = document.getElementById('updateCalcRow');
+  var availableInput = document.getElementById('updateAvailableQty');
+  var usageInput = document.getElementById('updateUsageQty');
+  
+  if (itemType === 'consumable') {
+    calcRow.style.display = '';
+    availableInput.disabled = false;
+    usageInput.disabled = false;
+    availableInput.required = true;
+  } else {
+    calcRow.style.display = 'none';
+    availableInput.disabled = true;
+    usageInput.disabled = true;
+    availableInput.required = false;
+  }
+  
+  feather.replace();
+}
+
+// Available Qty entered -> compare with total stock to derive Usage Qty
+function calculateUsageQty() {
+  var availableQty = parseInt(document.getElementById('updateAvailableQty').value) || 0;
+  var currentQty = updateCurrentQty || 0;
+  
+  if (availableQty > currentQty) {
+    availableQty = currentQty;
+    document.getElementById('updateAvailableQty').value = currentQty;
+  }
+  
+  var usageQty = currentQty - availableQty;
+  document.getElementById('updateUsageQty').value = usageQty;
+}
+
+// Usage Qty entered -> compare with total stock to derive Available Qty
+function calculateAvailableQty() {
+  var usageQty = parseInt(document.getElementById('updateUsageQty').value) || 0;
+  var currentQty = updateCurrentQty || 0;
+  
+  if (usageQty > currentQty) {
+    usageQty = currentQty;
+    document.getElementById('updateUsageQty').value = currentQty;
+  }
+  
+  var availableQty = currentQty - usageQty;
+  document.getElementById('updateAvailableQty').value = availableQty;
+}
+
+function closeUpdateModal() {
+  document.getElementById('updateModal').style.display = 'none';
+}
+
+// ============================================================
+// MODAL CLOSE ON OUTSIDE CLICK
+// ============================================================
+document.getElementById('editModal').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+document.getElementById('updateModal').addEventListener('click', function(e) {
+  if (e.target === this) closeUpdateModal();
+});
+
+if (typeof feather !== 'undefined') {
+  feather.replace();
+}
+</script>
 {% endblock %}
