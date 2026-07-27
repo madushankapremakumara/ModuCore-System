@@ -15,12 +15,12 @@ Fixes applied:
             literals inside {% for %} (Jinja2-only, raises TemplateSyntaxError).
 """
 from datetime import date as _date
-from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q
+from django.shortcuts import render, redirect
 
-from core.decorators import require_permission, login_required
+from core.decorators import require_permission
+from core.audit import log_action
 from core.notifications import notify_user
-from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote, SocialLeadsTeam
+from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote
 from modules.social_leads.helpers import (
     is_admin, get_visible_leads, get_lead_by_id, get_notes_for_lead,
     get_team_members, get_all_sales_users, add_team_member, remove_team_member,
@@ -157,6 +157,15 @@ def create_lead(request):
             follow_up_date=follow_up_date,
             created_by=user,
             assigned_to_id=assigned_to_id,
+        )
+
+        log_action(
+            user_id=user.id,
+            username=user.username,
+            action="social_leads.lead.created",
+            target=f"Lead #{lead.id}",
+            detail=f"Lead #{lead.id} created with mobile {mobile}",
+            ip=request.META.get("REMOTE_ADDR"),
         )
 
         # Notify the assigned user about the new lead
@@ -301,9 +310,17 @@ def update_lead(request, lead_id):
         lead.updated_by     = user
         lead.save()
 
+        log_action(
+            user_id=user.id,
+            username=user.username,
+            action="social_leads.lead.updated",
+            target=f"Lead #{lead.id}",
+            detail=f"Lead #{lead.id} updated (status: {status}, assigned_to: {assigned_to_id})",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
+
         # Notify newly assigned user if assignment changed
         if assigned_to_id != (old_assigned_to.id if old_assigned_to else None):
-            from core.notifications import notify_user
             from core.models import User
             new_assigned = User.objects.filter(pk=assigned_to_id).first()
             if new_assigned:
@@ -365,7 +382,15 @@ def add_note(request, lead_id):
         )
         return redirect("sl_detail", lead_id=lead.id)
 
-    SocialLeadsNote.objects.create(lead=lead, user=user, text=text)
+    note = SocialLeadsNote.objects.create(lead=lead, user=user, text=text)
+    log_action(
+        user_id=user.id,
+        username=user.username,
+        action="social_leads.note.created",
+        target=f"Note #{note.id}",
+        detail=f"Note added to Lead #{lead.id}",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
     notify_user(
         request.user,
         "Note added.",
@@ -404,6 +429,14 @@ def delete_lead(request, lead_id):
         return redirect("sl_index")
 
     lead.delete()
+    log_action(
+        user_id=user.id,
+        username=user.username,
+        action="social_leads.lead.deleted",
+        target=f"Lead #{lead_id}",
+        detail=f"Lead #{lead_id} deleted",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
     notify_user(
         request.user,
         "Lead deleted.",
@@ -456,7 +489,16 @@ def team_add(request):
             )
         else:
             try:
-                if add_team_member(int(user_id_str)):
+                user_id = int(user_id_str)
+                if add_team_member(user_id):
+                    log_action(
+                        user_id=request.user.id,
+                        username=request.user.username,
+                        action="social_leads.team_member.added",
+                        target=f"Team Member User #{user_id}",
+                        detail=f"User #{user_id} added to sales team",
+                        ip=request.META.get("REMOTE_ADDR"),
+                    )
                     notify_user(
                         request.user,
                         "Sales executive added to team.",
@@ -498,7 +540,16 @@ def team_remove(request):
             )
         else:
             try:
-                remove_team_member(int(user_id_str))
+                user_id = int(user_id_str)
+                remove_team_member(user_id)
+                log_action(
+                    user_id=request.user.id,
+                    username=request.user.username,
+                    action="social_leads.team_member.removed",
+                    target=f"Team Member User #{user_id}",
+                    detail=f"User #{user_id} removed from sales team",
+                    ip=request.META.get("REMOTE_ADDR"),
+                )
                 notify_user(
                     request.user,
                     "Sales executive removed from team.",

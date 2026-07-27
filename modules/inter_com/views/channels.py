@@ -126,6 +126,16 @@ def send_channel_message(request, channel_id):
 
     msg = send_message(request, content=content, message_type="channel", channel=channel)
 
+    # Log the action for audit trail
+    log_action(
+        request.user.id,
+        request.user.username,
+        "inter_com.channel_message_sent",
+        target=f"channel:{channel.id}",
+        detail=f"Sent message to channel '{channel.name}': {content[:50]}",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
+
     if "attachment" in request.FILES:
         save_attachment(request, request.FILES["attachment"], msg)
 
@@ -147,7 +157,7 @@ def join_channel(request, channel_id):
         messages.warning(request, "Cannot join this channel directly.")
         return redirect("ic_channel_list")
 
-    _, created = IcChannelMember.objects.get_or_create(
+    membership, created = IcChannelMember.objects.get_or_create(
         channel=channel, user=request.user,
         defaults={"role": "member"},
     )
@@ -164,6 +174,15 @@ def join_channel(request, channel_id):
                 verb="channel.member_joined",
                 link=f"/m/inter_com/channel/{channel.id}/",
             )
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "inter_com.channel_joined",
+            target=f"channel:{channel.id}",
+            detail=f"Joined channel '{channel.name}'",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
     else:
         messages.info(request, "Already a member of this channel.")
 

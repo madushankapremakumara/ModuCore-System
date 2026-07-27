@@ -8,7 +8,7 @@ from django.contrib import messages
 from core.decorators import require_permission
 from core.notifications import notify_users
 from core.models import User
-from modules.inter_com.helpers import send_message, is_admin
+from modules.inter_com.helpers import send_message
 from modules.inter_com.models import IcMessage
 
 
@@ -44,6 +44,16 @@ def create_announcement(request):
             module="inter_com",
             verb="announcement.posted",
             link="/m/inter_com/announcements/",
+        )
+        # Log the action for audit trail
+        from core.audit import log_action
+        log_action(
+            request.user.id,
+            request.user.username,
+            "inter_com.announcement_posted",
+            target="announcement",
+            detail=f"Posted announcement: {content[:100]}",
+            ip=request.META.get("REMOTE_ADDR"),
         )
         return redirect("ic_announcement_list")
 

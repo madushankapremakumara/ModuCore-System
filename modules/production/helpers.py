@@ -143,8 +143,8 @@ def get_prod_order(prod_order_id):
 
 
 def get_form_fields():
-    """Get all active form fields for configuration."""
-    return ProdFormField.objects.filter(is_active=True).order_by("sort_order")
+    """Get all form fields for configuration (both active and inactive)."""
+    return ProdFormField.objects.all().order_by("sort_order")
 
 
 def get_all_statuses():

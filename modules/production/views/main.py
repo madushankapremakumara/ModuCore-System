@@ -12,6 +12,7 @@ from django.conf import settings
 from django.http import FileResponse, Http404
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.production.models import ProdOrder, ProdStatus, ProdFormField, ProdOrderData, ProdTimeline
 from modules.production.helpers import (
     is_production_manager,
@@ -116,6 +117,16 @@ def confirm_order(request, sale_id):
         link=f"/m/production/order/{prod_order.id}/",
     )
     
+    # Log the action for audit trail
+    log_action(
+        request.user.id,
+        request.user.username,
+        "production.order_confirmed",
+        target=f"order:{prod_order.id}",
+        detail=f"Confirmed production order for sale {sale.sale_ref}",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
+    
     messages.success(request, "Order confirmed successfully!")
     return redirect("production:view_order", prod_order_id=prod_order.id)
 
@@ -168,6 +179,16 @@ def edit_order(request, prod_order_id):
                 }
             )
         
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "production.order_edited",
+            target=f"order:{prod_order_id}",
+            detail=f"Updated production order {prod_order_id} details",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
+        
         messages.success(request, "Production details updated successfully!")
         return redirect("production:view_order", prod_order_id=prod_order_id)
     
@@ -191,6 +212,7 @@ def update_status(request, prod_order_id):
     new_status = get_object_or_404(ProdStatus, pk=new_status_id)
     
     # Update order status
+    old_status_name = order.status.name if order.status else "Unknown"
     order.status = new_status
     order.updated_at = timezone.now()
     order.save(update_fields=["status", "updated_at"])
@@ -211,6 +233,16 @@ def update_status(request, prod_order_id):
         module="production",
         verb="order.status_changed",
         link=f"/m/production/order/{order.id}/",
+    )
+    
+    # Log the action for audit trail
+    log_action(
+        request.user.id,
+        request.user.username,
+        "production.status_updated",
+        target=f"order:{prod_order_id}",
+        detail=f"Updated status from '{old_status_name}' to '{new_status.name}' for order {prod_order_id}",
+        ip=request.META.get("REMOTE_ADDR"),
     )
     
     messages.success(request, "Status updated successfully!")
@@ -254,6 +286,15 @@ def add_form_field(request):
             is_required=is_required,
             sort_order=sort_order,
         )
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "production.form_field_added",
+            target=f"form_field:{field_name}",
+            detail=f"Added form field '{field_label}' ({field_type})",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, "Form field added successfully!")
     except Exception as e:
         messages.error(request, f"Error adding field: {str(e)}")
@@ -266,8 +307,18 @@ def add_form_field(request):
 def toggle_form_field(request, field_id):
     """Toggle form field active/inactive."""
     field = get_object_or_404(ProdFormField, pk=field_id)
+    old_status = "active" if field.is_active else "inactive"
     field.is_active = not field.is_active
     field.save(update_fields=["is_active"])
+    # Log the action for audit trail
+    log_action(
+        request.user.id,
+        request.user.username,
+        "production.form_field_toggled",
+        target=f"form_field:{field_id}",
+        detail=f"Toggled form field '{field.field_label}' from {old_status} to {'active' if field.is_active else 'inactive'}",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
     messages.success(request, "Field status updated.")
     return redirect("production:configure_form")
 
@@ -279,6 +330,15 @@ def delete_form_field(request, field_id):
     field = get_object_or_404(ProdFormField, pk=field_id)
     field_name = field.field_label
     field.delete()
+    # Log the action for audit trail
+    log_action(
+        request.user.id,
+        request.user.username,
+        "production.form_field_deleted",
+        target=f"form_field:{field_id}",
+        detail=f"Deleted form field '{field_name}'",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
     messages.success(request, f"Form field '{field_name}' deleted successfully.")
     return redirect("production:configure_form")
 
@@ -291,6 +351,15 @@ def delete_order(request, prod_order_id):
     sale_ref = order.sale.sale_ref if order.sale else f"Order #{order.id}"
     
     if request.method == "POST":
+        # Log the action for audit trail before deletion
+        log_action(
+            request.user.id,
+            request.user.username,
+            "production.order_deleted",
+            target=f"order:{prod_order_id}",
+            detail=f"Deleted production order '{sale_ref}'",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         order.delete()
         messages.success(request, f"Production order '{sale_ref}' deleted successfully.")
         return redirect("production:index")

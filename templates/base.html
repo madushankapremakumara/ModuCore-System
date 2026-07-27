@@ -35,6 +35,11 @@
     {% endfor %}
     {% endif %}
 
+    <div class="nav-section-label">Notifications</div>
+    <a href="/notifications/" class="nav-item {% if request.path == '/notifications/' %}active{% endif %}">
+      <i data-feather="bell"></i><span>Notifications</span>
+    </a>
+
     {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
     <div class="nav-section-label">Administration</div>
     <a href="/admin/users/" class="nav-item {% if '/admin/users' in request.path %}active{% endif %}">

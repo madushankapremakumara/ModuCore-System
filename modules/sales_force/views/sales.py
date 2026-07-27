@@ -358,8 +358,19 @@ def sale_status_update(request, sale_id):
         if not sale:
             messages.error(request, "Sale not found.")
             return redirect("/m/sales_force/")
+        
+        old_status_id = sale.status_id
         sale.status_id = request.POST.get("status_id") or None
         sale.save(update_fields=["status_id", "updated_at"])
+        
+        # Log the status update for audit purposes
+        log_action(
+            request.user.id, request.user.username, "sale.status_update",
+            target=f"sale:{sale_id}",
+            detail=f"Updated status of sale {sale.sale_ref} from {old_status_id} to {sale.status_id}",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         messages.success(request, "Status updated.")
     return redirect(f"/m/sales_force/sales/{sale_id}/")
 
