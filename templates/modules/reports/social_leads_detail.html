@@ -6,7 +6,7 @@
 
 {% block content %}
 <style>
-.report-wrap { --c-card: #000; --c-surf: #f8fafc; --c-text: #0f172a; --c-sub: #475569; --c-muted: #94a3b8; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
+.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #0f172a; --c-sub: #475569; --c-muted: #94a3b8; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
 .filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
 .filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
 .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; }
@@ -87,7 +87,7 @@
       </div>
     </div>
 
-    {/* Leads by User */}
+    <!-- Leads by User -->
     <div class="chart-card" style="grid-column: span 2;">
       <div class="chart-card-hd"><h4>👥 Performance by User</h4></div>
       <div class="chart-card-bd">
@@ -150,7 +150,7 @@ if (typeof Chart !== 'undefined') {
   });
   {% endif %}
   
-  {/* Leads by Source */}
+  /* Leads by Source */
   {% if leads_by_source %}
   const lbsCtx = document.getElementById('leadsBySourceChart').getContext('2d');
   new Chart(lbsCtx, {
@@ -172,7 +172,7 @@ if (typeof Chart !== 'undefined') {
   });
   {% endif %}
   
-  {/* Leads by Status */}
+  /* Leads by Status */
   {% if leads_by_status %}
   const lbs2Ctx = document.getElementById('leadsByStatusChart').getContext('2d');
   new Chart(lbs2Ctx, {
