@@ -1,42 +1,66 @@
-```
-# Python
+# Python bytecode and caches
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 *.pyo
 *.pyd
+*.pyc
 
-# Compiled and build artifacts
-*.o
-*.obj
-*.so
-*.a
-*.dll
-*.exe
-*.out
-
-# Dependencies
+# Virtual environments
 .venv/
 venv/
-node_modules/
-.mypy_cache/
-.pytest_cache/
+env/
+ENV/
+.env/ 
+.conda/
+.venv*/
+env*/
 
-# Logs and temp files
+# Django and local runtime files
 *.log
-*.tmp
-*.swp
+*.pot
+*.sqlite3
+*.db
+media/
+staticfiles/
+collectedstatic/
+local_settings.py
+settings_local.py
 
-# Environment
+# Environment and secrets
 .env
-.env.local
-*.env.*
+.env.*
+*.local
+*.secret
+*.pem
+*.key
+*.crt
 
-# Editors
+# Test, coverage, and tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.pytype/
+pip-wheel-metadata/
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Project-specific generated content
+db/
+static/production_images/
+
+# Editor and OS files
 .vscode/
 .idea/
-
-# Build and distribution
-dist/
-build/
-target/
-```
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
