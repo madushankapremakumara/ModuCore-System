@@ -6,18 +6,18 @@
 
 {% block content %}
 <style>
-.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #0f172a; --c-sub: #475569; --c-muted: #94a3b8; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
+.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #000000; --c-sub: #333333; --c-muted: #666666; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
 .filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
-.filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; }
+.filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; color: var(--c-text); }
 .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; }
-.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); color: var(--c-text); }
 .chart-card-hd { padding: 14px 18px; border-bottom: 1px solid var(--c-border); }
-.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; }
-.chart-card-bd { padding: 18px; }
+.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--c-text); }
+.chart-card-bd { padding: 18px; color: var(--c-text); }
 .chart-container { position: relative; height: 300px; width: 100%; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.data-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-muted); border-bottom: 2px solid var(--c-border); }
-.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--c-text); }
+.data-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-text); font-weight: 700; border-bottom: 2px solid var(--c-border); }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); color: var(--c-text); }
 .data-table tr:last-child td { border-bottom: none; }
 .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--c-blue); text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
 .back-link:hover { text-decoration: underline; }
