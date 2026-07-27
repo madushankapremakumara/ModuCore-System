@@ -8,7 +8,7 @@ from django.contrib import messages
 from core.decorators import require_permission
 from core.notifications import notify_users
 from core.models import User
-from modules.inter_com.helpers import send_message, is_admin
+from modules.inter_com.helpers import send_message
 from modules.inter_com.models import IcMessage
 
 

@@ -15,13 +15,12 @@ Fixes applied:
             literals inside {% for %} (Jinja2-only, raises TemplateSyntaxError).
 """
 from datetime import date as _date
-from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q
+from django.shortcuts import render, redirect
 
-from core.decorators import require_permission, login_required
+from core.decorators import require_permission
 from core.audit import log_action
 from core.notifications import notify_user
-from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote, SocialLeadsTeam
+from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote
 from modules.social_leads.helpers import (
     is_admin, get_visible_leads, get_lead_by_id, get_notes_for_lead,
     get_team_members, get_all_sales_users, add_team_member, remove_team_member,
@@ -493,8 +492,8 @@ def team_add(request):
                 user_id = int(user_id_str)
                 if add_team_member(user_id):
                     log_action(
-                        user_id=user.id,
-                        username=user.username,
+                        user_id=request.user.id,
+                        username=request.user.username,
                         action="social_leads.team_member.added",
                         target=f"Team Member User #{user_id}",
                         detail=f"User #{user_id} added to sales team",
@@ -544,8 +543,8 @@ def team_remove(request):
                 user_id = int(user_id_str)
                 remove_team_member(user_id)
                 log_action(
-                    user_id=user.id,
-                    username=user.username,
+                    user_id=request.user.id,
+                    username=request.user.username,
                     action="social_leads.team_member.removed",
                     target=f"Team Member User #{user_id}",
                     detail=f"User #{user_id} removed from sales team",
