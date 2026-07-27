@@ -3,15 +3,15 @@ modules/reports/views.py
 Reports dashboard and detailed reports for sales_force, production, social_leads, and inventory.
 """
 from django.shortcuts import render
-from django.db.models import Sum, Count, Avg, Q, F
+from django.db.models import Sum, Count, Q, F
 from django.db.models.functions import TruncMonth, TruncDate
 from django.utils import timezone
 from datetime import timedelta
 from core.decorators import require_permission
 
 # Import models from other modules
-from modules.sales_force.models import SfSale, SfPayment, SfCustomer
-from modules.production.models import ProdOrder, ProdStatus, ProdTimeline
+from modules.sales_force.models import SfSale, SfPayment
+from modules.production.models import ProdOrder, ProdTimeline
 from modules.social_leads.models import SocialLeadsLead
 from modules.inventory.models import InvItem, InvTransaction, InvCheckout
 
@@ -22,7 +22,6 @@ def index(request):
     now = timezone.now()
     current_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     last_month_start = (current_month_start - timedelta(days=1)).replace(day=1)
-    thirty_days_ago = now - timedelta(days=30)
     
     # ========== SALES_FORCE METRICS ==========
     # Total sales and revenue
