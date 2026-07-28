@@ -2,192 +2,119 @@
 {% load static %}
 {% load moducore_tags %}
 {% block title %}Production Report{% endblock %}
-{% block page_title %}Production - Detailed Report{% endblock %}
+{% block page_title %}Production Report{% endblock %}
 
 {% block content %}
-<style>
-.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #000000; --c-sub: #333333; --c-muted: #666666; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; --c-purple: #7c3aed; }
-.filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
-.filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; color: var(--c-text); }
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; }
-.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); color: var(--c-text); }
-.chart-card-hd { padding: 14px 18px; border-bottom: 1px solid var(--c-border); }
-.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--c-text); }
-.chart-card-bd { padding: 18px; color: var(--c-text); }
-.chart-container { position: relative; height: 300px; width: 100%; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--c-text); }
-.data-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-text); font-weight: 700; border-bottom: 2px solid var(--c-border); }
-.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); color: var(--c-text); }
-.data-table tr:last-child td { border-bottom: none; }
-.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--c-blue); text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
-.back-link:hover { text-decoration: underline; }
-.timeline-list { max-height: 400px; overflow-y: auto; }
-.timeline-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--c-border); }
-.timeline-item:last-child { border-bottom: none; }
-.timeline-date { font-size: 11px; color: var(--c-muted); min-width: 100px; }
-.timeline-content { flex: 1; }
-.timeline-status { font-size: 12px; font-weight: 600; color: var(--c-text); }
-.timeline-notes { font-size: 12px; color: var(--c-sub); margin-top: 4px; }
-</style>
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<a href="{% url 'reports_index' %}" class="back-link"><i data-feather="arrow-left" style="width:14px;height:14px;"></i> Back to Dashboard</a>
-
-<div class="report-wrap">
-  <div class="filter-bar">
-    <form method="get" class="filter-bar">
-      <label style="font-size:13px;font-weight:600;color:var(--c-muted);">Period:</label>
-      <select name="days" onchange="this.form.submit()">
-        <option value="30" {% if days_filter == 30 %}selected{% endif %}>Last 30 days</option>
-        <option value="90" {% if days_filter == 90 %}selected{% endif %}>Last 90 days</option>
-        <option value="180" {% if days_filter == 180 %}selected{% endif %}>Last 6 months</option>
-        <option value="365" {% if days_filter == 365 %}selected{% endif %}>Last year</option>
-      </select>
-    </form>
+<div class="reports-shell">
+  <div class="report-toolbar">
+    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+    {% include "modules/reports/_date_range_filter.html" %}
   </div>
 
-  <div class="chart-grid">
-    <!-- Production Over Time -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📊 Production Orders Over Time</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="prodOverTimeChart"></canvas></div>
-      </div>
+  <section class="report-hero" aria-labelledby="production-report-title">
+    <div class="report-hero-copy">
+      <span class="report-hero-icon"><i data-feather="settings"></i></span>
+      <div><h2 id="production-report-title">Production operations</h2><p>Track order intake, production status distribution, and recent workflow activity across the selected period.</p></div>
     </div>
+    <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
+  </section>
 
-    <!-- Status Distribution -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>⚙️ Orders by Status</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="statusDistChart"></canvas></div>
-      </div>
-    </div>
+  <nav class="report-quick-nav" aria-label="Report navigation">
+    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link"><i data-feather="briefcase"></i><span>Sales Force</span></a>
+    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="settings"></i><span>Production</span></a>
+    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
+    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
+  </nav>
 
-    <!-- Timeline Activity -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📈 Timeline Activity</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="timelineActivityChart"></canvas></div>
-      </div>
-    </div>
 
-    <!-- Recent Timeline -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📝 Recent Activity</h4></div>
-      <div class="chart-card-bd">
-        <div class="timeline-list">
-          {% if recent_timeline %}
-            {% for entry in recent_timeline %}
-            <div class="timeline-item">
-              <div class="timeline-date">{{ entry.created_at|date:"M d, H:i" }}</div>
-              <div class="timeline-content">
-                <div class="timeline-status">{{ entry.status__name|default:"Status changed" }}</div>
-                <div class="timeline-notes">{{ entry.notes|default:""|truncatechars:80 }}</div>
-                <div style="font-size:11px;color:var(--c-muted);margin-top:4px;">Order #{{ entry.prod_order_id }} • {{ entry.created_by.username|default:"System" }}</div>
-              </div>
-            </div>
-            {% endfor %}
-          {% else %}
-            <p style="color:var(--c-muted);text-align:center;padding:20px;">No recent activity</p>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+  <div class="report-metrics">
+    <article class="report-metric">
+      <div class="report-metric-top"><span class="report-metric-label">Production orders</span><span class="report-metric-icon"><i data-feather="clipboard"></i></span></div>
+      <div class="report-metric-value">{{ production_order_count }}</div>
+      <div class="report-metric-meta">Orders created in selected range</div>
+    </article>
+    <article class="report-metric purple">
+      <div class="report-metric-top"><span class="report-metric-label">Workflow updates</span><span class="report-metric-icon"><i data-feather="activity"></i></span></div>
+      <div class="report-metric-value">{{ production_activity_count }}</div>
+      <div class="report-metric-meta">Timeline entries in selected range</div>
+    </article>
   </div>
+
+  <div class="report-grid">
+    <article class="report-card span-full">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="trending-up"></i><h4>Production orders over time</h4></div><span class="report-card-kicker">{{ trend_granularity }} order intake</span></div>
+      <div class="report-card-body">
+        {% if prod_over_time %}<div class="report-chart tall"><canvas id="productionOverTimeChart" aria-label="Production orders over time chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="bar-chart"></i><strong>No production orders in this period</strong><span>Choose a wider period or create production orders to view the trend.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Orders by status</h4></div><span class="report-card-kicker">Selected range</span></div>
+      <div class="report-card-body">
+        {% if prod_by_status %}<div class="report-chart"><canvas id="productionStatusChart" aria-label="Production orders by status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="pie-chart"></i><strong>No status data</strong><span>Production status totals will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="activity"></i><h4>Workflow activity</h4></div><span class="report-card-kicker">Status updates</span></div>
+      <div class="report-card-body">
+        {% if timeline_activity %}<div class="report-chart"><canvas id="timelineActivityChart" aria-label="Production workflow activity chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="activity"></i><strong>No workflow updates</strong><span>Status changes recorded in the period will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card span-full">
+      <div class="report-card-header">
+        <div class="report-card-title"><i data-feather="clock"></i><h4>Recent production activity</h4></div>
+        {% if recent_timeline %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search activity" data-report-search="productionActivityTable" aria-label="Search production activity"></div>{% endif %}
+      </div>
+      <div class="report-card-body p0">
+        {% if recent_timeline %}
+        <div class="report-table-wrap"><table id="productionActivityTable" class="table report-table"><thead><tr><th>Order</th><th>Sale</th><th>Status</th><th>Updated by</th><th>Notes</th><th>Date</th></tr></thead><tbody>
+          {% for entry in recent_timeline %}
+          <tr>
+            <td><span class="primary-cell">#{{ entry.prod_order.id }}</span></td>
+            <td><span class="primary-cell">{{ entry.prod_order.sale.sale_ref|default:"—" }}</span><span class="secondary-cell">{{ entry.prod_order.sale.name|truncatechars:34 }}</span></td>
+            <td>{% if entry.status %}<span class="badge badge-blue">{{ entry.status.name }}</span>{% else %}<span class="badge badge-gray">No status</span>{% endif %}</td>
+            <td>{{ entry.created_by.username|default:"System" }}</td>
+            <td>{{ entry.notes|default:"—"|truncatechars:60 }}</td>
+            <td>{{ entry.created_at|date:"M d, Y H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="clock"></i><strong>No recent activity</strong><span>Production status changes and notes will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+  </div>
+
+  <div class="report-note"><i data-feather="info"></i><span>Order status, trend, workflow activity, and recent entries are limited to records dated {{ date_range_label }} (inclusive).</span></div>
+  <noscript><div class="report-noscript">JavaScript is required to display charts. The recent activity table remains available.</div></noscript>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script>
-if (typeof Chart !== 'undefined') {
-  Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
-  
-  const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  
-  /* Production Over Time */
-  {% if prod_over_time %}
-  const potCtx = document.getElementById('prodOverTimeChart').getContext('2d');
-  new Chart(potCtx, {
-    type: 'line',
-    data: {
-      labels: {{ prod_over_time|safe }}.map(d => formatDate(d.date)),
-      datasets: [{
-        label: 'Orders Created',
-        data: {{ prod_over_time|safe }}.map(d => d.count),
-        borderColor: '#7c3aed',
-        backgroundColor: 'rgba(124, 58, 237, 0.1)',
-        borderWidth: 2,
-        fill: true,
-        tension: 0.3,
-        pointRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Status Distribution */
-  {% if prod_by_status %}
-  const sdCtx = document.getElementById('statusDistChart').getContext('2d');
-  new Chart(sdCtx, {
-    type: 'doughnut',
-    data: {
-      labels: {{ prod_by_status|safe }}.map(d => d.status__name || 'No Status'),
-      datasets: [{
-        data: {{ prod_by_status|safe }}.map(d => d.count),
-        backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#dc2626', '#64748b']
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom' }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Timeline Activity */
-  {% if timeline_activity %}
-  const taCtx = document.getElementById('timelineActivityChart').getContext('2d');
-  new Chart(taCtx, {
-    type: 'bar',
-    data: {
-      labels: {{ timeline_activity|safe }}.map(d => d.status__name || 'No Status'),
-      datasets: [{
-        label: 'Changes',
-        data: {{ timeline_activity|safe }}.map(d => d.count),
-        backgroundColor: 'rgba(22, 163, 74, 0.8)',
-        borderColor: '#16a34a',
-        borderWidth: 2,
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-}
+{{ prod_over_time|json_script:"production-over-time-data" }}
+{{ prod_by_status|json_script:"production-status-data" }}
+{{ timeline_activity|json_script:"timeline-activity-data" }}
+{% endblock %}
 
-/* Initialize feather icons after DOM is ready */
-document.addEventListener('DOMContentLoaded', function() {
-  if (typeof feather !== 'undefined') {
-    feather.replace();
-  }
-});
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{% static 'js/reports.js' %}"></script>
+<script>
+(function () {
+  'use strict';
+  var production = ReportsUI.readJSON('production-over-time-data');
+  if (production.length) ReportsUI.lineChart('productionOverTimeChart', production.map(function (d) { return ReportsUI.formatDate(d.period); }), [
+    { label: 'Orders', data: production.map(function (d) { return ReportsUI.number(d.count); }) }
+  ], { integer: true });
+
+  var statuses = ReportsUI.readJSON('production-status-data');
+  if (statuses.length) ReportsUI.doughnutChart('productionStatusChart', statuses.map(function (d) { return d.status__name || 'No status'; }), statuses.map(function (d) { return d.count; }));
+
+  var activity = ReportsUI.readJSON('timeline-activity-data');
+  if (activity.length) ReportsUI.barChart('timelineActivityChart', activity.map(function (d) { return d.status__name || 'No status'; }), [
+    { label: 'Updates', data: activity.map(function (d) { return ReportsUI.number(d.count); }), color: ReportsUI.palette().purple }
+  ], { integer: true, horizontal: true });
+})();
 </script>
 {% endblock %}

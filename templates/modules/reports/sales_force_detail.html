@@ -2,222 +2,133 @@
 {% load static %}
 {% load moducore_tags %}
 {% block title %}Sales Force Report{% endblock %}
-{% block page_title %}Sales Force - Detailed Report{% endblock %}
+{% block page_title %}Sales Force Report{% endblock %}
 
 {% block content %}
-<style>
-.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #000000; --c-sub: #333333; --c-muted: #666666; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
-.filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
-.filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; color: var(--c-text); }
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; }
-.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); color: var(--c-text); }
-.chart-card-hd { padding: 14px 18px; border-bottom: 1px solid var(--c-border); }
-.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--c-text); }
-.chart-card-bd { padding: 18px; color: var(--c-text); }
-.chart-container { position: relative; height: 300px; width: 100%; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--c-text); }
-.data-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-text); font-weight: 700; border-bottom: 2px solid var(--c-border); }
-.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); color: var(--c-text); }
-.data-table tr:last-child td { border-bottom: none; }
-.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--c-blue); text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
-.back-link:hover { text-decoration: underline; }
-</style>
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<a href="{% url 'reports_index' %}" class="back-link"><i data-feather="arrow-left" style="width:14px;height:14px;"></i> Back to Dashboard</a>
-
-<div class="report-wrap">
-  <div class="filter-bar">
-    <form method="get" class="filter-bar">
-      <label style="font-size:13px;font-weight:600;color:var(--c-muted);">Period:</label>
-      <select name="days" onchange="this.form.submit()">
-        <option value="30" {% if days_filter == 30 %}selected{% endif %}>Last 30 days</option>
-        <option value="90" {% if days_filter == 90 %}selected{% endif %}>Last 90 days</option>
-        <option value="180" {% if days_filter == 180 %}selected{% endif %}>Last 6 months</option>
-        <option value="365" {% if days_filter == 365 %}selected{% endif %}>Last year</option>
-      </select>
-    </form>
+<div class="reports-shell">
+  <div class="report-toolbar">
+    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+    {% include "modules/reports/_date_range_filter.html" %}
   </div>
 
-  <div class="chart-grid">
-    <!-- Sales Over Time -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📈 Sales & Revenue Over Time</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="salesOverTimeChart"></canvas></div>
-      </div>
+  <section class="report-hero" aria-labelledby="sales-report-title">
+    <div class="report-hero-copy">
+      <span class="report-hero-icon"><i data-feather="briefcase"></i></span>
+      <div><h2 id="sales-report-title">Sales Force performance</h2><p>Review revenue movement, payment collection, customer contribution, and sales status distribution.</p></div>
     </div>
+    <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
+  </section>
 
-    <!-- Payments Over Time -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>💰 Payments Over Time</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="paymentsOverTimeChart"></canvas></div>
+  <nav class="report-quick-nav" aria-label="Report navigation">
+    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="briefcase"></i><span>Sales Force</span></a>
+    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link"><i data-feather="settings"></i><span>Production</span></a>
+    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
+    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
+  </nav>
+
+
+  <div class="report-metrics">
+    <article class="report-metric">
+      <div class="report-metric-top"><span class="report-metric-label">Sales</span><span class="report-metric-icon"><i data-feather="shopping-bag"></i></span></div>
+      <div class="report-metric-value">{{ sales_total_count }}</div>
+      <div class="report-metric-meta">Sales created in selected range</div>
+    </article>
+    <article class="report-metric success">
+      <div class="report-metric-top"><span class="report-metric-label">Sales revenue</span><span class="report-metric-icon"><i data-feather="trending-up"></i></span></div>
+      <div class="report-metric-value">LKR {{ sales_total_revenue|floatformat:0 }}</div>
+      <div class="report-metric-meta">Total value of filtered sales</div>
+    </article>
+    <article class="report-metric purple">
+      <div class="report-metric-top"><span class="report-metric-label">Payments</span><span class="report-metric-icon"><i data-feather="credit-card"></i></span></div>
+      <div class="report-metric-value">{{ payment_total_count }}</div>
+      <div class="report-metric-meta">Payments dated in selected range</div>
+    </article>
+    <article class="report-metric warning">
+      <div class="report-metric-top"><span class="report-metric-label">Collected</span><span class="report-metric-icon"><i data-feather="dollar-sign"></i></span></div>
+      <div class="report-metric-value">LKR {{ payment_total_collected|floatformat:0 }}</div>
+      <div class="report-metric-meta">Filtered payment total</div>
+    </article>
+  </div>
+
+  <div class="report-grid">
+    <article class="report-card span-full">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="trending-up"></i><h4>Sales revenue over time</h4></div><span class="report-card-kicker">{{ trend_granularity }} performance</span></div>
+      <div class="report-card-body">
+        {% if sales_over_time %}<div class="report-chart tall"><canvas id="salesOverTimeChart" aria-label="Sales revenue over time chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="bar-chart"></i><strong>No sales in this period</strong><span>Choose a wider period or add sales records to view the trend.</span></div>{% endif %}
       </div>
-    </div>
+    </article>
 
-    <!-- Sales by Customer -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>🏢 Top Customers</h4></div>
-      <div class="chart-card-bd">
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="credit-card"></i><h4>Payment collection trend</h4></div><span class="report-card-kicker">{{ trend_granularity }} collection trend</span></div>
+      <div class="report-card-body">
+        {% if payments_over_time %}<div class="report-chart"><canvas id="paymentsOverTimeChart" aria-label="Payment collection trend chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="credit-card"></i><strong>No payments in this period</strong><span>Recorded collections will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Sales by status</h4></div><span class="report-card-kicker">Order count</span></div>
+      <div class="report-card-body">
+        {% if sales_by_status %}<div class="report-chart"><canvas id="salesStatusChart" aria-label="Sales by status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="pie-chart"></i><strong>No status distribution</strong><span>Sales status information will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="repeat"></i><h4>Payments by method</h4></div><span class="report-card-kicker">Collection value</span></div>
+      <div class="report-card-body">
+        {% if payments_by_method %}<div class="report-chart"><canvas id="paymentMethodChart" aria-label="Payments by method chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="repeat"></i><strong>No payment method data</strong><span>Payment method totals will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header">
+        <div class="report-card-title"><i data-feather="users"></i><h4>Top customers</h4></div>
+        {% if sales_by_customer %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search customers" data-report-search="salesCustomersTable" aria-label="Search customers"></div>{% endif %}
+      </div>
+      <div class="report-card-body p0">
         {% if sales_by_customer %}
-        <table class="data-table">
-          <thead><tr><th>Customer</th><th style="text-align:right;">Revenue</th><th style="text-align:right;">Orders</th></tr></thead>
-          <tbody>
-            {% for item in sales_by_customer %}
-            <tr>
-              <td>{{ item.customer__name }}</td>
-              <td style="text-align:right;font-weight:700;">{{ item.total_revenue|floatformat:0 }} LKR</td>
-              <td style="text-align:right;">{{ item.count }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% else %}
-        <p style="color:var(--c-muted);text-align:center;padding:20px;">No customer data available</p>
-        {% endif %}
+        <div class="report-table-wrap"><table id="salesCustomersTable" class="table report-table"><thead><tr><th>Customer</th><th class="numeric">Sales</th><th class="numeric">Revenue</th></tr></thead><tbody>
+          {% for customer in sales_by_customer %}<tr><td class="primary-cell">{{ customer.customer__name }}</td><td class="numeric">{{ customer.count }}</td><td class="numeric">LKR {{ customer.total_revenue|floatformat:0 }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="users"></i><strong>No customer data</strong><span>Customer contribution will appear when sales are assigned.</span></div>{% endif %}
       </div>
-    </div>
-
-    <!-- Payment Methods -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>💳 Payment Methods</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="paymentMethodsChart"></canvas></div>
-      </div>
-    </div>
-
-    <!-- Sales by Status -->
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📊 Sales by Status</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="salesByStatusChart"></canvas></div>
-      </div>
-    </div>
+    </article>
   </div>
+
+  <div class="report-note"><i data-feather="info"></i><span>Sales, customer, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
+  <noscript><div class="report-noscript">JavaScript is required to display charts. The customer table remains available.</div></noscript>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script>
-if (typeof Chart !== 'undefined') {
-  Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
-  
-  const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const fmtCurrency = (n) => new Intl.NumberFormat().format(Math.round(n));
-  
-  /* Sales Over Time */
-  {% if sales_over_time %}
-  const sotCtx = document.getElementById('salesOverTimeChart').getContext('2d');
-  new Chart(sotCtx, {
-    type: 'line',
-    data: {
-      labels: {{ sales_over_time|safe }}.map(d => formatDate(d.date)),
-      datasets: [{
-        label: 'Revenue',
-        data: {{ sales_over_time|safe }}.map(d => d.total_revenue || 0),
-        borderColor: '#2563eb',
-        backgroundColor: 'rgba(37, 99, 235, 0.1)',
-        borderWidth: 2,
-        fill: true,
-        tension: 0.3
-      }, {
-        label: 'Orders',
-        data: {{ sales_over_time|safe }}.map(d => d.count),
-        borderColor: '#16a34a',
-        borderWidth: 2,
-        yAxisID: 'y1',
-        pointRadius: 3
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
-        y1: { beginAtZero: true, grid: { display: false }, position: 'right' },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Payments Over Time */
-  {% if payments_over_time %}
-  const potCtx = document.getElementById('paymentsOverTimeChart').getContext('2d');
-  new Chart(potCtx, {
-    type: 'bar',
-    data: {
-      labels: {{ payments_over_time|safe }}.map(d => formatDate(d.date)),
-      datasets: [{
-        label: 'Amount',
-        data: {{ payments_over_time|safe }}.map(d => d.total_amount || 0),
-        backgroundColor: 'rgba(22, 163, 74, 0.8)',
-        borderColor: '#16a34a',
-        borderWidth: 2,
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Payment Methods */
-  {% if payments_by_method %}
-  const pmCtx = document.getElementById('paymentMethodsChart').getContext('2d');
-  new Chart(pmCtx, {
-    type: 'doughnut',
-    data: {
-      labels: {{ payments_by_method|safe }}.map(d => d.payment_method.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
-      datasets: [{
-        data: {{ payments_by_method|safe }}.map(d => d.total_amount),
-        backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#dc2626']
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom' }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Sales by Status */
-  {% if sales_by_status %}
-  const sbsCtx = document.getElementById('salesByStatusChart').getContext('2d');
-  new Chart(sbsCtx, {
-    type: 'pie',
-    data: {
-      labels: {{ sales_by_status|safe }}.map(d => d.status__name || 'No Status'),
-      datasets: [{
-        data: {{ sales_by_status|safe }}.map(d => d.count),
-        backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#dc2626', '#64748b']
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom' }
-      }
-    }
-  });
-  {% endif %}
-}
+{{ sales_over_time|json_script:"sales-over-time-data" }}
+{{ payments_over_time|json_script:"payments-over-time-data" }}
+{{ sales_by_status|json_script:"sales-status-data" }}
+{{ payments_by_method|json_script:"payment-method-data" }}
+{% endblock %}
 
-/* Initialize feather icons after DOM is ready */
-document.addEventListener('DOMContentLoaded', function() {
-  if (typeof feather !== 'undefined') {
-    feather.replace();
-  }
-});
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{% static 'js/reports.js' %}"></script>
+<script>
+(function () {
+  'use strict';
+  var sales = ReportsUI.readJSON('sales-over-time-data');
+  if (sales.length) ReportsUI.lineChart('salesOverTimeChart', sales.map(function (d) { return ReportsUI.formatDate(d.period); }), [
+    { label: 'Revenue', data: sales.map(function (d) { return ReportsUI.number(d.total_revenue); }) }
+  ], { currency: true });
+
+  var payments = ReportsUI.readJSON('payments-over-time-data');
+  if (payments.length) ReportsUI.barChart('paymentsOverTimeChart', payments.map(function (d) { return ReportsUI.formatDate(d.period); }), [
+    { label: 'Collected', data: payments.map(function (d) { return ReportsUI.number(d.total_amount); }), color: ReportsUI.palette().success }
+  ], { currency: true });
+
+  var statuses = ReportsUI.readJSON('sales-status-data');
+  if (statuses.length) ReportsUI.doughnutChart('salesStatusChart', statuses.map(function (d) { return d.status__name || 'No status'; }), statuses.map(function (d) { return d.count; }));
+
+  var methods = ReportsUI.readJSON('payment-method-data');
+  if (methods.length) ReportsUI.barChart('paymentMethodChart', methods.map(function (d) { return ReportsUI.titleCase(d.payment_method); }), [
+    { label: 'Collected', data: methods.map(function (d) { return ReportsUI.number(d.total_amount); }), color: ReportsUI.palette().purple }
+  ], { currency: true, horizontal: true });
+})();
 </script>
 {% endblock %}
