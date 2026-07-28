@@ -289,8 +289,8 @@
   background: var(--pd-card);
   border: 1px solid var(--pd-border);
   border-radius: 16px;
-  width: 420px;
-  max-width: 90vw;
+  width: 88%;
+  max-width: 640px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.12);
   overflow: hidden;
 }
@@ -443,12 +443,11 @@
     </a>
     <a href="{% url 'inv_categories' %}" class="active">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+    </a>    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
-    <a href="{% url 'inv_checkouts' %}">
-      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
-    </a>
-    <a href="{% url 'inv_transactions' %}">
-      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    <a href="{% url 'inv_location_history' %}">
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> History
     </a>
   </div>
 
