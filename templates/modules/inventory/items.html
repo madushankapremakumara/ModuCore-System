@@ -775,7 +775,7 @@ textarea.form-control { resize: vertical; }
                 <span class="inv-badge inv-badge-condition-{{ item.condition }}">{{ item.condition|title }}</span>
               </td>
               <td>
-                <span class="inv-badge inv-badge-status-{{ item.status }}">{{ item.status|replace:'_':' '|title }}</span>
+                <span class="inv-badge inv-badge-status-{{ item.status }}">{{ item.status|replace_char:'_',' '|title }}</span>
               </td>
               <td>
                 {% if item.location %}
