@@ -1,42 +1,63 @@
-```
-# Python
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+*.pyo
+*.pyd
 
-# Environment
-.env
-.env.local
-.env.*
+# Virtual environments
 .venv/
 venv/
+env/
 ENV/
+env.bak/
+venv.bak/
 
-# IDE
+# Django runtime artifacts
+*.log
+*.pot
+*.pyc
+*.sqlite3
+*.db
+*.db-journal
+db/
+media/
+staticfiles/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+local_settings.py
+
+# Test, coverage, and tooling caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+pip-wheel-metadata/
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Editor and OS files
 .vscode/
 .idea/
 *.swp
 *.swo
-*.tmp
-
-# OS
+*~
 .DS_Store
 Thumbs.db
-```
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*.rej
