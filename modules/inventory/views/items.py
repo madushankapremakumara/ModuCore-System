@@ -12,8 +12,9 @@ from django.contrib import messages
 
 from core.decorators import require_permission
 from core.models import User
+from modules.inventory.location_service import change_item_location
 from modules.inventory.models import (
-    InvItem, InvCategory, ITEM_TYPE_CHOICES, CONDITION_CHOICES, STATUS_CHOICES,
+    InvItem, InvCategory, InvLocation, ITEM_TYPE_CHOICES, CONDITION_CHOICES, STATUS_CHOICES,
 )
 
 # Flat lists of just the choice *values* (e.g. ["fixed", "portable", "consumable"]),
@@ -54,6 +55,7 @@ def items(request):
         "type_filter": type_filter,
         "stat_filter": stat_filter,
         "item_types":  ITEM_TYPES,
+        "locations":   InvLocation.objects.order_by("name"),
     })
 
 
@@ -119,7 +121,7 @@ def item_add(request):
             return render(request, "modules/inventory/item_form.html", {
                 "categories": cats, "item_types": ITEM_TYPES,
                 "conditions_choices": CONDITION_CHOICES, "statuses_choices": STATUS_CHOICES,
-                "item": data, "mode": "add",
+                "item": data, "mode": "add", "locations": InvLocation.objects.order_by("name"),
             })
 
         try:
@@ -146,6 +148,13 @@ def item_add(request):
                     transaction_type="initial", quantity_after=data["quantity"],
                     notes="Initial stock entry", performed_by=request.user,
                 )
+            if new_item.location:
+                from modules.inventory.models import LocationHistory
+                LocationHistory.objects.filter(item=new_item, is_current=True).update(is_current=False)
+                LocationHistory.objects.create(
+                    item=new_item, old_location="", new_location=new_item.location,
+                    notes="Initial item location", changed_by=request.user, is_current=True,
+                )
             messages.success(request, f"Item '{new_item.item_id} — {new_item.name}' created.")
             return redirect("inv_item_detail", item_id=new_item.id)
         except Exception as e:
@@ -154,7 +163,7 @@ def item_add(request):
     return render(request, "modules/inventory/item_form.html", {
         "categories": cats, "item_types": ITEM_TYPES,
         "conditions_choices": CONDITION_CHOICES, "statuses_choices": STATUS_CHOICES,
-        "item": {}, "mode": "add",
+        "item": {}, "mode": "add", "locations": InvLocation.objects.order_by("name"),
     })
 
 
@@ -211,18 +220,20 @@ def item_edit(request, item_id):
             messages.error(request, "Item name is required.")
         else:
             try:
+                old_location = item.location
                 item.name           = data["name"]
                 item.description    = data["description"]
                 item.quantity       = data["quantity"]
                 item.min_quantity   = data["min_quantity"]
                 item.unit           = data["unit"]
-                item.location       = data["location"]
                 item.condition      = data["condition"]
                 item.status         = data["status"]
                 item.purchase_date  = data["purchase_date"]
                 item.purchase_price = data["purchase_price"]
                 item.notes          = data["notes"]
                 item.save()
+                if old_location != data["location"]:
+                    change_item_location(item, data["location"], request.user, "Changed from Items tab")
                 messages.success(request, "Item updated successfully.")
                 return redirect("inv_item_detail", item_id=item.id)
             except Exception as e:
@@ -230,7 +241,7 @@ def item_edit(request, item_id):
     return render(request, "modules/inventory/item_form.html", {
         "categories": cats, "item_types": ITEM_TYPES,
         "conditions_choices": CONDITION_CHOICES, "statuses_choices": STATUS_CHOICES,
-        "item": item, "mode": "edit",
+        "item": item, "mode": "edit", "locations": InvLocation.objects.order_by("name"),
     })
 
 
@@ -252,3 +263,33 @@ def item_delete(request, item_id):
     except Exception as e:
         messages.error(request, f"Cannot delete item: {e}")
     return redirect("inv_items")
+
+
+@require_permission("inventory", "edit")
+def item_change_location(request, item_id):
+    item = get_object_or_404(InvItem, pk=item_id)
+    if request.method != "POST":
+        return redirect("inv_items")
+    new_location = request.POST.get("location", "").strip()
+    if not new_location:
+        messages.error(request, "Please select a location / room.")
+        return redirect(request.META.get("HTTP_REFERER", "inv_items"))
+    change_item_location(item, new_location, request.user, "Changed from item/location tab")
+    messages.success(request, f"Location updated for {item.item_id}.")
+    return redirect(request.META.get("HTTP_REFERER", "inv_items"))
+
+
+@require_permission("inventory", "create")
+def location_create(request):
+    if request.method != "POST":
+        return redirect("inv_items")
+    name = request.POST.get("name", "").strip()
+    description = request.POST.get("description", "").strip()
+    if not name:
+        messages.error(request, "Location / room name is required.")
+    elif InvLocation.objects.filter(name__iexact=name).exists():
+        messages.warning(request, "That location / room already exists.")
+    else:
+        InvLocation.objects.create(name=name, description=description, created_by=request.user)
+        messages.success(request, f"Location '{name}' created.")
+    return redirect(request.META.get("HTTP_REFERER", "inv_items"))

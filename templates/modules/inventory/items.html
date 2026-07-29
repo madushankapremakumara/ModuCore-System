@@ -404,8 +404,13 @@
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
   border-radius: 16px !important;
+<<<<<<< HEAD
+  width: 88%;
+  max-width: 640px;
+=======
   width: 460px;
   max-width: 92vw;
+>>>>>>> janaka
   box-shadow: 0 20px 60px rgba(0,0,0,0.25) !important;
   overflow: hidden;
   max-height: 90vh;
@@ -635,12 +640,20 @@ textarea.form-control { resize: vertical; }
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+<<<<<<< HEAD
+    </a>    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
+    <a href="{% url 'inv_location_history' %}">
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
+=======
     </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+>>>>>>> janaka
     </a>
   </div>
 
@@ -655,6 +668,14 @@ textarea.form-control { resize: vertical; }
         <i data-feather="plus"></i> Add Item
       </a>
       {% endif %}
+<<<<<<< HEAD
+      {% if permissions|has_perm:"inventory.create" %}
+      <button type="button" class="btn-pd btn-pd-secondary" onclick="openLocationCreateModal()">
+        <i data-feather="map-pin"></i> Create Location
+      </button>
+      {% endif %}
+=======
+>>>>>>> janaka
       <a href="{% url 'inv_categories' %}" class="btn-pd btn-pd-secondary">
         <i data-feather="tag"></i> Categories
       </a>
@@ -662,6 +683,11 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-status-tabs">
+<<<<<<< HEAD
+    <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not cat_filter and not stat_filter %}active{% endif %}">
+      All ({{ items|length }})
+    </a>
+=======
     <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter and not stat_filter %}active{% endif %}">
       All ({{ items|length }})
     </a>
@@ -674,6 +700,7 @@ textarea.form-control { resize: vertical; }
     <a href="{% url 'inv_items' %}?type=consumable" class="inv-status-tab inv-status-tab-consumable {% if type_filter == 'consumable' %}active{% endif %}">
       Consumable ({{ consumable_count|default:0 }})
     </a>
+>>>>>>> janaka
     <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if stat_filter == 'available' %}active{% endif %}">
       Available ({{ available_count|default:0 }})
     </a>
@@ -701,6 +728,8 @@ textarea.form-control { resize: vertical; }
           </select>
         </div>
         <div class="form-group">
+<<<<<<< HEAD
+=======
           <label>Type</label>
           <select name="type" class="form-control">
             <option value="">All Types</option>
@@ -710,6 +739,7 @@ textarea.form-control { resize: vertical; }
           </select>
         </div>
         <div class="form-group">
+>>>>>>> janaka
           <label>Status</label>
           <select name="status" class="form-control">
             <option value="">All Statuses</option>
@@ -780,13 +810,22 @@ textarea.form-control { resize: vertical; }
                 <a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
                   <i data-feather="eye" style="width:12px;height:12px"></i> View
                 </a>
+<<<<<<< HEAD
+                <!-- Edit Button - Category, Location, Purchase Date, Notes (+ Return for checked-out portable items) -->
+                <button onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}', '{{ it.status }}')" 
+=======
                 <!-- Edit Button - Category, Status, Purchase Date, Notes -->
                 <button onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.status }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}')" 
+>>>>>>> janaka
                         class="btn-pd btn-pd-warning btn-pd-sm">
                   <i data-feather="edit-2" style="width:12px;height:12px"></i> Edit
                 </button>
                 <!-- Update Button - Shown for All Item Types (Qty calc only enabled for Consumable) -->
+<<<<<<< HEAD
+                <button onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_price|default:'' }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" 
+=======
                 <button onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_date|default:'' }}', '{{ it.purchase_price|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" 
+>>>>>>> janaka
                         class="btn-pd btn-pd-success btn-pd-sm">
                   <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
                 </button>
@@ -806,7 +845,11 @@ textarea.form-control { resize: vertical; }
           <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
         </svg>
         <h3>No items found</h3>
+<<<<<<< HEAD
+        <p>{% if cat_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
+=======
         <p>{% if cat_filter or type_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
+>>>>>>> janaka
       </div>
       {% endif %}
     </div>
@@ -814,7 +857,11 @@ textarea.form-control { resize: vertical; }
 </div>
 
 <!-- ============================================================ -->
+<<<<<<< HEAD
+<!-- ===== EDIT MODAL (Category, Location, Purchase Date, Notes) ===== -->
+=======
 <!-- ===== EDIT MODAL (Category, Status, Purchase Date, Notes) ===== -->
+>>>>>>> janaka
 <!-- ============================================================ -->
 <div id="editModal" class="inv-modal-overlay">
   <div class="inv-modal">
@@ -843,6 +890,14 @@ textarea.form-control { resize: vertical; }
           </select>
         </div>
         
+<<<<<<< HEAD
+        <!-- Location - Editable -->
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <select name="location" id="editLocation" class="form-control">
+            <option value="">Select location / room</option>
+            {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
+=======
         <!-- Status -->
         <div class="form-group">
           <label class="form-label">Status <span class="required">*</span></label>
@@ -851,6 +906,7 @@ textarea.form-control { resize: vertical; }
             <option value="checked_out">Checked Out</option>
             <option value="maintenance">Maintenance</option>
             <option value="retired">Retired</option>
+>>>>>>> janaka
           </select>
         </div>
         
@@ -874,6 +930,40 @@ textarea.form-control { resize: vertical; }
           <button type="submit" class="btn-pd btn-pd-primary">Save Changes</button>
         </div>
       </form>
+<<<<<<< HEAD
+
+      <!-- ===== RETURN SECTION (Portable items that are currently Checked Out only) ===== -->
+      <!-- Replaces the old separate "Checkouts" tab return action. -->
+      <div id="editReturnSection" style="display:none;margin-top:18px;padding-top:16px;border-top:1px dashed var(--pd-border, #e2e8f0)">
+        <div style="font-size:12px;font-weight:700;color:var(--pd-sub, #475569);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <i data-feather="log-in" style="width:14px;height:14px"></i> Return This Item
+        </div>
+        <form method="POST" id="editReturnForm" action="">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Return Date</label>
+            <input type="date" name="actual_return" id="editReturnDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Condition on Return</label>
+            <select name="returned_condition" id="editReturnCondition" class="form-control">
+              <option value="good">Good</option>
+              <option value="fair">Fair</option>
+              <option value="poor">Poor</option>
+              <option value="damaged">Damaged</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Return Notes</label>
+            <textarea name="return_notes" id="editReturnNotes" class="form-control" rows="2" placeholder="Optional"></textarea>
+          </div>
+          <div class="inv-modal-footer" style="padding:0;border-top:none">
+            <button type="submit" class="btn-pd btn-pd-success">Confirm Return</button>
+          </div>
+        </form>
+      </div>
+=======
+>>>>>>> janaka
     </div>
   </div>
 </div>
@@ -891,6 +981,16 @@ textarea.form-control { resize: vertical; }
         {% csrf_token %}
         <input type="hidden" name="item_id" id="updateItemId">
         
+<<<<<<< HEAD
+        <!-- Item Name (label, not editable) + Location (small, editable, shown under name) -->
+        <div class="form-group" style="margin-bottom:18px">
+          <input type="hidden" name="name" id="updateName">
+          <div id="updateNameLabel" style="font-size:15px;font-weight:700;color:var(--pd-text,#0f172a)"></div>
+          <select name="location" id="updateLocation" class="form-control">
+            <option value="">Select location / room</option>
+            {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
+          </select>
+=======
         <!-- Item Name - Read Only -->
         <div class="form-group">
           <label class="form-label">Item Name</label>
@@ -910,6 +1010,7 @@ textarea.form-control { resize: vertical; }
           <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
             Notes will appear in location column as (notes)
           </span>
+>>>>>>> janaka
         </div>
         
         <!-- Available Qty & Usage Qty Calculation (Consumable Items Only) -->
@@ -954,12 +1055,15 @@ textarea.form-control { resize: vertical; }
           </select>
         </div>
         
+<<<<<<< HEAD
+=======
         <!-- Purchase Date -->
         <div class="form-group">
           <label class="form-label">Purchase Date</label>
           <input type="date" name="purchase_date" id="updatePurchaseDate" class="form-control">
         </div>
         
+>>>>>>> janaka
         <!-- Purchase Price -->
         <div class="form-group">
           <label class="form-label">Purchase Price (LKR)</label>
@@ -975,20 +1079,73 @@ textarea.form-control { resize: vertical; }
   </div>
 </div>
 
+<<<<<<< HEAD
+
+<!-- CREATE LOCATION / ROOM MODAL -->
+<div id="locationCreateModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header"><h3><i data-feather="map-pin"></i> Create Location / Room</h3></div>
+    <div class="inv-modal-body">
+      <form method="POST" action="{% url 'inv_location_create' %}">
+        {% csrf_token %}
+        <div class="form-group"><label class="form-label">Location / Room Name</label><input type="text" name="name" class="form-control" required placeholder="e.g. Store Room A"></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2" placeholder="Optional"></textarea></div>
+        <div class="inv-modal-footer"><button type="button" class="btn-pd btn-pd-secondary" onclick="closeLocationCreateModal()">Cancel</button><button type="submit" class="btn-pd btn-pd-primary">Create Location</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function setLocationSelectValue(id, value) {
+  var select = document.getElementById(id);
+  if (!select) return;
+  if (value && !Array.from(select.options).some(function(o){ return o.value === value; })) {
+    select.add(new Option(value, value));
+  }
+  select.value = value;
+}
+function openLocationCreateModal(){ document.getElementById('locationCreateModal').style.display='flex'; }
+function closeLocationCreateModal(){ document.getElementById('locationCreateModal').style.display='none'; }
+
+// ============================================================
+// EDIT MODAL FUNCTIONS
+// ============================================================
+function openEditModal(id, name, categoryId, purchaseDate, notes, location, itemType, status) {
+=======
 <script>
 // ============================================================
 // EDIT MODAL FUNCTIONS
 // ============================================================
 function openEditModal(id, name, categoryId, status, purchaseDate, notes) {
+>>>>>>> janaka
   document.getElementById('editModal').style.display = 'flex';
   document.getElementById('editForm').action = '/m/inventory/items/' + id + '/edit/';
   document.getElementById('editItemId').value = id;
   document.getElementById('editName').value = name;
   document.getElementById('editCategory').value = categoryId || '';
+<<<<<<< HEAD
+  setLocationSelectValue('editLocation', location || '');
+  document.getElementById('editPurchaseDate').value = purchaseDate || '';
+  document.getElementById('editNotes').value = notes || '';
+
+  // Return section only applies to Portable items that are currently Checked Out.
+  // NOTE: requires a backend endpoint, e.g. POST /m/inventory/items/<id>/return/
+  var returnSection = document.getElementById('editReturnSection');
+  if (itemType === 'portable' && status === 'checked_out') {
+    returnSection.style.display = 'block';
+    document.getElementById('editReturnForm').action = '/m/inventory/items/' + id + '/return/';
+    document.getElementById('editReturnDate').value = new Date().toISOString().split('T')[0];
+  } else {
+    returnSection.style.display = 'none';
+  }
+
+=======
   document.getElementById('editStatus').value = status || 'available';
   document.getElementById('editPurchaseDate').value = purchaseDate || '';
   document.getElementById('editNotes').value = notes || '';
   
+>>>>>>> janaka
   feather.replace();
 }
 
@@ -1001,21 +1158,33 @@ function closeEditModal() {
 // ============================================================
 var updateCurrentQty = 0;
 
+<<<<<<< HEAD
+function openUpdateModal(id, name, currentQty, condition, status, purchasePrice, location, itemType) {
+=======
 function openUpdateModal(id, name, currentQty, condition, status, purchaseDate, purchasePrice, notes, location, itemType) {
+>>>>>>> janaka
   updateCurrentQty = currentQty || 0;
   
   document.getElementById('updateModal').style.display = 'flex';
   document.getElementById('updateForm').action = '/m/inventory/items/' + id + '/edit/';
   document.getElementById('updateItemId').value = id;
   document.getElementById('updateName').value = name;
+<<<<<<< HEAD
+  document.getElementById('updateNameLabel').textContent = name;
+  setLocationSelectValue('updateLocation', location || '');
+=======
   document.getElementById('updateLocation').value = location || '';
   document.getElementById('updateNotes').value = notes || '';
+>>>>>>> janaka
   document.getElementById('updateAvailableQty').value = currentQty || 0;
   document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
   document.getElementById('updateUsageQty').value = 0;
   document.getElementById('updateCondition').value = condition || 'good';
   document.getElementById('updateStatus').value = status || 'available';
+<<<<<<< HEAD
+=======
   document.getElementById('updatePurchaseDate').value = purchaseDate || '';
+>>>>>>> janaka
   document.getElementById('updatePurchasePrice').value = purchasePrice || '';
   
   // Available Qty / Usage Qty calculation is only relevant for Consumable items.

@@ -326,8 +326,13 @@ textarea.form-control { resize: vertical; }
   background: var(--pd-card);
   border: 1px solid var(--pd-border);
   border-radius: 16px;
+<<<<<<< HEAD
+  width: 88%;
+  max-width: 640px;
+=======
   width: 420px;
   max-width: 90vw;
+>>>>>>> janaka
   box-shadow: 0 20px 60px rgba(0,0,0,0.12);
   overflow: hidden;
 }
@@ -367,12 +372,20 @@ textarea.form-control { resize: vertical; }
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+<<<<<<< HEAD
+    </a>    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
+    <a href="{% url 'inv_location_history' %}">
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> History
+=======
     </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+>>>>>>> janaka
     </a>
   </div>
 

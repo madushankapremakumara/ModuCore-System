@@ -10,7 +10,8 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 
 from core.decorators import require_permission
-from modules.inventory.models import InvItem, InvTransaction
+from modules.inventory.models import InvItem, InvTransaction, InvLocation
+from modules.inventory.location_service import change_item_location
 
 
 @require_permission("inventory", "view")
@@ -41,6 +42,7 @@ def transactions(request):
         "consumables":  consumables,
         "item_filter":  int(item_filter) if item_filter else None,
         "type_filter":  type_filter,
+        "locations": InvLocation.objects.order_by("name"),
     })
 
 
@@ -69,6 +71,7 @@ def transaction_add(request):
     tx_type = request.POST.get("transaction_type")
     ref     = request.POST.get("reference", "").strip()
     notes   = request.POST.get("notes", "").strip()
+    location = request.POST.get("location", "").strip()
 
     if not item_id or not qty or not tx_type:
         messages.error(request, "Item, quantity, and type are required.")
@@ -94,9 +97,11 @@ def transaction_add(request):
         # item's `quantity` field is later changed by some other path.
         item.quantity = new_qty
         item.save(update_fields=["quantity", "updated_at"])
+        if location and location != item.location:
+            item, _ = change_item_location(item, location, request.user, "Changed from Logs tab")
         InvTransaction.objects.create(
             item=item, quantity_change=change, transaction_type=tx_type,
-            quantity_after=new_qty, reference=ref, notes=notes,
+            quantity_after=new_qty, reference=ref, notes=notes, location=location or item.location,
             performed_by=request.user,
         )
         messages.success(request, "Transaction recorded.")
