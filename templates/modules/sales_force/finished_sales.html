@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}Finished Sales — Sales Force{% endblock %}
+{% block title %}Finished Sales &mdash; Sales Force{% endblock %}
 {% block content %}
 <style>
 .sf-wrap{--c-card:#fff;--c-surf:#f8fafc;--c-text:#0f172a;--c-sub:#475569;--c-muted:#94a3b8;--c-border:#e2e8f0;--c-input:#fff;--c-blue:#2563eb;--c-green:#16a34a;--c-red:#dc2626;--c-amber:#d97706;}
@@ -65,7 +65,7 @@
       {% for sale in sales %}
       {% pct_of sale.paid_amount sale.total_amount as pct %}
       <a href="{% url 'sf_sale_detail' sale.id %}" class="sf-sale-card">
-        <div class="sc-top"><span class="sc-ref">{{ sale.sale_ref|default:'—' }}</span><span class="sc-date">{{ sale.updated_at|date:"Y-m-d" }}</span></div>
+        <div class="sc-top"><span class="sc-ref">{{ sale.sale_ref|default:'&mdash;' }}</span><span class="sc-date">{{ sale.updated_at|date:"Y-m-d" }}</span></div>
         <div class="sc-name">{{ sale.name }}</div>
         <div class="sc-cust">{{ sale.customer.name|default:'No customer' }}{% if sale.customer.company %} · {{ sale.customer.company }}{% endif %}</div>
         <div class="sc-div"></div>
@@ -75,7 +75,7 @@
           <div class="sc-a"><div class="al">Balance</div><div class="av">{{ sale.balance|currency_fmt }}</div></div>
         </div>
         <div class="sc-foot">
-          <span style="font-size:10px;color:var(--c-muted);">{% if is_manager %}{{ sale.assigned_to.username|default:'—' }}{% else %}{{ pct|floatformat:0 }}% collected{% endif %}</span>
+          <span style="font-size:10px;color:var(--c-muted);">{% if is_manager %}{{ sale.assigned_to.username|default:'&mdash;' }}{% else %}{{ pct|floatformat:0 }}% collected{% endif %}</span>
           <span class="sc-badge" style="background:#343a40;">Finished</span>
         </div>
       </a>

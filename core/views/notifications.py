@@ -2,12 +2,13 @@
 core/views/notifications.py — AJAX endpoints backing the floating notification button.
 """
 from django.http import JsonResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core.decorators import login_required
 from core.notifications import (
     recent_for_user, unread_count, mark_read, mark_all_read,
+    recent_48h_for_user, last_7days_for_user, unread_count_48h,
 )
 
 
@@ -27,9 +28,10 @@ def _serialize(n):
 @login_required
 def feed(request):
     """JSON feed of recent notifications + unread count, polled by the floating button."""
-    notifications = recent_for_user(request.user, limit=20)
+    # Use 48-hour window for bell icon notifications
+    notifications = recent_48h_for_user(request.user, limit=20)
     return JsonResponse({
-        "unread_count": unread_count(request.user),
+        "unread_count": unread_count_48h(request.user),
         "notifications": [_serialize(n) for n in notifications],
     })
 
@@ -59,3 +61,12 @@ def go(request, notification_id):
     except Notification.DoesNotExist:
         target = "/"
     return redirect(target)
+
+
+@login_required
+def notifications_page(request):
+    """Dedicated notifications page showing all notifications from the past 7 days."""
+    notifications = last_7days_for_user(request.user, limit=100)
+    return render(request, "notifications/index.html", {
+        "notifications": notifications,
+    })

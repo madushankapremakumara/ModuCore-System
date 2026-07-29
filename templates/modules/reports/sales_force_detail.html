@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+{% load moducore_tags %}
+{% block title %}Sales Force Report{% endblock %}
+{% block page_title %}Sales Force Report{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+
+<div class="reports-shell">
+  <div class="report-toolbar">
+    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+    {% include "modules/reports/_date_range_filter.html" %}
+  </div>
+
+  <section class="report-hero" aria-labelledby="sales-report-title">
+    <div class="report-hero-copy">
+      <span class="report-hero-icon"><i data-feather="briefcase"></i></span>
+      <div><h2 id="sales-report-title">Sales Force performance</h2><p>Review revenue movement, payment collection, customer contribution, and sales status distribution.</p></div>
+    </div>
+    <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
+  </section>
+
+  <nav class="report-quick-nav" aria-label="Report navigation">
+    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="briefcase"></i><span>Sales Force</span></a>
+    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link"><i data-feather="settings"></i><span>Production</span></a>
+    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
+    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
+  </nav>
+
+
+  <div class="report-metrics">
+    <article class="report-metric">
+      <div class="report-metric-top"><span class="report-metric-label">Sales</span><span class="report-metric-icon"><i data-feather="shopping-bag"></i></span></div>
+      <div class="report-metric-value">{{ sales_total_count }}</div>
+      <div class="report-metric-meta">Sales created in selected range</div>
+    </article>
+    <article class="report-metric success">
+      <div class="report-metric-top"><span class="report-metric-label">Sales revenue</span><span class="report-metric-icon"><i data-feather="trending-up"></i></span></div>
+      <div class="report-metric-value">LKR {{ sales_total_revenue|floatformat:0 }}</div>
+      <div class="report-metric-meta">Total value of filtered sales</div>
+    </article>
+    <article class="report-metric purple">
+      <div class="report-metric-top"><span class="report-metric-label">Payments</span><span class="report-metric-icon"><i data-feather="credit-card"></i></span></div>
+      <div class="report-metric-value">{{ payment_total_count }}</div>
+      <div class="report-metric-meta">Payments dated in selected range</div>
+    </article>
+    <article class="report-metric warning">
+      <div class="report-metric-top"><span class="report-metric-label">Collected</span><span class="report-metric-icon"><i data-feather="dollar-sign"></i></span></div>
+      <div class="report-metric-value">LKR {{ payment_total_collected|floatformat:0 }}</div>
+      <div class="report-metric-meta">Filtered payment total</div>
+    </article>
+  </div>
+
+  <div class="report-grid">
+    <article class="report-card span-full">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="trending-up"></i><h4>Sales revenue over time</h4></div><span class="report-card-kicker">{{ trend_granularity }} performance</span></div>
+      <div class="report-card-body">
+        {% if sales_over_time %}<div class="report-chart tall"><canvas id="salesOverTimeChart" aria-label="Sales revenue over time chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="bar-chart"></i><strong>No sales in this period</strong><span>Choose a wider period or add sales records to view the trend.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="credit-card"></i><h4>Payment collection trend</h4></div><span class="report-card-kicker">{{ trend_granularity }} collection trend</span></div>
+      <div class="report-card-body">
+        {% if payments_over_time %}<div class="report-chart"><canvas id="paymentsOverTimeChart" aria-label="Payment collection trend chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="credit-card"></i><strong>No payments in this period</strong><span>Recorded collections will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Sales by status</h4></div><span class="report-card-kicker">Order count</span></div>
+      <div class="report-card-body">
+        {% if sales_by_status %}<div class="report-chart"><canvas id="salesStatusChart" aria-label="Sales by status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="pie-chart"></i><strong>No status distribution</strong><span>Sales status information will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="repeat"></i><h4>Payments by method</h4></div><span class="report-card-kicker">Collection value</span></div>
+      <div class="report-card-body">
+        {% if payments_by_method %}<div class="report-chart"><canvas id="paymentMethodChart" aria-label="Payments by method chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="repeat"></i><strong>No payment method data</strong><span>Payment method totals will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header">
+        <div class="report-card-title"><i data-feather="users"></i><h4>Top customers</h4></div>
+        {% if sales_by_customer %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search customers" data-report-search="salesCustomersTable" aria-label="Search customers"></div>{% endif %}
+      </div>
+      <div class="report-card-body p0">
+        {% if sales_by_customer %}
+        <div class="report-table-wrap"><table id="salesCustomersTable" class="table report-table"><thead><tr><th>Customer</th><th class="numeric">Sales</th><th class="numeric">Revenue</th></tr></thead><tbody>
+          {% for customer in sales_by_customer %}<tr><td class="primary-cell">{{ customer.customer__name }}</td><td class="numeric">{{ customer.count }}</td><td class="numeric">LKR {{ customer.total_revenue|floatformat:0 }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="users"></i><strong>No customer data</strong><span>Customer contribution will appear when sales are assigned.</span></div>{% endif %}
+      </div>
+    </article>
+  </div>
+
+  <div class="report-note"><i data-feather="info"></i><span>Sales, customer, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
+  <noscript><div class="report-noscript">JavaScript is required to display charts. The customer table remains available.</div></noscript>
+</div>
+
+{{ sales_over_time|json_script:"sales-over-time-data" }}
+{{ payments_over_time|json_script:"payments-over-time-data" }}
+{{ sales_by_status|json_script:"sales-status-data" }}
+{{ payments_by_method|json_script:"payment-method-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{% static 'js/reports.js' %}"></script>
+<script>
+(function () {
+  'use strict';
+  var sales = ReportsUI.readJSON('sales-over-time-data');
+  if (sales.length) ReportsUI.lineChart('salesOverTimeChart', sales.map(function (d) { return ReportsUI.formatDate(d.period); }), [
+    { label: 'Revenue', data: sales.map(function (d) { return ReportsUI.number(d.total_revenue); }) }
+  ], { currency: true });
+
+  var payments = ReportsUI.readJSON('payments-over-time-data');
+  if (payments.length) ReportsUI.barChart('paymentsOverTimeChart', payments.map(function (d) { return ReportsUI.formatDate(d.period); }), [
+    { label: 'Collected', data: payments.map(function (d) { return ReportsUI.number(d.total_amount); }), color: ReportsUI.palette().success }
+  ], { currency: true });
+
+  var statuses = ReportsUI.readJSON('sales-status-data');
+  if (statuses.length) ReportsUI.doughnutChart('salesStatusChart', statuses.map(function (d) { return d.status__name || 'No status'; }), statuses.map(function (d) { return d.count; }));
+
+  var methods = ReportsUI.readJSON('payment-method-data');
+  if (methods.length) ReportsUI.barChart('paymentMethodChart', methods.map(function (d) { return ReportsUI.titleCase(d.payment_method); }), [
+    { label: 'Collected', data: methods.map(function (d) { return ReportsUI.number(d.total_amount); }), color: ReportsUI.palette().purple }
+  ], { currency: true, horizontal: true });
+})();
+</script>
+{% endblock %}

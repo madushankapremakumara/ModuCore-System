@@ -1,0 +1,45 @@
+<form method="get" class="report-filter-form report-date-range-form" data-date-range-form novalidate>
+  <div class="report-date-field">
+    <label for="report-start-date">Start Date</label>
+    <div class="report-date-input">
+      <i data-feather="calendar"></i>
+      <input
+        id="report-start-date"
+        name="start_date"
+        type="date"
+        class="form-control"
+        value="{{ filter_start_value }}"
+        required
+        data-range-start
+      >
+    </div>
+  </div>
+  <div class="report-date-field">
+    <label for="report-end-date">End Date</label>
+    <div class="report-date-input">
+      <i data-feather="calendar"></i>
+      <input
+        id="report-end-date"
+        name="end_date"
+        type="date"
+        class="form-control"
+        value="{{ filter_end_value }}"
+        required
+        data-range-end
+      >
+    </div>
+  </div>
+  <div class="report-date-actions">
+    <button type="submit" class="btn btn-primary">
+      <i data-feather="search"></i>
+      Apply
+    </button>
+    <a href="{{ request.path }}" class="btn btn-ghost" data-date-range-reset>
+      <i data-feather="rotate-ccw"></i>
+      Reset
+    </a>
+  </div>
+  <div class="report-filter-error{% if date_filter_error %} is-visible{% endif %}" data-date-range-error role="alert" aria-live="polite">
+    {% if date_filter_error %}<i data-feather="alert-circle"></i><span>{{ date_filter_error }}</span>{% endif %}
+  </div>
+</form>

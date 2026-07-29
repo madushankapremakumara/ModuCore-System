@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}Leaderboard — Sales Force{% endblock %}
+{% block title %}Leaderboard &mdash; Sales Force{% endblock %}
 
 {% block content %}
 <style>
@@ -147,7 +147,7 @@
       <form method="post" action="{% url 'sf_lb_add'  %}" class="add-form">
         {% csrf_token %}
         <select name="user_id" required>
-          <option value="">— Select a user —</option>
+          <option value="">&mdash; Select a user &mdash;</option>
           {% for u in available_users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}
         </select>
         <button type="submit" class="btn-sf bp"><i data-feather="user-plus" style="width:12px;height:12px;"></i> Add</button>
@@ -161,7 +161,7 @@
 <!-- ═══ PERSONAL CHART ═══ -->
 <div class="sf-card">
   <div class="sf-card-hd">
-    <h3>📈 Your Performance — {{ pers_year }}</h3>
+    <h3>📈 Your Performance &mdash; {{ pers_year }}</h3>
     <form method="get" action="{% url 'sf_leaderboard'  %}" class="sf-filter">
       <input type="hidden" name="year"  value="{{ sel_year }}">
       <input type="hidden" name="month" value="{{ sel_month }}">
@@ -173,10 +173,10 @@
   </div>
   <div class="sf-card-bd">
     <div class="pers-stats">
-      <div class="ps" style="border-left-color:var(--c-blue);"><div class="pl">Total Units</div><div class="pv" id="sv-total" style="color:var(--c-blue);">—</div></div>
-      <div class="ps" style="border-left-color:var(--c-gold);"><div class="pl">Best Month</div><div class="pv" id="sv-best" style="color:var(--c-gold);">—</div></div>
-      <div class="ps" style="border-left-color:var(--c-purple);"><div class="pl">Avg / Month</div><div class="pv" id="sv-avg" style="color:var(--c-purple);">—</div></div>
-      <div class="ps" style="border-left-color:var(--c-green);"><div class="pl">Active Months</div><div class="pv" id="sv-active" style="color:var(--c-green);">—</div></div>
+      <div class="ps" style="border-left-color:var(--c-blue);"><div class="pl">Total Units</div><div class="pv" id="sv-total" style="color:var(--c-blue);">&mdash;</div></div>
+      <div class="ps" style="border-left-color:var(--c-gold);"><div class="pl">Best Month</div><div class="pv" id="sv-best" style="color:var(--c-gold);">&mdash;</div></div>
+      <div class="ps" style="border-left-color:var(--c-purple);"><div class="pl">Avg / Month</div><div class="pv" id="sv-avg" style="color:var(--c-purple);">&mdash;</div></div>
+      <div class="ps" style="border-left-color:var(--c-green);"><div class="pl">Active Months</div><div class="pv" id="sv-active" style="color:var(--c-green);">&mdash;</div></div>
     </div>
     <div class="chart-outer-sm"><canvas id="pers-canvas"></canvas></div>
   </div>
@@ -327,8 +327,8 @@ if (typeof Chart === 'undefined') {
     const maxV   = Math.max(...PERS_QTY, 0);
     const bestI  = maxV > 0 ? PERS_QTY.indexOf(maxV) : -1;
     document.getElementById('sv-total').textContent  = fmt0(total);
-    document.getElementById('sv-best').textContent   = bestI >= 0 ? MONTHS[bestI] + ' (' + fmt0(maxV) + ')' : '—';
-    document.getElementById('sv-avg').textContent    = active > 0 ? avg.toFixed(1) : '—';
+    document.getElementById('sv-best').textContent   = bestI >= 0 ? MONTHS[bestI] + ' (' + fmt0(maxV) + ')' : '&mdash;';
+    document.getElementById('sv-avg').textContent    = active > 0 ? avg.toFixed(1) : '&mdash;';
     document.getElementById('sv-active').textContent = active + ' / 12';
   } catch(e) {
     console.error('Personal chart error:', e);

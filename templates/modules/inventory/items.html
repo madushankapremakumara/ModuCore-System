@@ -255,6 +255,10 @@
 }
 .inv-card-body { padding: 0; }
 
+<<<<<<< HEAD
+=======
+/* ===== TABLE - ALWAYS VISIBLE ===== */
+>>>>>>> dev
 .inv-table-container {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -312,6 +316,7 @@
 .inv-badge-fixed { background: #f1f3f5; color: var(--pd-muted); }
 .inv-badge-portable { background: #eff6ff; color: var(--pd-blue); }
 .inv-badge-consumable { background: #f0fdf4; color: var(--pd-green); }
+<<<<<<< HEAD
 .inv-badge-condition-good { color: var(--pd-green); }
 .inv-badge-condition-fair { color: var(--pd-orange); }
 .inv-badge-condition-poor { color: #fd7e14; }
@@ -320,6 +325,8 @@
 .inv-badge-status-checked_out { color: var(--pd-orange); }
 .inv-badge-status-maintenance { color: #7c3aed; }
 .inv-badge-status-retired { color: var(--pd-muted); }
+=======
+>>>>>>> dev
 
 .btn-pd {
   display: inline-flex;
@@ -339,10 +346,13 @@
 .btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
 .btn-pd-secondary:hover { background: #eef2f7; }
 .btn-pd-sm { padding: 3px 8px; font-size: 10px; }
+<<<<<<< HEAD
 .btn-pd-success { background: var(--pd-green); color: #fff; }
 .btn-pd-success:hover { background: #15803d; color: #fff; }
 .btn-pd-warning { background: var(--pd-orange); color: #fff; }
 .btn-pd-warning:hover { background: #b45309; color: #fff; }
+=======
+>>>>>>> dev
 
 .inv-footer-count {
   padding: 10px 16px;
@@ -367,6 +377,7 @@
   color: var(--pd-blue);
 }
 
+<<<<<<< HEAD
 /* ===== LOCATION + NOTES DISPLAY ===== */
 .inv-location-notes {
   display: flex;
@@ -513,6 +524,8 @@ textarea.form-control { resize: vertical; }
   color: var(--pd-blue);
 }
 
+=======
+>>>>>>> dev
 @media (max-width: 768px) {
   .inv-table {
     font-size: 10px;
@@ -575,10 +588,13 @@ textarea.form-control { resize: vertical; }
   }
   .inv-page-header h2 { font-size: 16px; }
   .inv-page-header p { font-size: 10px; }
+<<<<<<< HEAD
   .inv-calc-row {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+=======
+>>>>>>> dev
 }
 
 @media (max-width: 480px) {
@@ -641,19 +657,25 @@ textarea.form-control { resize: vertical; }
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
 <<<<<<< HEAD
+<<<<<<< HEAD
     </a>    <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
 =======
+=======
+>>>>>>> dev
     </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+<<<<<<< HEAD
 >>>>>>> janaka
+=======
+>>>>>>> dev
     </a>
   </div>
 
@@ -669,6 +691,7 @@ textarea.form-control { resize: vertical; }
       </a>
       {% endif %}
 <<<<<<< HEAD
+<<<<<<< HEAD
       {% if permissions|has_perm:"inventory.create" %}
       <button type="button" class="btn-pd btn-pd-secondary" onclick="openLocationCreateModal()">
         <i data-feather="map-pin"></i> Create Location
@@ -676,6 +699,8 @@ textarea.form-control { resize: vertical; }
       {% endif %}
 =======
 >>>>>>> janaka
+=======
+>>>>>>> dev
       <a href="{% url 'inv_categories' %}" class="btn-pd btn-pd-secondary">
         <i data-feather="tag"></i> Categories
       </a>
@@ -684,10 +709,13 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-status-tabs">
 <<<<<<< HEAD
+<<<<<<< HEAD
     <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not cat_filter and not stat_filter %}active{% endif %}">
       All ({{ items|length }})
     </a>
 =======
+=======
+>>>>>>> dev
     <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter and not stat_filter %}active{% endif %}">
       All ({{ items|length }})
     </a>
@@ -700,7 +728,10 @@ textarea.form-control { resize: vertical; }
     <a href="{% url 'inv_items' %}?type=consumable" class="inv-status-tab inv-status-tab-consumable {% if type_filter == 'consumable' %}active{% endif %}">
       Consumable ({{ consumable_count|default:0 }})
     </a>
+<<<<<<< HEAD
 >>>>>>> janaka
+=======
+>>>>>>> dev
     <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if stat_filter == 'available' %}active{% endif %}">
       Available ({{ available_count|default:0 }})
     </a>
@@ -729,7 +760,10 @@ textarea.form-control { resize: vertical; }
         </div>
         <div class="form-group">
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> dev
           <label>Type</label>
           <select name="type" class="form-control">
             <option value="">All Types</option>
@@ -739,7 +773,10 @@ textarea.form-control { resize: vertical; }
           </select>
         </div>
         <div class="form-group">
+<<<<<<< HEAD
 >>>>>>> janaka
+=======
+>>>>>>> dev
           <label>Status</label>
           <select name="status" class="form-control">
             <option value="">All Statuses</option>
@@ -797,6 +834,7 @@ textarea.form-control { resize: vertical; }
                 <span>{{ it.quantity }}</span>
                 {% endif %}
               </td>
+<<<<<<< HEAD
               <td>
                 <div class="inv-location-notes">
                   <span class="loc-main">{{ it.location|default:"—" }}</span>
@@ -829,6 +867,16 @@ textarea.form-control { resize: vertical; }
                         class="btn-pd btn-pd-success btn-pd-sm">
                   <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
                 </button>
+=======
+              <td><span class="text-muted" style="font-size:11px">{{ it.location|default:"—" }}</span></td>
+              <td style="text-align:right;white-space:nowrap">
+                <a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm" target="_blank">
+                  <i data-feather="eye" style="width:12px;height:12px"></i> View
+                </a>
+                <a href="{% url 'inv_item_edit' it.id %}" class="btn-pd btn-pd-primary btn-pd-sm" target="_blank">
+                  <i data-feather="edit-2" style="width:12px;height:12px"></i> Update
+                </a>
+>>>>>>> dev
               </td>
             </tr>
             {% endfor %}
@@ -846,16 +894,21 @@ textarea.form-control { resize: vertical; }
         </svg>
         <h3>No items found</h3>
 <<<<<<< HEAD
+<<<<<<< HEAD
         <p>{% if cat_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
 =======
         <p>{% if cat_filter or type_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
 >>>>>>> janaka
+=======
+        <p>{% if cat_filter or type_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
+>>>>>>> dev
       </div>
       {% endif %}
     </div>
   </div>
 </div>
 
+<<<<<<< HEAD
 <!-- ============================================================ -->
 <<<<<<< HEAD
 <!-- ===== EDIT MODAL (Category, Location, Purchase Date, Notes) ===== -->
@@ -1250,6 +1303,9 @@ document.getElementById('updateModal').addEventListener('click', function(e) {
   if (e.target === this) closeUpdateModal();
 });
 
+=======
+<script>
+>>>>>>> dev
 if (typeof feather !== 'undefined') {
   feather.replace();
 }

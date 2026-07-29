@@ -359,6 +359,7 @@
 .btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
 .btn-pd-secondary:hover { background: #eef2f7; }
 .btn-pd-sm { padding: 3px 8px; font-size: 10px; }
+<<<<<<< HEAD
 .btn-pd-success { background: var(--pd-green); color: #fff; }
 .btn-pd-success:hover { background: #15803d; color: #fff; }
 .btn-pd-warning { background: var(--pd-orange); color: #fff; }
@@ -373,6 +374,8 @@
 .inv-calc-row .form-group {
   margin-bottom: 0;
 }
+=======
+>>>>>>> dev
 
 .inv-footer-count {
   padding: 10px 16px;
@@ -406,12 +409,17 @@
   border: 1px solid #e2e8f0 !important;
   border-radius: 16px !important;
 <<<<<<< HEAD
+<<<<<<< HEAD
   width: 88%;
   max-width: 640px;
 =======
   width: 440px;
   max-width: 92vw;
 >>>>>>> janaka
+=======
+  width: 440px;
+  max-width: 92vw;
+>>>>>>> dev
   box-shadow: 0 20px 60px rgba(0,0,0,0.25) !important;
   overflow: hidden;
   max-height: 90vh;
@@ -565,10 +573,13 @@ textarea.form-control { resize: vertical; }
   }
   .inv-page-header h2 { font-size: 16px; }
   .inv-page-header p { font-size: 10px; }
+<<<<<<< HEAD
   .inv-calc-row {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+=======
+>>>>>>> dev
 }
 
 @media (max-width: 480px) {
@@ -643,24 +654,31 @@ textarea.form-control { resize: vertical; }
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
 <<<<<<< HEAD
+<<<<<<< HEAD
     </a>    <a href="{% url 'inv_transactions' %}" class="active">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
 =======
+=======
+>>>>>>> dev
     </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_transactions' %}" class="active">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+<<<<<<< HEAD
 >>>>>>> janaka
+=======
+>>>>>>> dev
     </a>
   </div>
 
   <div class="inv-page-header">
     <div>
+<<<<<<< HEAD
 <<<<<<< HEAD
       <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Inventory Logs</h2>
       <p><b>Stock movements and location history for items</b></p>
@@ -668,6 +686,10 @@ textarea.form-control { resize: vertical; }
       <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Transactions</h2>
       <p><b>Track stock movements for consumable items</b></p>
 >>>>>>> janaka
+=======
+      <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Transactions</h2>
+      <p><b>Track stock movements for consumable items</b></p>
+>>>>>>> dev
     </div>
     <div class="inv-header-acts">
       {% if permissions|has_perm:"inventory.edit" %}
@@ -739,9 +761,12 @@ textarea.form-control { resize: vertical; }
               <th>Type / By</th>
               <th>Change / Location</th>
 <<<<<<< HEAD
+<<<<<<< HEAD
               <th>Location History</th>
 =======
 >>>>>>> janaka
+=======
+>>>>>>> dev
               <th style="text-align:right">Actions</th>
             </tr>
           </thead>
@@ -783,6 +808,7 @@ textarea.form-control { resize: vertical; }
                 </div>
               </td>
 <<<<<<< HEAD
+<<<<<<< HEAD
               <td>
                 <!-- Shows earlier locations recorded for this item, pulled from its transaction log -->
                 <button onclick="showLocationHistory({{ tx.item.id }}, '{{ tx.item.name|escapejs }}')" class="btn-pd btn-pd-secondary btn-pd-sm">
@@ -791,11 +817,14 @@ textarea.form-control { resize: vertical; }
               </td>
 =======
 >>>>>>> janaka
+=======
+>>>>>>> dev
               <td style="text-align:right;white-space:nowrap">
                 <!-- VIEW - Same Tab (No target="_blank") -->
                 <a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
                   <i data-feather="eye" style="width:12px;height:12px"></i> View
                 </a>
+<<<<<<< HEAD
                 <!-- UPDATE - Opens Update Item modal in this tab (was broken /admin link before) -->
 <<<<<<< HEAD
                 <button onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" 
@@ -805,6 +834,12 @@ textarea.form-control { resize: vertical; }
                         class="btn-pd btn-pd-success btn-pd-sm">
                   <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
                 </button>
+=======
+                <!-- UPDATE - Same Tab (No target="_blank") -->
+                <a href="/admin/inventory/transaction/{{ tx.id }}/change/" class="btn-pd btn-pd-primary btn-pd-sm">
+                  <i data-feather="edit-2" style="width:12px;height:12px"></i> Update
+                </a>
+>>>>>>> dev
               </td>
             </tr>
             {% endfor %}
@@ -862,6 +897,7 @@ textarea.form-control { resize: vertical; }
         <div class="form-group">
           <label class="form-label"><i data-feather="map-pin" style="width:14px;height:14px;"></i> Location</label>
 <<<<<<< HEAD
+<<<<<<< HEAD
           <select name="location" class="form-control">
             <option value="">Keep current location</option>
             {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
@@ -869,6 +905,9 @@ textarea.form-control { resize: vertical; }
 =======
           <input type="text" name="location" class="form-control" placeholder="e.g. Floor 2, Store Room, Site A">
 >>>>>>> janaka
+=======
+          <input type="text" name="location" class="form-control" placeholder="e.g. Floor 2, Store Room, Site A">
+>>>>>>> dev
           <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">Where this stock movement occurred</span>
         </div>
         <div class="form-group">
@@ -883,7 +922,10 @@ textarea.form-control { resize: vertical; }
           <button type="button" class="btn-pd btn-pd-secondary" onclick="document.getElementById('tx-modal').style.display='none'">Cancel</button>
           <button type="submit" class="btn-pd btn-pd-primary">Record</button>
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> dev
         </div>
       </form>
     </div>
@@ -1145,6 +1187,7 @@ function updateModalLabel() {
 if (typeof feather !== 'undefined') {
   feather.replace();
 }
+<<<<<<< HEAD
 
 // ============================================================
 // UPDATE MODAL FUNCTIONS (Qty calc enabled for Consumable only)
@@ -1236,5 +1279,7 @@ document.getElementById('updateModal').addEventListener('click', function(e) {
   if (e.target === this) closeUpdateModal();
 });
 
+=======
+>>>>>>> dev
 </script>
 {% endblock %}

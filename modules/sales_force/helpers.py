@@ -5,8 +5,7 @@ Replaces the Flask g.user-based helpers in __init__.py.
 """
 from django.db.models import Sum
 from modules.sales_force.models import (
-    SfSale, SfStatus, SfCustomer, SfPayment,
-    SfAdditionalCharge, SfNotification, CURRENCY
+    SfSale, SfNotification
 )
 from core.models import User
 
@@ -244,7 +243,6 @@ def make_invoice(sale, invoice_type: str, requested_by_user, deposit_pct: float 
     Returns (invoice_id, invoice_no).
     """
     from modules.sales_force.models import SfInvoice
-    from django.utils import timezone
 
     deposit_pct    = max(1.0, min(100.0, float(deposit_pct)))
     total          = sale.total_amount or 0

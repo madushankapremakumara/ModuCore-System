@@ -41,10 +41,20 @@ def edit_message(request, message_id):
         if not content:
             messages.warning(request, "Message cannot be empty.")
         else:
+            old_content = msg.content
             msg.content   = content
             msg.is_edited = True
             msg.save(update_fields=["content", "is_edited", "updated_at"])
             messages.success(request, "Message updated!")
+            # Log the action for audit trail
+            log_action(
+                request.user.id,
+                request.user.username,
+                "inter_com.message_edited",
+                target=f"message:{msg.id}",
+                detail=f"Edited message {msg.id}: '{old_content[:30]}...' -> '{content[:30]}...'",
+                ip=request.META.get("REMOTE_ADDR"),
+            )
 
         # Redirect back to conversation / channel
         return _redirect_from_message(msg, request.user)
@@ -67,9 +77,20 @@ def delete_message(request, message_id):
     if msg.sender_id != user.id and not is_admin:
         return JsonResponse({"error": "Cannot delete another user's message"}, status=403)
 
+    old_content = msg.content
     msg.is_deleted = True
     msg.content    = "[Deleted]"
     msg.save(update_fields=["is_deleted", "content", "updated_at"])
+
+    # Log the action for audit trail
+    log_action(
+        request.user.id,
+        request.user.username,
+        "inter_com.message_deleted",
+        target=f"message:{msg.id}",
+        detail=f"Deleted message {msg.id}: '{old_content[:50]}...'",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
 
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return JsonResponse({"success": True})

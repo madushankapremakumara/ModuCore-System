@@ -10,8 +10,13 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 
 from core.decorators import require_permission
+<<<<<<< HEAD
 from modules.inventory.models import InvItem, InvTransaction, InvLocation
 from modules.inventory.location_service import change_item_location
+=======
+from core.audit import log_action
+from modules.inventory.models import InvItem, InvTransaction
+>>>>>>> dev
 
 
 @require_permission("inventory", "view")
@@ -104,6 +109,15 @@ def transaction_add(request):
             quantity_after=new_qty, reference=ref, notes=notes, location=location or item.location,
             performed_by=request.user,
         )
+        
+        # Log the transaction for audit purposes
+        log_action(
+            request.user.id, request.user.username, "inventory.transaction.add",
+            target=f"item:{item.item_id}",
+            detail=f"{tx_type.capitalize()} transaction: {abs(change)} units of '{item.name}' (new qty: {new_qty})",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         messages.success(request, "Transaction recorded.")
     except Exception as e:
         messages.error(request, f"Error: {e}")
