@@ -38,7 +38,7 @@ def transactions(request):
     # transactions, so fixed/portable items are excluded here.
     consumables = InvItem.objects.filter(item_type="consumable").order_by("item_id")
 
-    return render(request, "modules/inventory/transactions.html", {
+    return render(request, "modules/inventory/logs.html", {
         "transactions": qs,
         "consumables":  consumables,
         "item_filter":  int(item_filter) if item_filter else None,
