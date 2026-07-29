@@ -29,6 +29,12 @@ wheels/
 venv/
 ENV/
 
+# Databases
+*.sqlite3
+db.sqlite3
+*.db
+db/*
+
 # IDE
 .vscode/
 .idea/
