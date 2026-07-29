@@ -13,7 +13,7 @@ so it can't collide with URL names from other modules (sales_force uses
 """
 from django.urls import path
 from modules.inventory.views import (
-    dashboard, categories, items, checkouts, transactions,
+    dashboard, categories, items, checkouts, transactions, location_history,
 )
 
 urlpatterns = [
@@ -41,4 +41,11 @@ urlpatterns = [
     # ── Transactions (consumable stock movements — see InvTransaction) ──────────
     path("transactions/",                       transactions.transactions,     name="inv_transactions"),
     path("transactions/add/",                   transactions.transaction_add,  name="inv_transaction_add"),
+
+    # ── Location History ───────────────────────────────────────────────────────
+    path("location-history/",                   location_history.index,        name="inv_location_history"),
+    path("location-history/add/",               location_history.add,          name="inv_location_history_add"),
+    path("location-history/<int:history_id>/edit/", location_history.edit,     name="inv_location_history_edit"),
+    path("location-history/<int:history_id>/delete/", location_history.delete, name="inv_location_history_delete"),
+    path("location-history/<int:history_id>/",  location_history.detail,       name="inv_location_history_detail"),
 ]
