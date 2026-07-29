@@ -1,391 +1,266 @@
 {% extends "base.html" %}
 {% load static %}
+{% load moducore_tags %}
 {% block title %}Reports Dashboard{% endblock %}
 {% block page_title %}Reports Dashboard{% endblock %}
 
 {% block content %}
-<style>
-.reports-dashboard { --c-card: #fff; --c-surf: #f8fafc; --c-text: #0f172a; --c-sub: #475569; --c-muted: #94a3b8; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; --c-amber: #d97706; --c-purple: #7c3aed; --c-red: #dc2626; }
-.reports-wrap { color: var(--c-text); }
-.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.metric-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-.metric-card h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-muted); font-weight: 700; }
-.metric-card .value { font-size: 26px; font-weight: 800; color: var(--c-text); margin-bottom: 4px; }
-.metric-card .sub { font-size: 12px; color: var(--c-muted); }
-.metric-card .change { font-size: 12px; font-weight: 700; }
-.change.positive { color: var(--c-green); }
-.change.negative { color: var(--c-red); }
-.module-section { margin-bottom: 28px; }
-.module-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.module-header h3 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.module-link { font-size: 12px; font-weight: 600; color: var(--c-blue); text-decoration: none; display: flex; align-items: center; gap: 4px; }
-.module-link:hover { text-decoration: underline; }
-.charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 18px; }
-.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-.chart-card-hd { padding: 14px 18px; border-bottom: 1px solid var(--c-border); }
-.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; }
-.chart-card-bd { padding: 18px; }
-.chart-container { position: relative; height: 280px; width: 100%; }
-.stat-list { list-style: none; padding: 0; margin: 0; }
-.stat-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--c-border); font-size: 13px; }
-.stat-list li:last-child { border-bottom: none; }
-.stat-list .label { color: var(--c-sub); }
-.stat-list .val { font-weight: 700; color: var(--c-text); }
-.empty-chart { text-align: center; padding: 40px 20px; color: var(--c-muted); }
-@media (max-width: 768px) { .charts-row { grid-template-columns: 1fr; } }
-</style>
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<div class="reports-wrap">
+<div class="reports-shell">
+  <div class="report-toolbar report-toolbar-filter-only">
+    <span class="report-range-summary"><i data-feather="filter"></i> Filter every report section</span>
+    {% include "modules/reports/_date_range_filter.html" %}
+  </div>
 
-<!-- Sales Force Metrics -->
-<div class="module-section">
-  <div class="module-header">
-    <h3><i data-feather="briefcase"></i> Sales Force Overview</h3>
-    <a href="{% url 'reports_sales_force' %}" class="module-link">View Detailed Report <i data-feather="arrow-right" style="width:12px;height:12px;"></i></a>
-  </div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <h4>Total Revenue</h4>
-      <div class="value">{{ total_revenue|floatformat:0 }}</div>
-      <div class="sub">LKR all-time</div>
-    </div>
-    <div class="metric-card">
-      <h4>This Month</h4>
-      <div class="value">{{ revenue_this_month|floatformat:0 }}</div>
-      <div class="sub">{{ sales_count_this_month }} sales</div>
-    </div>
-    <div class="metric-card">
-      <h4>vs Last Month</h4>
-      <div class="value">{{ revenue_change }}%</div>
-      <div class="sub change {% if revenue_change >= 0 %}positive{% else %}negative{% endif %}">
-        {% if revenue_change >= 0 %}↑{% else %}↓{% endif %} Growth
+  <section class="report-hero" aria-labelledby="reports-overview-title">
+    <div class="report-hero-copy">
+      <span class="report-hero-icon"><i data-feather="bar-chart-2"></i></span>
+      <div>
+        <h2 id="reports-overview-title">Business performance overview</h2>
+        <p>Monitor sales, production, lead conversion, and inventory activity from one consolidated workspace.</p>
       </div>
     </div>
-    <div class="metric-card">
-      <h4>Payments Collected</h4>
-      <div class="value">{{ payments_this_month|floatformat:0 }}</div>
-      <div class="sub">This month</div>
+    <div class="report-hero-actions">
+      <span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span>
     </div>
-  </div>
-  
-  <div class="charts-row">
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📈 Sales Trend (6 Months)</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="salesTrendChart"></canvas></div>
+  </section>
+
+  <nav class="report-quick-nav" aria-label="Report sections">
+    <a href="#sales-report" class="report-quick-link"><i data-feather="briefcase"></i><span>Sales Force</span></a>
+    <a href="#production-report" class="report-quick-link"><i data-feather="settings"></i><span>Production</span></a>
+    <a href="#leads-report" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
+    <a href="#inventory-report" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
+  </nav>
+
+  <section id="sales-report" class="report-section">
+    <div class="report-section-heading">
+      <div class="report-section-title">
+        <span><i data-feather="briefcase"></i></span>
+        <div><h3>Sales Force</h3><p>Revenue, collections, and sales team performance</p></div>
       </div>
+      <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-detail-link">Detailed report <i data-feather="arrow-right"></i></a>
     </div>
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>🏆 Top Sales Executives</h4></div>
-      <div class="chart-card-bd">
-        {% if top_sales_users %}
-        <ul class="stat-list">
-          {% for user in top_sales_users %}
-          <li>
-            <span class="label">{{ user.assigned_to__username }}</span>
-            <span class="val">{{ user.total_revenue|floatformat:0 }} LKR ({{ user.count }} sales)</span>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <div class="empty-chart"><i data-feather="users" style="width:32px;height:32px;opacity:.3;margin-bottom:8px;"></i><p>No sales data yet</p></div>
-        {% endif %}
+
+    <div class="report-metrics">
+      <article class="report-metric">
+        <div class="report-metric-top"><span class="report-metric-label">Revenue in range</span><span class="report-metric-icon"><i data-feather="trending-up"></i></span></div>
+        <div class="report-metric-value">LKR {{ total_revenue|floatformat:0 }}</div>
+        <div class="report-metric-meta">{{ total_sales_count }} sale{{ total_sales_count|pluralize }} in selected range</div>
+      </article>
+      <article class="report-metric success">
+        <div class="report-metric-top"><span class="report-metric-label">Payments collected</span><span class="report-metric-icon"><i data-feather="credit-card"></i></span></div>
+        <div class="report-metric-value">LKR {{ total_payments|floatformat:0 }}</div>
+        <div class="report-metric-meta">Payments dated within the selected range</div>
+      </article>
+      <article class="report-metric {% if revenue_change < 0 %}danger{% else %}success{% endif %}">
+        <div class="report-metric-top"><span class="report-metric-label">Previous-period change</span><span class="report-metric-icon"><i data-feather="repeat"></i></span></div>
+        <div class="report-metric-value">{{ revenue_change }}%</div>
+        <div class="report-metric-meta">
+          <span class="report-change {% if revenue_change < 0 %}negative{% else %}positive{% endif %}">
+            <i data-feather="{% if revenue_change < 0 %}arrow-down-right{% else %}arrow-up-right{% endif %}"></i>
+            {% if revenue_change < 0 %}Decrease{% else %}Growth{% endif %} versus the preceding {{ range_days }} days
+          </span>
+        </div>
+      </article>
+      <article class="report-metric purple">
+        <div class="report-metric-top"><span class="report-metric-label">Previous-period revenue</span><span class="report-metric-icon"><i data-feather="calendar"></i></span></div>
+        <div class="report-metric-value">LKR {{ previous_period_revenue|floatformat:0 }}</div>
+        <div class="report-metric-meta">Immediately preceding {{ range_days }}-day period</div>
+      </article>
+    </div>
+
+    <div class="report-grid">
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="trending-up"></i><h4>Revenue trend</h4></div><span class="report-card-kicker">{{ trend_granularity }} trend</span></div>
+        <div class="report-card-body">
+          {% if sales_trend %}<div class="report-chart"><canvas id="salesTrendChart" aria-label="Sales revenue trend chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="bar-chart"></i><strong>No sales trend available</strong><span>Sales activity will appear here when records are added.</span></div>{% endif %}
+        </div>
+      </article>
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="award"></i><h4>Top sales executives</h4></div><span class="report-card-kicker">By revenue</span></div>
+        <div class="report-card-body">
+          {% if top_sales_users %}
+          <ul class="report-list">
+            {% for user in top_sales_users %}
+            <li class="report-list-item"><span class="report-list-label">{{ user.assigned_to__username }}</span><span class="report-list-value">LKR {{ user.total_revenue|floatformat:0 }} · {{ user.count }}</span></li>
+            {% endfor %}
+          </ul>
+          {% else %}<div class="report-empty"><i data-feather="users"></i><strong>No team performance data</strong><span>Assigned sales will be ranked here automatically.</span></div>{% endif %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="production-report" class="report-section">
+    <div class="report-section-heading">
+      <div class="report-section-title">
+        <span><i data-feather="settings"></i></span>
+        <div><h3>Production</h3><p>Order volume and workflow status distribution</p></div>
       </div>
+      <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-detail-link">Detailed report <i data-feather="arrow-right"></i></a>
     </div>
-  </div>
+
+    <div class="report-metrics">
+      <article class="report-metric">
+        <div class="report-metric-top"><span class="report-metric-label">Production orders</span><span class="report-metric-icon"><i data-feather="clipboard"></i></span></div>
+        <div class="report-metric-value">{{ total_prod_orders }}</div>
+        <div class="report-metric-meta">Orders created in selected range</div>
+      </article>
+      <article class="report-metric warning">
+        <div class="report-metric-top"><span class="report-metric-label">Workflow statuses</span><span class="report-metric-icon"><i data-feather="git-branch"></i></span></div>
+        <div class="report-metric-value">{{ prod_by_status|length }}</div>
+        <div class="report-metric-meta">Active status categories</div>
+      </article>
+    </div>
+
+    <div class="report-grid">
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="bar-chart-2"></i><h4>Production order trend</h4></div><span class="report-card-kicker">{{ trend_granularity }} trend</span></div>
+        <div class="report-card-body">
+          {% if prod_trend %}<div class="report-chart"><canvas id="productionTrendChart" aria-label="Production order trend chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="bar-chart"></i><strong>No production trend available</strong><span>Created production orders will be charted here.</span></div>{% endif %}
+        </div>
+      </article>
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Orders by status</h4></div><span class="report-card-kicker">Selected range</span></div>
+        <div class="report-card-body">
+          {% if prod_by_status %}<div class="report-chart"><canvas id="productionStatusChart" aria-label="Production status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="inbox"></i><strong>No production orders</strong><span>Status distribution will appear when orders are created.</span></div>{% endif %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="leads-report" class="report-section">
+    <div class="report-section-heading">
+      <div class="report-section-title">
+        <span><i data-feather="user-plus"></i></span>
+        <div><h3>Social Leads</h3><p>Lead acquisition, pipeline movement, and conversion</p></div>
+      </div>
+      <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-detail-link">Detailed report <i data-feather="arrow-right"></i></a>
+    </div>
+
+    <div class="report-metrics">
+      <article class="report-metric">
+        <div class="report-metric-top"><span class="report-metric-label">Total leads</span><span class="report-metric-icon"><i data-feather="users"></i></span></div>
+        <div class="report-metric-value">{{ total_leads }}</div>
+        <div class="report-metric-meta">Leads created in selected range</div>
+      </article>
+      <article class="report-metric success">
+        <div class="report-metric-top"><span class="report-metric-label">Converted leads</span><span class="report-metric-icon"><i data-feather="user-plus"></i></span></div>
+        <div class="report-metric-value">{{ converted_leads }}</div>
+        <div class="report-metric-meta">Converted within selected range</div>
+      </article>
+      <article class="report-metric purple">
+        <div class="report-metric-top"><span class="report-metric-label">Conversion rate</span><span class="report-metric-icon"><i data-feather="target"></i></span></div>
+        <div class="report-metric-value">{{ conversion_rate }}%</div>
+        <div class="report-metric-meta">{{ converted_leads }} converted lead{{ converted_leads|pluralize }}</div>
+      </article>
+    </div>
+
+    <div class="report-grid">
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="trending-up"></i><h4>Lead acquisition trend</h4></div><span class="report-card-kicker">{{ trend_granularity }} trend</span></div>
+        <div class="report-card-body">
+          {% if leads_trend %}<div class="report-chart"><canvas id="leadsTrendChart" aria-label="Social leads trend chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="bar-chart"></i><strong>No lead trend available</strong><span>New leads will be charted over time.</span></div>{% endif %}
+        </div>
+      </article>
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="share-2"></i><h4>Lead sources</h4></div><span class="report-card-kicker">Selected range</span></div>
+        <div class="report-card-body">
+          {% if leads_by_source %}<div class="report-chart"><canvas id="leadSourceChart" aria-label="Lead source distribution chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="user-plus"></i><strong>No source data available</strong><span>Lead source information will appear here.</span></div>{% endif %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="inventory-report" class="report-section">
+    <div class="report-section-heading">
+      <div class="report-section-title">
+        <span><i data-feather="package"></i></span>
+        <div><h3>Inventory</h3><p>Stock levels, asset value, and checkout exposure</p></div>
+      </div>
+      <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-detail-link">Detailed report <i data-feather="arrow-right"></i></a>
+    </div>
+
+    <div class="report-metrics">
+      <article class="report-metric">
+        <div class="report-metric-top"><span class="report-metric-label">Items added</span><span class="report-metric-icon"><i data-feather="box"></i></span></div>
+        <div class="report-metric-value">{{ total_items }}</div>
+        <div class="report-metric-meta">{{ total_quantity }} units registered in range</div>
+      </article>
+      <article class="report-metric success">
+        <div class="report-metric-top"><span class="report-metric-label">Estimated value</span><span class="report-metric-icon"><i data-feather="dollar-sign"></i></span></div>
+        <div class="report-metric-value">LKR {{ inventory_value|floatformat:0 }}</div>
+        <div class="report-metric-meta">Items registered in selected range</div>
+      </article>
+      <article class="report-metric {% if low_stock_items > 0 %}danger{% else %}success{% endif %}">
+        <div class="report-metric-top"><span class="report-metric-label">Low stock items</span><span class="report-metric-icon"><i data-feather="alert-triangle"></i></span></div>
+        <div class="report-metric-value">{{ low_stock_items }}</div>
+        <div class="report-metric-meta">{% if low_stock_items > 0 %}Range items require replenishment review{% else %}Range item stock levels are healthy{% endif %}</div>
+      </article>
+      <article class="report-metric warning">
+        <div class="report-metric-top"><span class="report-metric-label">Active checkouts</span><span class="report-metric-icon"><i data-feather="log-out"></i></span></div>
+        <div class="report-metric-value">{{ active_checkouts }}</div>
+        <div class="report-metric-meta">Issued in range and still active</div>
+      </article>
+    </div>
+
+    <div class="report-grid">
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Items by type</h4></div><span class="report-card-kicker">Items registered in range</span></div>
+        <div class="report-card-body">
+          {% if items_by_type %}<div class="report-chart"><canvas id="inventoryTypeChart" aria-label="Inventory items by type chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="package"></i><strong>No inventory data</strong><span>Item type distribution will appear here.</span></div>{% endif %}
+        </div>
+      </article>
+      <article class="report-card">
+        <div class="report-card-header"><div class="report-card-title"><i data-feather="activity"></i><h4>Recent inventory activity</h4></div><span class="report-card-kicker">Latest 10 in range</span></div>
+        <div class="report-card-body p0">
+          {% if recent_transactions %}
+          <div class="report-table-wrap"><table class="table report-table"><thead><tr><th>Item</th><th>Type</th><th class="numeric">Change</th><th>Performed by</th></tr></thead><tbody>
+            {% for transaction in recent_transactions %}<tr><td><span class="primary-cell">{{ transaction.item.item_id }}</span><span class="secondary-cell">{{ transaction.created_at|date:"M d, Y H:i" }}</span></td><td><span class="badge badge-gray">{{ transaction.transaction_type|replace_char:"_, "|title }}</span></td><td class="numeric" style="color:{% if transaction.quantity_change < 0 %}var(--danger){% else %}var(--success){% endif %};">{{ transaction.quantity_change|stringformat:"+d" }}</td><td>{{ transaction.performed_by.username|default:"System" }}</td></tr>{% endfor %}
+          </tbody></table></div>
+          {% else %}<div class="report-empty"><i data-feather="activity"></i><strong>No recent transactions</strong><span>Inventory movements will appear here.</span></div>{% endif %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="report-note"><i data-feather="info"></i><span>All dashboard cards, charts, rankings, and activity tables use records dated {{ date_range_label }} (inclusive). Inventory composition uses items registered in the selected range.</span></div>
+
+  <noscript><div class="report-noscript">JavaScript is required to display report charts. Tables and summary metrics remain available.</div></noscript>
 </div>
 
-<!-- Production Metrics -->
-<div class="module-section">
-  <div class="module-header">
-    <h3><i data-feather="settings"></i> Production Overview</h3>
-    <a href="{% url 'reports_production' %}" class="module-link">View Detailed Report <i data-feather="arrow-right" style="width:12px;height:12px;"></i></a>
-  </div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <h4>Total Orders</h4>
-      <div class="value">{{ total_prod_orders }}</div>
-      <div class="sub">All production orders</div>
-    </div>
-    <div class="metric-card">
-      <h4>Status Breakdown</h4>
-      <div class="value">{{ prod_by_status|length }}</div>
-      <div class="sub">Different statuses</div>
-    </div>
-  </div>
-  
-  <div class="charts-row">
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📊 Production Orders Trend</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="prodTrendChart"></canvas></div>
-      </div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>⚙️ Orders by Status</h4></div>
-      <div class="chart-card-bd">
-        {% if prod_by_status %}
-        <ul class="stat-list">
-          {% for item in prod_by_status %}
-          <li>
-            <span class="label">{{ item.status__name|default:"No Status" }}</span>
-            <span class="val">{{ item.count }}</span>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <div class="empty-chart"><i data-feather="inbox" style="width:32px;height:32px;opacity:.3;margin-bottom:8px;"></i><p>No production orders yet</p></div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</div>
+{{ sales_trend|json_script:"sales-trend-data" }}
+{{ prod_trend|json_script:"production-trend-data" }}
+{{ prod_by_status|json_script:"production-status-data" }}
+{{ leads_trend|json_script:"leads-trend-data" }}
+{{ leads_by_source|json_script:"lead-source-data" }}
+{{ items_by_type|json_script:"inventory-type-data" }}
+{% endblock %}
 
-<!-- Social Leads Metrics -->
-<div class="module-section">
-  <div class="module-header">
-    <h3><i data-feather="users"></i> Social Leads Overview</h3>
-    <a href="{% url 'reports_social_leads' %}" class="module-link">View Detailed Report <i data-feather="arrow-right" style="width:12px;height:12px;"></i></a>
-  </div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <h4>Total Leads</h4>
-      <div class="value">{{ total_leads }}</div>
-      <div class="sub">All time</div>
-    </div>
-    <div class="metric-card">
-      <h4>This Month</h4>
-      <div class="value">{{ leads_this_month }}</div>
-      <div class="sub">New leads</div>
-    </div>
-    <div class="metric-card">
-      <h4>Conversion Rate</h4>
-      <div class="value">{{ conversion_rate }}%</div>
-      <div class="sub">{{ converted_leads }} converted</div>
-    </div>
-  </div>
-  
-  <div class="charts-row">
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📈 Leads Trend (6 Months)</h4></div>
-      <div class="chart-card-bd">
-        <div class="chart-container"><canvas id="leadsTrendChart"></canvas></div>
-      </div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>🎯 Leads by Source</h4></div>
-      <div class="chart-card-bd">
-        {% if leads_by_source %}
-        <ul class="stat-list">
-          {% for item in leads_by_source %}
-          <li>
-            <span class="label">{{ item.source }}</span>
-            <span class="val">{{ item.count }}</span>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <div class="empty-chart"><i data-feather="user-plus" style="width:32px;height:32px;opacity:.3;margin-bottom:8px;"></i><p>No leads yet</p></div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Inventory Metrics -->
-<div class="module-section">
-  <div class="module-header">
-    <h3><i data-feather="package"></i> Inventory Overview</h3>
-    <a href="{% url 'reports_inventory' %}" class="module-link">View Detailed Report <i data-feather="arrow-right" style="width:12px;height:12px;"></i></a>
-  </div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <h4>Total Items</h4>
-      <div class="value">{{ total_items }}</div>
-      <div class="sub">{{ total_quantity }} units</div>
-    </div>
-    <div class="metric-card">
-      <h4>Inventory Value</h4>
-      <div class="value">{{ inventory_value|floatformat:0 }}</div>
-      <div class="sub">LKR estimated</div>
-    </div>
-    <div class="metric-card">
-      <h4>Low Stock Alert</h4>
-      <div class="value" style="color:{% if low_stock_items > 0 %}var(--c-red){% else %}var(--c-green){% endif %}">{{ low_stock_items }}</div>
-      <div class="sub">Items need attention</div>
-    </div>
-    <div class="metric-card">
-      <h4>Checked Out</h4>
-      <div class="value">{{ active_checkouts }}</div>
-      <div class="sub">Currently out</div>
-    </div>
-  </div>
-  
-  <div class="charts-row">
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📦 Items by Type</h4></div>
-      <div class="chart-card-bd">
-        {% if items_by_type %}
-        <ul class="stat-list">
-          {% for item in items_by_type %}
-          <li>
-            <span class="label">{{ item.item_type|title }}</span>
-            <span class="val">{{ item.count }} items ({{ item.total_qty|default:0 }} units)</span>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <div class="empty-chart"><i data-feather="package" style="width:32px;height:32px;opacity:.3;margin-bottom:8px;"></i><p>No inventory items yet</p></div>
-        {% endif %}
-      </div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-hd"><h4>📋 Items by Status</h4></div>
-      <div class="chart-card-bd">
-        {% if items_by_status %}
-        <ul class="stat-list">
-          {% for item in items_by_status %}
-          <li>
-            <span class="label">{{ item.status|title }}</span>
-            <span class="val">{{ item.count }}</span>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <div class="empty-chart"><i data-feather="clipboard" style="width:32px;height:32px;opacity:.3;margin-bottom:8px;"></i><p>No status data</p></div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
-
-<!-- Chart.js CDN -->
+{% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-
+<script src="{% static 'js/reports.js' %}"></script>
 <script>
-/* Prepare data from Django context */
-const salesTrendData = {{ sales_trend|safe }};
-const prodTrendData = {{ prod_trend|safe }};
-const leadsTrendData = {{ leads_trend|safe }};
+(function () {
+  'use strict';
+  var sales = ReportsUI.readJSON('sales-trend-data');
+  if (sales.length) ReportsUI.lineChart('salesTrendChart', sales.map(function (d) { return ReportsUI.formatDate(d.period); }), [{ label: 'Revenue', data: sales.map(function (d) { return ReportsUI.number(d.total_revenue); }) }], { currency: true });
 
-const formatCurrency = (n) => new Intl.NumberFormat().format(Math.round(n));
-const formatDate = (dateStr) => {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-};
+  var production = ReportsUI.readJSON('production-trend-data');
+  if (production.length) ReportsUI.barChart('productionTrendChart', production.map(function (d) { return ReportsUI.formatDate(d.period); }), [{ label: 'Orders', data: production.map(function (d) { return ReportsUI.number(d.count); }) }], { integer: true });
 
-if (typeof Chart !== 'undefined') {
-  Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
-  
-  /* Sales Trend Chart */
-  {% if sales_trend %}
-  const salesCtx = document.getElementById('salesTrendChart').getContext('2d');
-  new Chart(salesCtx, {
-    type: 'line',
-    data: {
-      labels: {{ sales_trend|safe }}.map(d => formatDate(d.month)),
-      datasets: [{
-        label: 'Revenue (LKR)',
-        data: {{ sales_trend|safe }}.map(d => d.total_revenue || 0),
-        borderColor: '#2563eb',
-        backgroundColor: 'rgba(37, 99, 235, 0.1)',
-        borderWidth: 2,
-        fill: true,
-        tension: 0.3,
-        pointRadius: 4,
-        pointBackgroundColor: '#2563eb'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: ctx => ' LKR ' + formatCurrency(ctx.parsed.y)
-          }
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          grid: { color: 'rgba(0,0,0,.05)' },
-          ticks: { callback: v => 'LKR ' + formatCurrency(v) }
-        },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Production Trend Chart */
-  {% if prod_trend %}
-  const prodCtx = document.getElementById('prodTrendChart').getContext('2d');
-  new Chart(prodCtx, {
-    type: 'bar',
-    data: {
-      labels: {{ prod_trend|safe }}.map(d => formatDate(d.month)),
-      datasets: [{
-        label: 'Orders',
-        data: {{ prod_trend|safe }}.map(d => d.count),
-        backgroundColor: 'rgba(124, 58, 237, 0.8)',
-        borderColor: '#7c3aed',
-        borderWidth: 2,
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-  
-  /* Leads Trend Chart */
-  {% if leads_trend %}
-  const leadsCtx = document.getElementById('leadsTrendChart').getContext('2d');
-  new Chart(leadsCtx, {
-    type: 'line',
-    data: {
-      labels: {{ leads_trend|safe }}.map(d => formatDate(d.month)),
-      datasets: [{
-        label: 'New Leads',
-        data: {{ leads_trend|safe }}.map(d => d.count),
-        borderColor: '#16a34a',
-        backgroundColor: 'rgba(22, 163, 74, 0.1)',
-        borderWidth: 2,
-        fill: true,
-        tension: 0.3,
-        pointRadius: 4,
-        pointBackgroundColor: '#16a34a'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
-        x: { grid: { display: false } }
-      }
-    }
-  });
-  {% endif %}
-}
+  var productionStatus = ReportsUI.readJSON('production-status-data');
+  if (productionStatus.length) ReportsUI.doughnutChart('productionStatusChart', productionStatus.map(function (d) { return d.status__name || 'No status'; }), productionStatus.map(function (d) { return d.count; }));
 
-/* Initialize feather icons after DOM is ready */
-document.addEventListener('DOMContentLoaded', function() {
-  if (typeof feather !== 'undefined') {
-    feather.replace();
-  }
-});
+  var leads = ReportsUI.readJSON('leads-trend-data');
+  if (leads.length) ReportsUI.lineChart('leadsTrendChart', leads.map(function (d) { return ReportsUI.formatDate(d.period); }), [{ label: 'New leads', data: leads.map(function (d) { return ReportsUI.number(d.count); }), color: ReportsUI.palette().success }], { integer: true });
+
+  var leadSources = ReportsUI.readJSON('lead-source-data');
+  if (leadSources.length) ReportsUI.doughnutChart('leadSourceChart', leadSources.map(function (d) { return ReportsUI.titleCase(d.source); }), leadSources.map(function (d) { return d.count; }));
+
+  var inventoryTypes = ReportsUI.readJSON('inventory-type-data');
+  if (inventoryTypes.length) ReportsUI.doughnutChart('inventoryTypeChart', inventoryTypes.map(function (d) { return ReportsUI.titleCase(d.item_type); }), inventoryTypes.map(function (d) { return d.count; }));
+})();
 </script>
 {% endblock %}

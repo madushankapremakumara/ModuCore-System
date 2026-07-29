@@ -5,309 +5,700 @@
 
 {% block topbar_actions %}
   {% if permissions|has_perm:"inventory.edit" %}
-  <a href="{% url 'inv_item_edit' item.id %}" class="btn btn-primary">
+  <a href="{% url 'inv_item_edit' item.id %}" class="btn-pd btn-pd-primary">
     <i data-feather="edit-2"></i> Edit
   </a>
   {% endif %}
   {% if permissions|has_perm:"inventory.delete" %}
-  <button onclick="document.getElementById('del-modal').style.display='flex'" class="btn btn-ghost" style="color:#dc3545">
+  <button onclick="document.getElementById('del-modal').style.display='flex'" class="btn-pd btn-pd-danger">
     <i data-feather="trash-2"></i>
   </button>
   {% endif %}
-  <a href="{% url 'inv_items' %}" class="btn btn-ghost">
+  <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary">
     <i data-feather="arrow-left"></i> Back
   </a>
 {% endblock %}
 
 {% block content %}
+<style>
+.inv-wrap {
+  --pd-card:#fff;
+  --pd-surf:#f8fafc;
+  --pd-text:#0f172a;
+  --pd-sub:#475569;
+  --pd-muted:#94a3b8;
+  --pd-border:#e2e8f0;
+  --pd-blue:#2563eb;
+  --pd-green:#16a34a;
+  --pd-red:#dc2626;
+  --pd-orange:#d97706;
+  color:var(--pd-text);
+}
+.inv-page-header {
+  padding: 18px 22px !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-page-header h2 {
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.inv-page-header h2 i,
+.inv-page-header h2 svg,
+.inv-page-header h2 [data-feather] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.inv-page-header p {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 13px !important;
+  margin: 3px 0 0 0 !important;
+}
+.inv-page-header .inv-header-acts .btn-pd {
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-primary {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-primary:hover {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-danger {
+  background: rgba(220, 38, 38, 0.8) !important;
+  border: 1px solid rgba(220, 38, 38, 0.5) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-danger:hover {
+  background: var(--pd-red) !important;
+}
+.inv-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid var(--pd-border);
+  flex-wrap: wrap;
+}
+.inv-nav a {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--pd-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  border-radius: 6px 6px 0 0;
+  transition: .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inv-nav a:hover { color: var(--pd-text); background: var(--pd-surf); }
+.inv-nav a.active { color: var(--pd-blue); border-bottom-color: var(--pd-blue); }
+.inv-grid-2 {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1024px) { .inv-grid-2 { grid-template-columns: 1fr; } }
+.inv-card {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.inv-card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--pd-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.inv-card-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pd-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inv-card-header h3 i,
+.inv-card-header h3 svg { width:14px;height:14px; }
+.inv-card-body { padding: 20px; }
+.inv-card-body-p0 { padding: 0; }
+.inv-item-id {
+  font-family: monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pd-blue);
+  margin-bottom: 4px;
+}
+.inv-item-name {
+  font-size: 15px;
+  margin-bottom: 16px;
+  color: var(--pd-text);
+}
+.inv-info-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.inv-info-table tr { border-bottom: 1px solid var(--pd-border); }
+.inv-info-table tr:last-child { border-bottom: none; }
+.inv-info-table th {
+  padding: 6px 0;
+  color: var(--pd-muted);
+  font-weight: 600;
+  width: 45%;
+  text-align: left;
+}
+.inv-info-table td {
+  padding: 6px 0;
+  font-weight: 500;
+  color: var(--pd-text);
+}
+.inv-info-table .inv-value-green { color: var(--pd-green); font-weight: 700; }
+.inv-info-table .inv-value-red { color: var(--pd-red); font-weight: 700; }
+.inv-info-table .inv-value-orange { color: var(--pd-orange); font-weight: 700; }
+.inv-info-table .inv-value-blue { color: var(--pd-blue); font-weight: 700; }
+.inv-section-title {
+  padding: 8px 0 2px;
+  color: var(--pd-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.inv-empty-state {
+  text-align: center;
+  padding: 30px 16px;
+}
+.inv-empty-state i,
+.inv-empty-state svg { width:28px;height:28px; color: var(--pd-muted); }
+.inv-empty-state p { margin: 8px 0 0; font-size:13px; color: var(--pd-muted); }
+.inv-table-container { overflow-x: auto; }
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.inv-table th {
+  text-align: left;
+  padding: 10px 16px;
+  background: var(--pd-surf);
+  color: var(--pd-muted);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--pd-border);
+}
+.inv-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--pd-border);
+  color: var(--pd-text);
+}
+.inv-table tr:last-child td { border-bottom: none; }
+.inv-table tbody tr:hover td { background: var(--pd-surf); }
+.inv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.inv-badge-success { background: #f0fdf4; color: var(--pd-green); }
+.inv-badge-danger { background: #fef2f2; color: var(--pd-red); }
+.inv-badge-warning { background: #fffbeb; color: var(--pd-orange); }
+.inv-badge-secondary { background: var(--pd-surf); color: var(--pd-muted); }
+.inv-badge-out { background: #fffbeb; color: #664d03; }
+.inv-badge-overdue { background: var(--pd-red); color: #fff; }
+.inv-checkout-warning {
+  background: #fff3cd;
+  border: 1px solid var(--pd-orange);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.inv-checkout-warning strong { color: var(--pd-orange); }
+.form-group { margin-bottom: 16px; }
+.form-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pd-sub);
+  margin-bottom: 4px;
+  display: block;
+}
+.form-control {
+  width: 100%;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+textarea.form-control { resize: vertical; }
+.btn-pd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: .14s;
+}
+.btn-pd-primary { background: var(--pd-blue); color: #fff; }
+.btn-pd-primary:hover { background: #1d4ed8; color: #fff; }
+.btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
+.btn-pd-secondary:hover { background: #eef2f7; }
+.btn-pd-success { background: var(--pd-green); color: #fff; }
+.btn-pd-success:hover { filter: brightness(.92); color: #fff; }
+.btn-pd-danger { background: var(--pd-red); color: #fff; }
+.btn-pd-danger:hover { background: #b91c1c; color: #fff; }
+.btn-pd-ghost {
+  background: transparent;
+  color: var(--pd-blue);
+  padding: 4px 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+}
+.btn-pd-ghost:hover { background: var(--pd-surf); border-radius: 6px; }
+.btn-pd-return {
+  background: transparent;
+  color: var(--pd-green);
+  font-size: 11px;
+  padding: 3px 8px;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-pd-return:hover { background: #f0fdf4; }
+.inv-modal-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,0.5);
+  backdrop-filter:blur(4px);
+  z-index:999;
+  align-items:center;
+  justify-content:center;
+}
+.inv-modal {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  width: 420px;
+  max-width: 90vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+  overflow: hidden;
+}
+.inv-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--pd-border);
+}
+.inv-modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pd-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inv-modal-body { padding: 24px 24px 16px; background: #fafbfc; }
+.inv-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--pd-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: var(--pd-card);
+}
+.inv-overdue-row { background: #fff5f5; }
+.inv-out-row { background: #fffbeb; }
+.text-muted { color: var(--pd-muted); }
+.inv-w-full { width: 100%; }
+.inv-mt-2 { margin-top: 16px; }
+</style>
 
-<div style="display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start">
-
-  {# ── Left: Item Info ── #}
-  <div>
-    <div class="card">
-      <div class="card-body">
-        <div style="font-family:monospace;font-size:20px;font-weight:700;margin-bottom:4px">{{ item.item_id }}</div>
-        <div style="font-size:15px;margin-bottom:16px">{{ item.name }}</div>
-
-        <table style="width:100%;font-size:13px;border-collapse:collapse">
-          <tr>
-            <td style="padding:6px 0;color:#6c757d;width:45%">Category</td>
-            <td style="padding:6px 0;font-weight:500">{{ item.category.name }}</td>
-          </tr>
-          <tr>
-            <td style="padding:6px 0;color:#6c757d">Type</td>
-            <td style="padding:6px 0">
-              <i data-feather="{% if item.item_type == 'fixed' %}anchor{% elif item.item_type == 'portable' %}tool{% else %}layers{% endif %}" style="width:13px;height:13px"></i>
-              {{ item.get_item_type_display }}
-            </td>
-          </tr>
-          {% if item.item_type == 'consumable' %}
-          <tr>
-            <td style="padding:6px 0;color:#6c757d">Stock</td>
-            <td style="padding:6px 0;font-weight:700;color:{% if item.quantity <= item.min_quantity %}#dc3545{% else %}#198754{% endif %}">
-              {{ item.quantity }} {{ item.unit }}
-              {% if item.quantity <= item.min_quantity %} <span style="font-size:11px">⚠ Low</span>{% endif %}
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:6px 0;color:#6c757d;width:45%">Min Quantity</td>
-            <td style="padding:6px 0;font-weight:500">{{ item.min_quantity }} {{ item.unit }}</td>
-          </tr>
-          {% else %}
-          <tr>
-            <td style="padding:6px 0;color:#6c757d;width:45%">Quantity</td>
-            <td style="padding:6px 0;font-weight:500">{{ item.quantity }}</td>
-          </tr>
-          {% endif %}
-          <tr>
-            <td style="padding:6px 0;color:#6c757d;width:45%">Location</td>
-            <td style="padding:6px 0;font-weight:500">{{ item.location|default:"—" }}</td>
-          </tr>
-          <tr>
-            <td style="padding:6px 0;color:#6c757d">Condition</td>
-            <td style="padding:6px 0;font-weight:600;color:
-              {% if item.condition == 'good' %}#198754
-              {% elif item.condition == 'fair' %}#ffc107
-              {% elif item.condition == 'poor' %}#fd7e14
-              {% elif item.condition == 'damaged' %}#dc3545
-              {% else %}#6c757d{% endif %}">{{ item.get_condition_display }}</td>
-          </tr>
-          <tr>
-            <td style="padding:6px 0;color:#6c757d">Status</td>
-            <td style="padding:6px 0;font-weight:600;color:
-              {% if item.status == 'available' %}#198754
-              {% elif item.status == 'checked_out' %}#ffc107
-              {% elif item.status == 'maintenance' %}#fd7e14
-              {% else %}#6c757d{% endif %}">{{ item.get_status_display }}</td>
-          </tr>
-          {% if item.purchase_date %}
-          <tr>
-            <td style="padding:6px 0;color:#6c757d;width:45%">Purchased</td>
-            <td style="padding:6px 0;font-weight:500">{{ item.purchase_date }}</td>
-          </tr>
-          {% endif %}
-          {% if item.purchase_price %}
-          <tr>
-            <td style="padding:6px 0;color:#6c757d;width:45%">Price</td>
-            <td style="padding:6px 0;font-weight:500">LKR {{ item.purchase_price|floatformat:2 }}</td>
-          </tr>
-          {% endif %}
-          {% if item.description %}
-          <tr>
-            <td colspan="2" style="padding:8px 0 2px;color:#6c757d;font-size:12px">Description</td>
-          </tr>
-          <tr>
-            <td colspan="2" style="font-size:13px">{{ item.description }}</td>
-          </tr>
-          {% endif %}
-          {% if item.notes %}
-          <tr>
-            <td colspan="2" style="padding:8px 0 2px;color:#6c757d;font-size:12px">Notes</td>
-          </tr>
-          <tr>
-            <td colspan="2" style="font-size:13px;color:#6c757d">{{ item.notes }}</td>
-          </tr>
-          {% endif %}
-        </table>
-      </div>
-    </div>
-
-    {# ── Quick Actions ── #}
-    {% if item.item_type == 'portable' and permissions|has_perm:"inventory.create" %}
-    <div class="card" style="margin-top:16px">
-      <div class="card-header"><h3><i data-feather="log-out" style="width:14px;height:14px;margin-right:6px"></i>Check Out Item</h3></div>
-      <div class="card-body">
-        {% if active_co %}
-        <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;font-size:13px;margin-bottom:12px">
-          <strong>Currently checked out</strong> by {{ active_co.checked_out_by.username }}<br>
-          <span class="text-muted">Since {{ active_co.checked_out_at|date:"Y-m-d" }}</span>
-        </div>
-        {% endif %}
-        <form method="POST" action="{% url 'inv_checkout_new' %}">
-          {% csrf_token %}
-          <input type="hidden" name="item_id" value="{{ item.id }}">
-          <div class="form-group">
-            <label style="font-size:12px">Checked Out By</label>
-            <select name="checked_out_by" class="form-control">
-              {% for u in all_users %}
-              <option value="{{ u.id }}">{{ u.username }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px">Purpose / Job</label>
-            <input type="text" name="purpose" class="form-control" placeholder="Off-site job description">
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px">Destination</label>
-            <input type="text" name="destination" class="form-control" placeholder="Site address / location">
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px">Expected Return</label>
-            <input type="date" name="expected_return" class="form-control">
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px">Authorized By</label>
-            <select name="authorized_by" class="form-control">
-              <option value="">— None —</option>
-              {% for u in all_users %}
-              <option value="{{ u.id }}">{{ u.username }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Check Out</button>
-        </form>
-      </div>
-    </div>
-    {% endif %}
-
-    {% if item.item_type == 'consumable' and permissions|has_perm:"inventory.edit" %}
-    <div class="card" style="margin-top:16px">
-      <div class="card-header"><h3><i data-feather="activity" style="width:14px;height:14px;margin-right:6px"></i>Record Transaction</h3></div>
-      <div class="card-body">
-        <form method="POST" action="{% url 'inv_transaction_add' %}">
-          {% csrf_token %}
-          <input type="hidden" name="item_id" value="{{ item.id }}">
-          <div class="form-group">
-            <label style="font-size:12px">Type</label>
-            <select name="transaction_type" class="form-control" id="txType" onchange="updateTxLabel()">
-              <option value="usage">Usage (deduct stock)</option>
-              <option value="restock">Restock (add stock)</option>
-              <option value="adjustment">Adjustment</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px" id="qtyLabel">Quantity Used</label>
-            <input type="number" name="quantity" class="form-control" min="1" required placeholder="e.g. 5">
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px">Reference / PO#</label>
-            <input type="text" name="reference" class="form-control" placeholder="Optional">
-          </div>
-          <div class="form-group">
-            <label style="font-size:12px">Notes</label>
-            <input type="text" name="notes" class="form-control" placeholder="Optional">
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Record</button>
-        </form>
-      </div>
-    </div>
-    {% endif %}
-
+<div class="inv-wrap">
+  <div class="inv-nav">
+    <a href="{% url 'inv_items' %}" class="active">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Items
+    </a>
+    <a href="{% url 'inv_categories' %}">
+      <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
+    </a>
+    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    </a>
   </div>
 
-  {# ── Right: History ── #}
-  <div>
-    {% if item.item_type == 'portable' %}
-    <div class="card">
-      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
-        <h3>Checkout History</h3>
-        <span class="text-muted" style="font-size:13px">{{ history|length }} record{{ history|length|pluralize }}</span>
-      </div>
-      <div class="card-body p0">
-        {% if history %}
-        <table class="table">
-          <thead>
-            <tr><th>Checked Out</th><th>By</th><th>Purpose</th><th>Destination</th><th>Expected</th><th>Returned</th><th>Condition</th><th></th></tr>
-          </thead>
-          <tbody>
-            {% for co in history %}
-            <tr style="{% if not co.actual_return %}background:#fffbeb{% endif %}">
-              <td style="font-size:12px">{{ co.checked_out_at|date:"Y-m-d H:i" }}</td>
-              <td style="font-weight:600">{{ co.checked_out_by.username }}</td>
-              <td style="font-size:12px">{{ co.purpose|default:"—" }}</td>
-              <td style="font-size:12px">{{ co.destination|default:"—" }}</td>
-              <td style="font-size:12px;{% if not co.actual_return and co.expected_return and co.expected_return < today %}color:#dc3545{% endif %}">
-                {{ co.expected_return|default:"—" }}
-              </td>
-              <td>
-                {% if co.actual_return %}
-                <span style="color:#198754;font-size:12px">{{ co.actual_return }}</span>
-                {% else %}
-                <span style="background:#fff3cd;color:#664d03;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">OUT</span>
-                {% endif %}
-              </td>
-              <td style="font-size:12px">{{ co.get_returned_condition_display|default:"—" }}</td>
-              <td>
-                {% if not co.actual_return and permissions|has_perm:"inventory.edit" %}
-                <button onclick="openReturnModal({{ co.id }}, '{{ co.checked_out_by.username|escapejs }}')"
-                        class="btn btn-ghost" style="font-size:11px;padding:3px 8px;color:#198754">
-                  Return
-                </button>
-                {% endif %}
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% else %}
-        <div class="empty-state"><i data-feather="log-out"></i><p>No checkout history yet.</p></div>
-        {% endif %}
-      </div>
+  <div class="inv-page-header">
+    <div>
+      <h2><i data-feather="box" style="width:18px;height:18px;"></i> {{ item.item_id }} — {{ item.name }}</h2>
+      <p><b>View and manage item details</b></p>
     </div>
+    <div class="inv-header-acts">
+      {% if permissions|has_perm:"inventory.edit" %}
+      <a href="{% url 'inv_item_edit' item.id %}" class="btn-pd btn-pd-primary">
+        <i data-feather="edit-2"></i> Edit
+      </a>
+      {% endif %}
+      {% if permissions|has_perm:"inventory.delete" %}
+      <button onclick="document.getElementById('del-modal').style.display='flex'" class="btn-pd btn-pd-danger">
+        <i data-feather="trash-2"></i> Delete
+      </button>
+      {% endif %}
+      <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary">
+        <i data-feather="arrow-left"></i> Back
+      </a>
+    </div>
+  </div>
 
-    {% elif item.item_type == 'consumable' %}
-    <div class="card">
-      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
-        <h3>Transaction History</h3>
-        <span class="text-muted" style="font-size:13px">{{ history|length }} record{{ history|length|pluralize }}</span>
-      </div>
-      <div class="card-body p0">
-        {% if history %}
-        <table class="table">
-          <thead><tr><th>Date</th><th>Type</th><th>Change</th><th>Balance</th><th>By</th><th>Ref / Notes</th></tr></thead>
-          <tbody>
-            {% for tx in history %}
+  <div class="inv-grid-2">
+    <div>
+      <div class="inv-card">
+        <div class="inv-card-body">
+          <div class="inv-item-id">{{ item.item_id }}</div>
+          <div class="inv-item-name">{{ item.name }}</div>
+
+          <table class="inv-info-table">
             <tr>
-              <td style="font-size:12px">{{ tx.created_at|date:"Y-m-d H:i" }}</td>
-              <td>
-                <span class="badge badge-{% if tx.transaction_type == 'usage' %}danger{% elif tx.transaction_type == 'restock' %}success{% else %}secondary{% endif %}">{{ tx.transaction_type }}</span>
-              </td>
-              <td style="font-weight:700;color:{% if tx.quantity_change < 0 %}#dc3545{% else %}#198754{% endif %}">
-                {% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ item.unit }}
-              </td>
-              <td style="font-family:monospace">{{ tx.quantity_after }} {{ item.unit }}</td>
-              <td style="font-size:12px">{{ tx.performed_by.username|default:"—" }}</td>
-              <td style="font-size:12px;color:#6c757d">{{ tx.reference|default:"" }}{% if tx.reference and tx.notes %} · {% endif %}{{ tx.notes|default:"" }}</td>
+              <th>Category</th>
+              <td>{{ item.category.name }}</td>
             </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% else %}
-        <div class="empty-state"><i data-feather="activity"></i><p>No transactions yet.</p></div>
-        {% endif %}
-      </div>
-    </div>
-
-    {% else %}
-    {# Fixed items — just show a note #}
-    <div class="card">
-      <div class="card-body">
-        <div class="empty-state">
-          <i data-feather="anchor"></i>
-          <p style="color:#6c757d">Fixed assets do not have movement history.<br>Use Edit to update condition, location, or status.</p>
+            <tr>
+              <th>Type</th>
+              <td>
+                {% if item.item_type == 'fixed' %}
+                <i data-feather="anchor" style="width:13px;height:13px"></i> {{ item.get_item_type_display }}
+                {% elif item.item_type == 'portable' %}
+                <i data-feather="tool" style="width:13px;height:13px"></i> {{ item.get_item_type_display }}
+                {% else %}
+                <i data-feather="layers" style="width:13px;height:13px"></i> {{ item.get_item_type_display }}
+                {% endif %}
+              </td>
+            </tr>
+            {% if item.item_type == 'consumable' %}
+            <tr>
+              <th>Stock</th>
+              <td class="{% if item.quantity <= item.min_quantity %}inv-value-red{% else %}inv-value-green{% endif %}">
+                {{ item.quantity }} {{ item.unit }}
+                {% if item.quantity <= item.min_quantity %} <span style="font-size:11px;color:var(--pd-red)">⚠ Low</span>{% endif %}
+              </td>
+            </tr>
+            <tr>
+              <th>Min Quantity</th>
+              <td>{{ item.min_quantity }} {{ item.unit }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <th>Quantity</th>
+              <td>{{ item.quantity }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+              <th>Location</th>
+              <td>{{ item.location|default:"—" }}</td>
+            </tr>
+            <tr>
+              <th>Condition</th>
+              <td class="
+                {% if item.condition == 'good' %}inv-value-green
+                {% elif item.condition == 'fair' %}inv-value-orange
+                {% elif item.condition == 'poor' %}inv-value-orange
+                {% elif item.condition == 'damaged' %}inv-value-red
+                {% else %}text-muted{% endif %}">{{ item.get_condition_display }}</td>
+            </tr>
+            <tr>
+              <th>Status</th>
+              <td class="
+                {% if item.status == 'available' %}inv-value-green
+                {% elif item.status == 'checked_out' %}inv-value-orange
+                {% elif item.status == 'maintenance' %}inv-value-orange
+                {% else %}text-muted{% endif %}">{{ item.get_status_display }}</td>
+            </tr>
+            {% if item.purchase_date %}
+            <tr>
+              <th>Purchased</th>
+              <td>{{ item.purchase_date }}</td>
+            </tr>
+            {% endif %}
+            {% if item.purchase_price %}
+            <tr>
+              <th>Price</th>
+              <td>LKR {{ item.purchase_price|floatformat:2 }}</td>
+            </tr>
+            {% endif %}
+            {% if item.description %}
+            <tr>
+              <td colspan="2" class="inv-section-title">Description</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="font-size:13px;color:var(--pd-sub)">{{ item.description }}</td>
+            </tr>
+            {% endif %}
+            {% if item.notes %}
+            <tr>
+              <td colspan="2" class="inv-section-title">Notes</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="font-size:13px;color:var(--pd-sub)">{{ item.notes }}</td>
+            </tr>
+            {% endif %}
+          </table>
         </div>
       </div>
+
+      {% if item.item_type == 'portable' and permissions|has_perm:"inventory.create" %}
+      <div class="inv-card inv-mt-2">
+        <div class="inv-card-header">
+          <h3><i data-feather="log-out" style="width:14px;height:14px"></i> Check Out Item</h3>
+        </div>
+        <div class="inv-card-body">
+          {% if active_co %}
+          <div class="inv-checkout-warning">
+            <strong>Currently checked out</strong> by {{ active_co.checked_out_by.username }}<br>
+            <span class="text-muted">Since {{ active_co.checked_out_at|date:"Y-m-d" }}</span>
+          </div>
+          {% endif %}
+          <form method="POST" action="{% url 'inv_checkout_new' %}">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <div class="form-group">
+              <label class="form-label">Checked Out By</label>
+              <select name="checked_out_by" class="form-control">
+                {% for u in all_users %}
+                <option value="{{ u.id }}">{{ u.username }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Purpose / Job</label>
+              <input type="text" name="purpose" class="form-control" placeholder="Off-site job description">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Destination</label>
+              <input type="text" name="destination" class="form-control" placeholder="Site address / location">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expected Return</label>
+              <input type="date" name="expected_return" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Authorized By</label>
+              <select name="authorized_by" class="form-control">
+                <option value="">— None —</option>
+                {% for u in all_users %}
+                <option value="{{ u.id }}">{{ u.username }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn-pd btn-pd-primary inv-w-full">Check Out</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if item.item_type == 'consumable' and permissions|has_perm:"inventory.edit" %}
+      <div class="inv-card inv-mt-2">
+        <div class="inv-card-header">
+          <h3><i data-feather="activity" style="width:14px;height:14px"></i> Record Transaction</h3>
+        </div>
+        <div class="inv-card-body">
+          <form method="POST" action="{% url 'inv_transaction_add' %}">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select name="transaction_type" class="form-control" id="txType" onchange="updateTxLabel()">
+                <option value="usage">Usage (deduct stock)</option>
+                <option value="restock">Restock (add stock)</option>
+                <option value="adjustment">Adjustment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="qtyLabel">Quantity Used</label>
+              <input type="number" name="quantity" class="form-control" min="1" required placeholder="e.g. 5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reference / PO#</label>
+              <input type="text" name="reference" class="form-control" placeholder="Optional">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes</label>
+              <input type="text" name="notes" class="form-control" placeholder="Optional">
+            </div>
+            <button type="submit" class="btn-pd btn-pd-primary inv-w-full">Record</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
     </div>
-    {% endif %}
+
+    <div>
+      {% if item.item_type == 'portable' %}
+      <div class="inv-card">
+        <div class="inv-card-header">
+          <h3>Checkout History</h3>
+          <span class="text-muted" style="font-size:13px">{{ history|length }} record{{ history|length|pluralize }}</span>
+        </div>
+        <div class="inv-card-body-p0">
+          {% if history %}
+          <div class="inv-table-container">
+            <table class="inv-table">
+              <thead>
+                <tr><th>Checked Out</th><th>By</th><th>Purpose</th><th>Destination</th><th>Expected</th><th>Returned</th><th>Condition</th><th></th></tr>
+              </thead>
+              <tbody>
+                {% for co in history %}
+                <tr class="{% if not co.actual_return %}inv-out-row{% endif %}">
+                  <td style="font-size:12px">{{ co.checked_out_at|date:"Y-m-d H:i" }}</td>
+                  <td style="font-weight:600">{{ co.checked_out_by.username }}</td>
+                  <td style="font-size:12px;color:var(--pd-sub)">{{ co.purpose|default:"—" }}</td>
+                  <td style="font-size:12px;color:var(--pd-sub)">{{ co.destination|default:"—" }}</td>
+                  <td style="font-size:12px;{% if not co.actual_return and co.expected_return and co.expected_return < today %}color:var(--pd-red){% endif %}">
+                    {{ co.expected_return|default:"—" }}
+                  </td>
+                  <td>
+                    {% if co.actual_return %}
+                    <span style="color:var(--pd-green);font-size:12px;font-weight:600">{{ co.actual_return }}</span>
+                    {% else %}
+                    <span class="inv-badge inv-badge-out">OUT</span>
+                    {% endif %}
+                  </td>
+                  <td style="font-size:12px;color:var(--pd-sub)">{{ co.get_returned_condition_display|default:"—" }}</td>
+                  <td>
+                    {% if not co.actual_return and permissions|has_perm:"inventory.edit" %}
+                    <button onclick="openReturnModal({{ co.id }}, '{{ co.checked_out_by.username|escapejs }}')"
+                            class="btn-pd-return">Return</button>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="inv-empty-state">
+            <i data-feather="log-out"></i>
+            <p>No checkout history yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% elif item.item_type == 'consumable' %}
+      <div class="inv-card">
+        <div class="inv-card-header">
+          <h3>Transaction History</h3>
+          <span class="text-muted" style="font-size:13px">{{ history|length }} record{{ history|length|pluralize }}</span>
+        </div>
+        <div class="inv-card-body-p0">
+          {% if history %}
+          <div class="inv-table-container">
+            <table class="inv-table">
+              <thead><tr><th>Date</th><th>Type</th><th>Change</th><th>Balance</th><th>By</th><th>Ref / Notes</th></tr></thead>
+              <tbody>
+                {% for tx in history %}
+                <tr>
+                  <td style="font-size:12px">{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+                  <td>
+                    <span class="inv-badge {% if tx.transaction_type == 'usage' %}inv-badge-danger{% elif tx.transaction_type == 'restock' %}inv-badge-success{% else %}inv-badge-secondary{% endif %}">{{ tx.transaction_type }}</span>
+                  </td>
+                  <td style="font-weight:700;color:{% if tx.quantity_change < 0 %}var(--pd-red){% else %}var(--pd-green){% endif %}">
+                    {% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ item.unit }}
+                  </td>
+                  <td style="font-family:monospace">{{ tx.quantity_after }} {{ item.unit }}</td>
+                  <td style="font-size:12px;color:var(--pd-sub)">{{ tx.performed_by.username|default:"—" }}</td>
+                  <td style="font-size:12px;color:var(--pd-muted)">{{ tx.reference|default:"" }}{% if tx.reference and tx.notes %} · {% endif %}{{ tx.notes|default:"" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="inv-empty-state">
+            <i data-feather="activity"></i>
+            <p>No transactions yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% else %}
+      <div class="inv-card">
+        <div class="inv-card-body">
+          <div class="inv-empty-state">
+            <i data-feather="anchor"></i>
+            <p style="color:var(--pd-muted)">Fixed assets do not have movement history.<br>Use Edit to update condition, location, or status.</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
   </div>
 </div>
 
 {# ── Return Modal ── #}
-<div id="return-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
-  <div class="card" style="width:420px;max-width:90vw">
-    <div class="card-header"><h3>Return Item</h3></div>
-    <div class="card-body">
-      <p style="font-size:13px;color:#6c757d;margin-bottom:16px">Marking item as returned from <strong id="returnUser"></strong>.</p>
+<div id="return-modal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="log-in" style="color:var(--pd-green)"></i> Return Item</h3>
+    </div>
+    <div class="inv-modal-body">
+      <p style="font-size:13px;color:var(--pd-sub);margin-bottom:16px">Marking item as returned from <strong id="returnUser"></strong>.</p>
       <form method="POST" id="returnForm">
         {% csrf_token %}
         <div class="form-group">
-          <label>Return Date</label>
+          <label class="form-label">Return Date</label>
           <input type="date" name="actual_return" class="form-control" id="returnDate">
         </div>
         <div class="form-group">
-          <label>Condition on Return</label>
+          <label class="form-label">Condition on Return</label>
           <select name="returned_condition" class="form-control">
             <option value="">— Not assessed —</option>
             <option value="good">Good</option>
@@ -317,29 +708,31 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Return Notes</label>
+          <label class="form-label">Return Notes</label>
           <textarea name="return_notes" class="form-control" rows="2" placeholder="Optional"></textarea>
         </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Confirm Return</button>
-          <button type="button" class="btn btn-ghost" onclick="document.getElementById('return-modal').style.display='none'">Cancel</button>
+        <div class="inv-modal-footer" style="padding-left:0;padding-right:0;border-top:none;background:transparent">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="document.getElementById('return-modal').style.display='none'">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-success">Confirm Return</button>
         </div>
       </form>
     </div>
   </div>
 </div>
 
-{# ── Delete Confirm Modal ── #}
-<div id="del-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
-  <div class="card" style="width:380px;max-width:90vw">
-    <div class="card-header"><h3 style="color:#dc3545">Delete Item</h3></div>
-    <div class="card-body">
+{# ── Delete Modal ── #}
+<div id="del-modal" class="inv-modal-overlay">
+  <div class="inv-modal" style="width:380px">
+    <div class="inv-modal-header">
+      <h3><i data-feather="trash-2" style="color:var(--pd-red)"></i> Delete Item</h3>
+    </div>
+    <div class="inv-modal-body">
       <p>Are you sure you want to delete <strong>{{ item.item_id }} — {{ item.name }}</strong>? This cannot be undone.</p>
       <form method="POST" action="{% url 'inv_item_delete' item.id %}">
         {% csrf_token %}
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" style="background:#dc3545;border-color:#dc3545">Delete</button>
-          <button type="button" class="btn btn-ghost" onclick="document.getElementById('del-modal').style.display='none'">Cancel</button>
+        <div class="inv-modal-footer" style="padding-left:0;padding-right:0;border-top:none;background:transparent">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="document.getElementById('del-modal').style.display='none'">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-danger">Delete</button>
         </div>
       </form>
     </div>
@@ -360,6 +753,9 @@ function updateTxLabel() {
   const labels = { usage: 'Quantity Used', restock: 'Quantity Added', adjustment: 'Quantity Change (use - for deduction)' };
   const el = document.getElementById('qtyLabel');
   if (el && labels[t]) el.textContent = labels[t];
+}
+if (typeof feather !== 'undefined') {
+  feather.replace();
 }
 </script>
 {% endblock %}

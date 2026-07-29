@@ -3,151 +3,362 @@
 {% block page_title %}{% if mode == 'edit' %}Edit Item — {{ item.item_id }}{% else %}Add New Item{% endif %}{% endblock %}
 
 {% block topbar_actions %}
-  <a href="{% url 'inv_items' %}" class="btn btn-ghost">
+  <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary">
     <i data-feather="arrow-left"></i> Back to Items
   </a>
 {% endblock %}
 
 {% block content %}
-<div class="card" style="max-width:700px;margin:0 auto">
-  <div class="card-header">
-    <h3>{% if mode == 'edit' %}Edit Item Details{% else %}New Inventory Item{% endif %}</h3>
+<style>
+.inv-wrap {
+  --pd-card:#fff;
+  --pd-surf:#f8fafc;
+  --pd-text:#0f172a;
+  --pd-sub:#475569;
+  --pd-muted:#94a3b8;
+  --pd-border:#e2e8f0;
+  --pd-blue:#2563eb;
+  --pd-green:#16a34a;
+  --pd-red:#dc2626;
+  color:var(--pd-text);
+}
+.inv-page-header {
+  padding: 18px 22px !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-page-header h2 {
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.inv-page-header h2 i,
+.inv-page-header h2 svg,
+.inv-page-header h2 [data-feather] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.inv-page-header p {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 13px !important;
+  margin: 3px 0 0 0 !important;
+}
+.inv-page-header .inv-header-acts .btn-pd {
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+.inv-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid var(--pd-border);
+  flex-wrap: wrap;
+}
+.inv-nav a {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--pd-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  border-radius: 6px 6px 0 0;
+  transition: .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inv-nav a:hover { color: var(--pd-text); background: var(--pd-surf); }
+.inv-nav a.active { color: var(--pd-blue); border-bottom-color: var(--pd-blue); }
+.inv-card {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  max-width: 700px;
+  margin: 0 auto;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.inv-card-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--pd-border);
+}
+.inv-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pd-text);
+}
+.inv-card-body { padding: 24px; }
+.inv-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 600px) { .inv-grid-2 { grid-template-columns: 1fr; } }
+.inv-full { grid-column: 1/-1; }
+.form-group { margin-bottom: 16px; }
+.form-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pd-sub);
+  margin-bottom: 4px;
+  display: block;
+}
+.form-label .required { color: var(--pd-red); margin-left: 2px; }
+.form-label .text-muted { color: var(--pd-muted); font-weight: 400; }
+.form-control {
+  width: 100%;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  color: var(--pd-text);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.form-control:disabled {
+  background: var(--pd-surf);
+  color: var(--pd-muted);
+}
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+textarea.form-control { resize: vertical; }
+.inv-type-hint {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.inv-type-hint-fixed { background: #e9ecef; border-left: 3px solid var(--pd-muted); }
+.inv-type-hint-portable { background: #e7f1ff; border-left: 3px solid var(--pd-blue); }
+.inv-type-hint-consumable { background: #d1e7dd; border-left: 3px solid var(--pd-green); }
+.inv-form-actions {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pd-border);
+  display: flex;
+  gap: 12px;
+}
+.btn-pd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: .14s;
+}
+.btn-pd-primary { background: var(--pd-blue); color: #fff; }
+.btn-pd-primary:hover { background: #1d4ed8; color: #fff; }
+.btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
+.btn-pd-secondary:hover { background: #eef2f7; }
+.btn-pd-ghost { background: transparent; color: var(--pd-blue); padding: 6px 14px; border: none; cursor: pointer; font-size: 13px; }
+.btn-pd-ghost:hover { background: var(--pd-surf); border-radius: 6px; }
+.inv-id-display {
+  background: var(--pd-surf);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 14px;
+  color: var(--pd-blue);
+}
+</style>
+
+<div class="inv-wrap">
+  <div class="inv-nav">
+    <a href="{% url 'inv_items' %}" class="active">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Items
+    </a>
+    <a href="{% url 'inv_categories' %}">
+      <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
+    </a>
+    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    </a>
   </div>
-  <div class="card-body">
-    <form method="POST" action="{% if mode == 'edit' %}{% url 'inv_item_edit' item.id %}{% else %}{% url 'inv_item_add' %}{% endif %}">
-      {% csrf_token %}
 
-      {# ── Core fields ── #}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="inv-page-header">
+    <div>
+      <h2><i data-feather="{% if mode == 'edit' %}edit-2{% else %}plus{% endif %}" style="width:18px;height:18px;"></i> {% if mode == 'edit' %}Edit Item{% else %}Add New Item{% endif %}</h2>
+      <p><b>{% if mode == 'edit' %}Update item details{% else %}Create a new inventory item{% endif %}</b></p>
+    </div>
+    <div class="inv-header-acts">
+      <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary">
+        <i data-feather="arrow-left"></i> Back to Items
+      </a>
+    </div>
+  </div>
 
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Item Name <span style="color:#dc3545">*</span></label>
-          <input type="text" name="name" class="form-control" required
-                 value="{{ item.name|default:'' }}" placeholder="e.g. Executive Chair">
+  <div class="inv-card">
+    <div class="inv-card-header">
+      <h3>{% if mode == 'edit' %}Edit Item Details{% else %}New Inventory Item{% endif %}</h3>
+    </div>
+    <div class="inv-card-body">
+      <form method="POST" action="{% if mode == 'edit' %}{% url 'inv_item_edit' item.id %}{% else %}{% url 'inv_item_add' %}{% endif %}">
+        {% csrf_token %}
+
+        <div class="inv-grid-2">
+          <div class="inv-full form-group">
+            <label class="form-label">Item Name <span class="required">*</span></label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ item.name|default:'' }}" placeholder="e.g. Executive Chair">
+          </div>
+
+          {% if mode != 'edit' %}
+          <div class="form-group">
+            <label class="form-label">Category <span class="required">*</span></label>
+            <select name="category_id" class="form-control" required id="catSelect">
+              <option value="">— Select —</option>
+              {% for c in categories %}
+              <option value="{{ c.id }}" data-prefix="{{ c.prefix }}"
+                {% if item.category_id == c.id %}selected{% endif %}>
+                {{ c.name }} ({{ c.prefix }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Item Type <span class="required">*</span></label>
+            <select name="item_type" class="form-control" required id="typeSelect"
+                    onchange="updateTypeHint()">
+              <option value="">— Select —</option>
+              <option value="fixed"      {% if item.item_type == 'fixed'      %}selected{% endif %}>Fixed (Furniture / Fixtures)</option>
+              <option value="portable"   {% if item.item_type == 'portable'   %}selected{% endif %}>Portable (Tools / Equipment)</option>
+              <option value="consumable" {% if item.item_type == 'consumable' %}selected{% endif %}>Consumable (Stock / Supplies)</option>
+            </select>
+          </div>
+
+          <div class="inv-full form-group" style="display:none" id="typeHint">
+            <div id="typeHintBox" class="inv-type-hint"></div>
+          </div>
+
+          {% else %}
+          <div class="inv-full form-group">
+            <label class="form-label">Item ID</label>
+            <div class="inv-id-display">{{ item.item_id }}</div>
+            <span class="text-muted" style="font-size:12px;color:var(--pd-muted)">Item ID is assigned automatically and cannot be changed.</span>
+          </div>
+          {% endif %}
+
+          <div class="inv-full form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="2"
+                      placeholder="Optional details about this item">{{ item.description|default:'' }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <input type="number" name="quantity" class="form-control" min="0"
+                   value="{{ item.quantity|default:1 }}">
+          </div>
+
+          <div class="form-group" id="minQtyGroup">
+            <label class="form-label">Minimum Quantity <span class="text-muted">(low-stock alert)</span></label>
+            <input type="number" name="min_quantity" class="form-control" min="0"
+                   value="{{ item.min_quantity|default:0 }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Unit</label>
+            <input type="text" name="unit" class="form-control"
+                   value="{{ item.unit|default:'pcs' }}" placeholder="pcs, boxes, reams…">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Location / Room</label>
+            <input type="text" name="location" class="form-control"
+                   value="{{ item.location|default:'' }}" placeholder="e.g. Floor 2, Store Room">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Condition</label>
+            <select name="condition" class="form-control">
+              {% for c_value, c_label in conditions_choices %}
+              <option value="{{ c_value }}" {% if item.condition == c_value %}selected{% endif %}>{{ c_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-control">
+              {% for s_value, s_label in statuses_choices %}
+              <option value="{{ s_value }}" {% if item.status == s_value %}selected{% endif %}>{{ s_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Purchase Date</label>
+            <input type="date" name="purchase_date" class="form-control"
+                   value="{{ item.purchase_date|default:'' }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Purchase Price</label>
+            <input type="number" name="purchase_price" class="form-control" step="0.01" min="0"
+                   value="{{ item.purchase_price|default:'' }}" placeholder="0.00">
+          </div>
+
+          <div class="inv-full form-group">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="2"
+                      placeholder="Any additional notes">{{ item.notes|default:'' }}</textarea>
+          </div>
         </div>
 
-        {% if mode != 'edit' %}
-        <div class="form-group">
-          <label>Category <span style="color:#dc3545">*</span></label>
-          <select name="category_id" class="form-control" required id="catSelect">
-            <option value="">— Select —</option>
-            {% for c in categories %}
-            <option value="{{ c.id }}" data-prefix="{{ c.prefix }}"
-              {% if item.category_id == c.id %}selected{% endif %}>
-              {{ c.name }} ({{ c.prefix }})
-            </option>
-            {% endfor %}
-          </select>
+        <div class="inv-form-actions">
+          <button type="submit" class="btn-pd btn-pd-primary">
+            {% if mode == 'edit' %}Save Changes{% else %}Create Item{% endif %}
+          </button>
+          <a href="{% if mode == 'edit' %}{% url 'inv_item_detail' item.id %}{% else %}{% url 'inv_items' %}{% endif %}"
+             class="btn-pd btn-pd-secondary">Cancel</a>
         </div>
-
-        <div class="form-group">
-          <label>Item Type <span style="color:#dc3545">*</span></label>
-          <select name="item_type" class="form-control" required id="typeSelect"
-                  onchange="updateTypeHint()">
-            <option value="">— Select —</option>
-            <option value="fixed"      {% if item.item_type == 'fixed'      %}selected{% endif %}>Fixed (Furniture / Fixtures)</option>
-            <option value="portable"   {% if item.item_type == 'portable'   %}selected{% endif %}>Portable (Tools / Equipment)</option>
-            <option value="consumable" {% if item.item_type == 'consumable' %}selected{% endif %}>Consumable (Stock / Supplies)</option>
-          </select>
-        </div>
-
-        <div class="form-group" style="grid-column:1/-1;display:none" id="typeHint">
-          <div id="typeHintBox" style="padding:10px 14px;border-radius:6px;font-size:13px"></div>
-        </div>
-
-        {% else %}
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Item ID</label>
-          <input type="text" class="form-control" value="{{ item.item_id }}" disabled
-                 style="background:#f8f9fa;font-family:monospace">
-          <small class="text-muted">Item ID is assigned automatically and cannot be changed.</small>
-        </div>
-        {% endif %}
-
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Description</label>
-          <textarea name="description" class="form-control" rows="2"
-                    placeholder="Optional details about this item">{{ item.description|default:'' }}</textarea>
-        </div>
-
-        <div class="form-group">
-          <label>Quantity</label>
-          <input type="number" name="quantity" class="form-control" min="0"
-                 value="{{ item.quantity|default:1 }}">
-        </div>
-
-        <div class="form-group" id="minQtyGroup">
-          <label>Minimum Quantity <small class="text-muted">(low-stock alert)</small></label>
-          <input type="number" name="min_quantity" class="form-control" min="0"
-                 value="{{ item.min_quantity|default:0 }}">
-        </div>
-
-        <div class="form-group">
-          <label>Unit</label>
-          <input type="text" name="unit" class="form-control"
-                 value="{{ item.unit|default:'pcs' }}" placeholder="pcs, boxes, reams…">
-        </div>
-
-        <div class="form-group">
-          <label>Location / Room</label>
-          <input type="text" name="location" class="form-control"
-                 value="{{ item.location|default:'' }}" placeholder="e.g. Floor 2, Store Room">
-        </div>
-
-        <div class="form-group">
-          <label>Condition</label>
-          <select name="condition" class="form-control">
-            {% for c_value, c_label in conditions_choices %}
-            <option value="{{ c_value }}" {% if item.condition == c_value %}selected{% endif %}>{{ c_label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Status</label>
-          <select name="status" class="form-control">
-            {% for s_value, s_label in statuses_choices %}
-            <option value="{{ s_value }}" {% if item.status == s_value %}selected{% endif %}>{{ s_label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Purchase Date</label>
-          <input type="date" name="purchase_date" class="form-control"
-                 value="{{ item.purchase_date|default:'' }}">
-        </div>
-
-        <div class="form-group">
-          <label>Purchase Price</label>
-          <input type="number" name="purchase_price" class="form-control" step="0.01" min="0"
-                 value="{{ item.purchase_price|default:'' }}" placeholder="0.00">
-        </div>
-
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Notes</label>
-          <textarea name="notes" class="form-control" rows="2"
-                    placeholder="Any additional notes">{{ item.notes|default:'' }}</textarea>
-        </div>
-
-      </div>
-
-      <div class="form-actions" style="margin-top:8px">
-        <button type="submit" class="btn btn-primary">
-          {% if mode == 'edit' %}Save Changes{% else %}Create Item{% endif %}
-        </button>
-        <a href="{% if mode == 'edit' %}{% url 'inv_item_detail' item.id %}{% else %}{% url 'inv_items' %}{% endif %}"
-           class="btn btn-ghost">Cancel</a>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
 </div>
 
 <script>
 const hints = {
-  fixed:      { color:'#e9ecef', border:'#6c757d', text:'<strong>Fixed Asset:</strong> This item stays in the office permanently (furniture, fixtures, equipment mounted in place). Location tracking only.' },
-  portable:   { color:'#e7f1ff', border:'#0d6efd', text:'<strong>Portable Item:</strong> This item can be taken to off-site jobs and must be returned. Checkout / return records will be kept.' },
-  consumable: { color:'#d1e7dd', border:'#198754', text:'<strong>Consumable:</strong> Stock is deducted with each use. Set a minimum quantity to receive low-stock alerts.' },
+  fixed:      { cls: 'inv-type-hint-fixed', text: '<strong>Fixed Asset:</strong> This item stays in the office permanently (furniture, fixtures, equipment mounted in place). Location tracking only.' },
+  portable:   { cls: 'inv-type-hint-portable', text: '<strong>Portable Item:</strong> This item can be taken to off-site jobs and must be returned. Checkout / return records will be kept.' },
+  consumable: { cls: 'inv-type-hint-consumable', text: '<strong>Consumable:</strong> Stock is deducted with each use. Set a minimum quantity to receive low-stock alerts.' },
 };
 function updateTypeHint() {
   const sel = document.getElementById('typeSelect');
@@ -157,7 +368,7 @@ function updateTypeHint() {
   const minGrp = document.getElementById('minQtyGroup');
   if (val && hints[val]) {
     const h = hints[val];
-    box.style.cssText = `background:${h.color};border-left:3px solid ${h.border};`;
+    box.className = 'inv-type-hint ' + h.cls;
     box.innerHTML = h.text;
     grp.style.display = 'block';
     if (minGrp) minGrp.style.display = val === 'consumable' ? '' : 'none';
@@ -166,5 +377,8 @@ function updateTypeHint() {
   }
 }
 document.addEventListener('DOMContentLoaded', updateTypeHint);
+if (typeof feather !== 'undefined') {
+  feather.replace();
+}
 </script>
 {% endblock %}
