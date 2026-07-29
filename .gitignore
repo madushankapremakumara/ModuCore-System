@@ -4,46 +4,29 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.Python
-env/
+
+# Dependencies
 venv/
 .venv/
 .env
 .env.local
 .env.*
 
-# Django
+# Logs and temporary files
 *.log
-*.pot
-*.pyc
-__pycache__/
-media/
-staticfiles/
-db.sqlite3
-db.sqlite3-journal
-
-# Build artifacts
-dist/
-build/
-target/
-*.egg-info/
+*.tmp
 
 # Editors
 .vscode/
 .idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
 
 # Coverage
 .coverage
 coverage/
 htmlcov/
 
-# Temporary files
-*.tmp
-*.temp
+# Build artifacts
+dist/
+build/
+target/
 ```

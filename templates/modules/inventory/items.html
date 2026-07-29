@@ -666,3 +666,161 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-status-tabs">
+    <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not status_filter %}active{% endif %}">
+      All ({{ total_count|default:items|length }})
+    </a>
+    <a href="{% url 'inv_items' %}?type=fixed" class="inv-status-tab inv-status-tab-fixed {% if type_filter == 'fixed' %}active{% endif %}">
+      Fixed ({{ fixed_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?type=portable" class="inv-status-tab inv-status-tab-portable {% if type_filter == 'portable' %}active{% endif %}">
+      Portable ({{ portable_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?type=consumable" class="inv-status-tab inv-status-tab-consumable {% if type_filter == 'consumable' %}active{% endif %}">
+      Consumable ({{ consumable_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if status_filter == 'available' %}active{% endif %}">
+      Available ({{ available_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=checked_out" class="inv-status-tab inv-status-tab-checked_out {% if status_filter == 'checked_out' %}active{% endif %}">
+      Checked Out ({{ checked_out_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=maintenance" class="inv-status-tab inv-status-tab-maintenance {% if status_filter == 'maintenance' %}active{% endif %}">
+      Maintenance ({{ maintenance_count|default:0 }})
+    </a>
+    <a href="{% url 'inv_items' %}?status=retired" class="inv-status-tab inv-status-tab-retired {% if status_filter == 'retired' %}active{% endif %}">
+      Retired ({{ retired_count|default:0 }})
+    </a>
+  </div>
+
+  <div class="inv-filter-card">
+    <div class="inv-filter-body">
+      <form method="GET" action="{% url 'inv_items' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+        <div class="form-group">
+          <label>Search</label>
+          <input type="text" name="q" class="form-control" placeholder="Item ID or name" value="{{ search_query|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if category_filter == cat.id %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select name="type" class="form-control">
+            <option value="">All Types</option>
+            <option value="fixed" {% if type_filter == 'fixed' %}selected{% endif %}>Fixed</option>
+            <option value="portable" {% if type_filter == 'portable' %}selected{% endif %}>Portable</option>
+            <option value="consumable" {% if type_filter == 'consumable' %}selected{% endif %}>Consumable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+            <option value="checked_out" {% if status_filter == 'checked_out' %}selected{% endif %}>Checked Out</option>
+            <option value="maintenance" {% if status_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+            <option value="retired" {% if status_filter == 'retired' %}selected{% endif %}>Retired</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn-pd btn-pd-primary" style="height:34px">Filter</button>
+          <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="inv-card">
+    <div class="inv-card-body">
+      {% if items %}
+      <div class="inv-table-container">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Item ID</th>
+              <th>Name / Category</th>
+              <th>Type</th>
+              <th>Qty / Unit</th>
+              <th>Condition</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>
+                <span class="inv-item-id">{{ item.item_id }}</span>
+              </td>
+              <td>
+                <strong style="font-size:12px;color:var(--pd-text)">{{ item.name }}</strong>
+                {% if item.category %}<br><span style="font-size:9px;color:var(--pd-muted)">{{ item.category.name }}</span>{% endif %}
+              </td>
+              <td>
+                <span class="inv-badge inv-badge-{{ item.item_type }}">{{ item.item_type|title }}</span>
+              </td>
+              <td>
+                <span style="font-weight:600;font-size:11px">{{ item.quantity }}</span>
+                <span style="font-size:9px;color:var(--pd-muted)">{{ item.unit }}</span>
+              </td>
+              <td>
+                <span class="inv-badge inv-badge-condition-{{ item.condition }}">{{ item.condition|title }}</span>
+              </td>
+              <td>
+                <span class="inv-badge inv-badge-status-{{ item.status }}">{{ item.status|replace:'_':' '|title }}</span>
+              </td>
+              <td>
+                {% if item.location %}
+                <div class="inv-location-notes">
+                  <span class="loc-main"><i data-feather="map-pin" style="width:10px;height:10px;"></i> {{ item.location }}</span>
+                  {% if item.notes %}<span class="loc-note">{{ item.notes|truncatechars:30 }}</span>{% endif %}
+                </div>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td style="text-align:right;white-space:nowrap">
+                <a href="{% url 'inv_item_detail' item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
+                  <i data-feather="eye" style="width:10px;height:10px"></i> View
+                </a>
+                {% if permissions|has_perm:"inventory.edit" %}
+                <a href="{% url 'inv_item_edit' item.id %}" class="btn-pd btn-pd-primary btn-pd-sm">
+                  <i data-feather="edit" style="width:10px;height:10px"></i> Edit
+                </a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="inv-footer-count">
+        {{ items|length }} item{{ items|length|pluralize }}
+      </div>
+      {% else %}
+      <div class="inv-empty">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <h3>No items found</h3>
+        <p>{% if search_query or category_filter or type_filter or status_filter %}Try adjusting your filters.{% else %}Add your first item to get started.{% endif %}</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+if (typeof feather !== 'undefined') {
+  feather.replace();
+}
+</script>
+{% endblock %}
