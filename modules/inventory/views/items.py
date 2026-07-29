@@ -242,11 +242,9 @@ def item_edit(request, item_id):
                 item.purchase_price = data["purchase_price"]
                 item.notes          = data["notes"]
                 item.save()
-<<<<<<< HEAD
                 if old_location != data["location"]:
                     change_item_location(item, data["location"], request.user, "Changed from Items tab")
-=======
-                
+
                 # Log the item edit for audit purposes
                 log_action(
                     request.user.id, request.user.username, "inventory.item.edit",
@@ -254,8 +252,7 @@ def item_edit(request, item_id):
                     detail=f"Updated item '{item.name}' ({item.item_id})",
                     ip=getattr(request, "client_ip", None)
                 )
-                
->>>>>>> dev
+
                 messages.success(request, "Item updated successfully.")
                 return redirect("inv_item_detail", item_id=item.id)
             except Exception as e:
