@@ -29,12 +29,6 @@ wheels/
 venv/
 ENV/
 
-# Databases
-*.sqlite3
-db.sqlite3
-*.db
-db/*
-
 # IDE
 .vscode/
 .idea/
@@ -42,11 +36,7 @@ db/*
 *.swo
 *.tmp
 
-# Logs
-*.log
-
-# Coverage
-.coverage
-htmlcov/
-.coverage.*
+# OS
+.DS_Store
+Thumbs.db
 ```
