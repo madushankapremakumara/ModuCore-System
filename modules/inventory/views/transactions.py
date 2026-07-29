@@ -10,13 +10,9 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 
 from core.decorators import require_permission
-<<<<<<< HEAD
+from core.audit import log_action
 from modules.inventory.models import InvItem, InvTransaction, InvLocation
 from modules.inventory.location_service import change_item_location
-=======
-from core.audit import log_action
-from modules.inventory.models import InvItem, InvTransaction
->>>>>>> dev
 
 
 @require_permission("inventory", "view")
