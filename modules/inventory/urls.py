@@ -38,9 +38,9 @@ urlpatterns = [
     path("checkouts/new/",                      checkouts.checkout_new,    name="inv_checkout_new"),
     path("checkouts/<int:co_id>/return/",       checkouts.checkout_return, name="inv_checkout_return"),
 
-    # ── Transactions (consumable stock movements — see InvTransaction) ──────────
-    path("transactions/",                       transactions.transactions,     name="inv_transactions"),
-    path("transactions/add/",                   transactions.transaction_add,  name="inv_transaction_add"),
+    # ── Logs (consumable stock movements — see InvTransaction) ──────────
+    path("logs/",                       transactions.transactions,     name="inv_logs"),
+    path("logs/add/",                   transactions.transaction_add,  name="inv_transaction_add"),
 
     # ── Location History ───────────────────────────────────────────────────────
     path("location-history/",                   location_history.index,        name="inv_location_history"),
