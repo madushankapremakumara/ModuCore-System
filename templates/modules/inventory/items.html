@@ -313,7 +313,6 @@
 .inv-badge-fixed { background: #f1f3f5; color: var(--pd-muted); }
 .inv-badge-portable { background: #eff6ff; color: var(--pd-blue); }
 .inv-badge-consumable { background: #f0fdf4; color: var(--pd-green); }
-<<<<<<< HEAD
 .inv-badge-condition-good { color: var(--pd-green); }
 .inv-badge-condition-fair { color: var(--pd-orange); }
 .inv-badge-condition-poor { color: #fd7e14; }
@@ -322,8 +321,6 @@
 .inv-badge-status-checked_out { color: var(--pd-orange); }
 .inv-badge-status-maintenance { color: #7c3aed; }
 .inv-badge-status-retired { color: var(--pd-muted); }
-=======
->>>>>>> dev
 
 .btn-pd {
   display: inline-flex;
@@ -343,13 +340,10 @@
 .btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
 .btn-pd-secondary:hover { background: #eef2f7; }
 .btn-pd-sm { padding: 3px 8px; font-size: 10px; }
-<<<<<<< HEAD
 .btn-pd-success { background: var(--pd-green); color: #fff; }
 .btn-pd-success:hover { background: #15803d; color: #fff; }
 .btn-pd-warning { background: var(--pd-orange); color: #fff; }
 .btn-pd-warning:hover { background: #b45309; color: #fff; }
-=======
->>>>>>> dev
 
 .inv-footer-count {
   padding: 10px 16px;
@@ -374,7 +368,6 @@
   color: var(--pd-blue);
 }
 
-<<<<<<< HEAD
 /* ===== LOCATION + NOTES DISPLAY ===== */
 .inv-location-notes {
   display: flex;
@@ -412,13 +405,8 @@
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
   border-radius: 16px !important;
-<<<<<<< HEAD
   width: 88%;
   max-width: 640px;
-=======
-  width: 460px;
-  max-width: 92vw;
->>>>>>> janaka
   box-shadow: 0 20px 60px rgba(0,0,0,0.25) !important;
   overflow: hidden;
   max-height: 90vh;
@@ -521,8 +509,6 @@ textarea.form-control { resize: vertical; }
   color: var(--pd-blue);
 }
 
-=======
->>>>>>> dev
 @media (max-width: 768px) {
   .inv-table {
     font-size: 10px;
@@ -585,13 +571,10 @@ textarea.form-control { resize: vertical; }
   }
   .inv-page-header h2 { font-size: 16px; }
   .inv-page-header p { font-size: 10px; }
-<<<<<<< HEAD
   .inv-calc-row {
     grid-template-columns: 1fr;
     gap: 8px;
   }
-=======
->>>>>>> dev
 }
 
 @media (max-width: 480px) {
@@ -653,26 +636,17 @@ textarea.form-control { resize: vertical; }
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
-<<<<<<< HEAD
-<<<<<<< HEAD
     </a>    <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
-=======
-=======
->>>>>>> dev
     </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
-<<<<<<< HEAD
->>>>>>> janaka
-=======
->>>>>>> dev
     </a>
   </div>
 
@@ -687,17 +661,6 @@ textarea.form-control { resize: vertical; }
         <i data-feather="plus"></i> Add Item
       </a>
       {% endif %}
-<<<<<<< HEAD
-<<<<<<< HEAD
-      {% if permissions|has_perm:"inventory.create" %}
-      <button type="button" class="btn-pd btn-pd-secondary" onclick="openLocationCreateModal()">
-        <i data-feather="map-pin"></i> Create Location
-      </button>
-      {% endif %}
-=======
->>>>>>> janaka
-=======
->>>>>>> dev
       <a href="{% url 'inv_categories' %}" class="btn-pd btn-pd-secondary">
         <i data-feather="tag"></i> Categories
       </a>
@@ -705,606 +668,3 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-status-tabs">
-<<<<<<< HEAD
-<<<<<<< HEAD
-    <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not cat_filter and not stat_filter %}active{% endif %}">
-      All ({{ items|length }})
-    </a>
-=======
-=======
->>>>>>> dev
-    <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter and not stat_filter %}active{% endif %}">
-      All ({{ items|length }})
-    </a>
-    <a href="{% url 'inv_items' %}?type=fixed" class="inv-status-tab inv-status-tab-fixed {% if type_filter == 'fixed' %}active{% endif %}">
-      Fixed ({{ fixed_count|default:0 }})
-    </a>
-    <a href="{% url 'inv_items' %}?type=portable" class="inv-status-tab inv-status-tab-portable {% if type_filter == 'portable' %}active{% endif %}">
-      Portable ({{ portable_count|default:0 }})
-    </a>
-    <a href="{% url 'inv_items' %}?type=consumable" class="inv-status-tab inv-status-tab-consumable {% if type_filter == 'consumable' %}active{% endif %}">
-      Consumable ({{ consumable_count|default:0 }})
-    </a>
-<<<<<<< HEAD
->>>>>>> janaka
-=======
->>>>>>> dev
-    <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if stat_filter == 'available' %}active{% endif %}">
-      Available ({{ available_count|default:0 }})
-    </a>
-    <a href="{% url 'inv_items' %}?status=checked_out" class="inv-status-tab inv-status-tab-checked_out {% if stat_filter == 'checked_out' %}active{% endif %}">
-      Checked Out ({{ checked_out_count|default:0 }})
-    </a>
-    <a href="{% url 'inv_items' %}?status=maintenance" class="inv-status-tab inv-status-tab-maintenance {% if stat_filter == 'maintenance' %}active{% endif %}">
-      Maint. ({{ maintenance_count|default:0 }})
-    </a>
-    <a href="{% url 'inv_items' %}?status=retired" class="inv-status-tab inv-status-tab-retired {% if stat_filter == 'retired' %}active{% endif %}">
-      Retired ({{ retired_count|default:0 }})
-    </a>
-  </div>
-
-  <div class="inv-filter-card">
-    <div class="inv-filter-body">
-      <form method="GET" action="{% url 'inv_items' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
-        <div class="form-group">
-          <label>Category</label>
-          <select name="category" class="form-control">
-            <option value="">All Categories</option>
-            {% for c in categories %}
-            <option value="{{ c.id }}" {% if cat_filter == c.id %}selected{% endif %}>{{ c.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="form-group">
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
->>>>>>> dev
-          <label>Type</label>
-          <select name="type" class="form-control">
-            <option value="">All Types</option>
-            <option value="fixed" {% if type_filter == 'fixed' %}selected{% endif %}>Fixed</option>
-            <option value="portable" {% if type_filter == 'portable' %}selected{% endif %}>Portable</option>
-            <option value="consumable" {% if type_filter == 'consumable' %}selected{% endif %}>Consumable</option>
-          </select>
-        </div>
-        <div class="form-group">
-<<<<<<< HEAD
->>>>>>> janaka
-=======
->>>>>>> dev
-          <label>Status</label>
-          <select name="status" class="form-control">
-            <option value="">All Statuses</option>
-            <option value="available" {% if stat_filter == 'available' %}selected{% endif %}>Available</option>
-            <option value="checked_out" {% if stat_filter == 'checked_out' %}selected{% endif %}>Checked Out</option>
-            <option value="maintenance" {% if stat_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
-            <option value="retired" {% if stat_filter == 'retired' %}selected{% endif %}>Retired</option>
-          </select>
-        </div>
-        <div class="filter-actions">
-          <button type="submit" class="btn-pd btn-pd-primary" style="height:34px">Filter</button>
-          <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="inv-card">
-    <div class="inv-card-body">
-      {% if items %}
-      <div class="inv-table-container">
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Qty</th>
-              <th>Location</th>
-              <th style="text-align:right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for it in items %}
-            <tr>
-              <td>
-                <span style="font-weight:600">{{ it.name }}</span>
-                <br><span style="font-size:9px;color:var(--pd-muted)">{{ it.item_id }} · {{ it.category.name }}</span>
-              </td>
-              <td>
-                {% if it.item_type == 'fixed' %}
-                <span class="inv-badge inv-badge-fixed">Fixed</span>
-                {% elif it.item_type == 'portable' %}
-                <span class="inv-badge inv-badge-portable">Portable</span>
-                {% else %}
-                <span class="inv-badge inv-badge-consumable">Consumable</span>
-                {% endif %}
-              </td>
-              <td>
-                {% if it.item_type == 'consumable' %}
-                <span style="font-weight:700;color:{% if it.quantity <= it.min_quantity %}var(--pd-red){% else %}var(--pd-text){% endif %}">
-                  {{ it.quantity }} {{ it.unit }}
-                </span>
-                {% if it.quantity <= it.min_quantity %}<span style="font-size:8px;color:var(--pd-red)"> ⚠</span>{% endif %}
-                {% else %}
-                <span>{{ it.quantity }}</span>
-                {% endif %}
-              </td>
-<<<<<<< HEAD
-              <td>
-                <div class="inv-location-notes">
-                  <span class="loc-main">{{ it.location|default:"—" }}</span>
-                  {% if it.notes %}
-                  <span class="loc-note">{{ it.notes|truncatechars:30 }}</span>
-                  {% endif %}
-                </div>
-              </td>
-              <td style="text-align:right;white-space:nowrap">
-                <!-- View Button -->
-                <a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
-                  <i data-feather="eye" style="width:12px;height:12px"></i> View
-                </a>
-<<<<<<< HEAD
-                <!-- Edit Button - Category, Location, Purchase Date, Notes (+ Return for checked-out portable items) -->
-                <button onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}', '{{ it.status }}')" 
-=======
-                <!-- Edit Button - Category, Status, Purchase Date, Notes -->
-                <button onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.status }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}')" 
->>>>>>> janaka
-                        class="btn-pd btn-pd-warning btn-pd-sm">
-                  <i data-feather="edit-2" style="width:12px;height:12px"></i> Edit
-                </button>
-                <!-- Update Button - Shown for All Item Types (Qty calc only enabled for Consumable) -->
-<<<<<<< HEAD
-                <button onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_price|default:'' }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" 
-=======
-                <button onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_date|default:'' }}', '{{ it.purchase_price|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" 
->>>>>>> janaka
-                        class="btn-pd btn-pd-success btn-pd-sm">
-                  <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
-                </button>
-=======
-              <td><span class="text-muted" style="font-size:11px">{{ it.location|default:"—" }}</span></td>
-              <td style="text-align:right;white-space:nowrap">
-                <a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm" target="_blank">
-                  <i data-feather="eye" style="width:12px;height:12px"></i> View
-                </a>
-                <a href="{% url 'inv_item_edit' it.id %}" class="btn-pd btn-pd-primary btn-pd-sm" target="_blank">
-                  <i data-feather="edit-2" style="width:12px;height:12px"></i> Update
-                </a>
->>>>>>> dev
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <div class="inv-footer-count">
-        {{ items|length }} item{{ items|length|pluralize }}
-      </div>
-      {% else %}
-      <div class="inv-empty">
-        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-        </svg>
-        <h3>No items found</h3>
-<<<<<<< HEAD
-<<<<<<< HEAD
-        <p>{% if cat_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
-=======
-        <p>{% if cat_filter or type_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
->>>>>>> janaka
-=======
-        <p>{% if cat_filter or type_filter or stat_filter %}Try clearing your filters.{% else %}Add your first inventory item to get started.{% endif %}</p>
->>>>>>> dev
-      </div>
-      {% endif %}
-    </div>
-  </div>
-</div>
-
-<<<<<<< HEAD
-<!-- ============================================================ -->
-<<<<<<< HEAD
-<!-- ===== EDIT MODAL (Category, Location, Purchase Date, Notes) ===== -->
-=======
-<!-- ===== EDIT MODAL (Category, Status, Purchase Date, Notes) ===== -->
->>>>>>> janaka
-<!-- ============================================================ -->
-<div id="editModal" class="inv-modal-overlay">
-  <div class="inv-modal">
-    <div class="inv-modal-header">
-      <h3><i data-feather="edit-2" style="width:18px;height:18px"></i> Edit Item</h3>
-    </div>
-    <div class="inv-modal-body">
-      <form method="POST" id="editForm" action="">
-        {% csrf_token %}
-        <input type="hidden" name="item_id" id="editItemId">
-        
-        <!-- Item Name - Read Only -->
-        <div class="form-group">
-          <label class="form-label">Item Name</label>
-          <input type="text" name="name" id="editName" class="form-control" readonly>
-        </div>
-        
-        <!-- Category -->
-        <div class="form-group">
-          <label class="form-label">Category <span class="required">*</span></label>
-          <select name="category_id" id="editCategory" class="form-control" required>
-            <option value="">— Select Category —</option>
-            {% for c in categories %}
-            <option value="{{ c.id }}">{{ c.name }} ({{ c.prefix }})</option>
-            {% endfor %}
-          </select>
-        </div>
-        
-<<<<<<< HEAD
-        <!-- Location - Editable -->
-        <div class="form-group">
-          <label class="form-label">Location</label>
-          <select name="location" id="editLocation" class="form-control">
-            <option value="">Select location / room</option>
-            {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
-=======
-        <!-- Status -->
-        <div class="form-group">
-          <label class="form-label">Status <span class="required">*</span></label>
-          <select name="status" id="editStatus" class="form-control" required>
-            <option value="available">Available</option>
-            <option value="checked_out">Checked Out</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="retired">Retired</option>
->>>>>>> janaka
-          </select>
-        </div>
-        
-        <!-- Purchase Date -->
-        <div class="form-group">
-          <label class="form-label">Purchase Date</label>
-          <input type="date" name="purchase_date" id="editPurchaseDate" class="form-control">
-        </div>
-        
-        <!-- Notes -->
-        <div class="form-group">
-          <label class="form-label">Notes</label>
-          <textarea name="notes" id="editNotes" class="form-control" rows="2" placeholder="Additional notes"></textarea>
-          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
-            Notes will appear in location column as (notes)
-          </span>
-        </div>
-        
-        <div class="inv-modal-footer">
-          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeEditModal()">Cancel</button>
-          <button type="submit" class="btn-pd btn-pd-primary">Save Changes</button>
-        </div>
-      </form>
-<<<<<<< HEAD
-
-      <!-- ===== RETURN SECTION (Portable items that are currently Checked Out only) ===== -->
-      <!-- Replaces the old separate "Checkouts" tab return action. -->
-      <div id="editReturnSection" style="display:none;margin-top:18px;padding-top:16px;border-top:1px dashed var(--pd-border, #e2e8f0)">
-        <div style="font-size:12px;font-weight:700;color:var(--pd-sub, #475569);margin-bottom:10px;display:flex;align-items:center;gap:6px">
-          <i data-feather="log-in" style="width:14px;height:14px"></i> Return This Item
-        </div>
-        <form method="POST" id="editReturnForm" action="">
-          {% csrf_token %}
-          <div class="form-group">
-            <label class="form-label">Return Date</label>
-            <input type="date" name="actual_return" id="editReturnDate" class="form-control">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Condition on Return</label>
-            <select name="returned_condition" id="editReturnCondition" class="form-control">
-              <option value="good">Good</option>
-              <option value="fair">Fair</option>
-              <option value="poor">Poor</option>
-              <option value="damaged">Damaged</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Return Notes</label>
-            <textarea name="return_notes" id="editReturnNotes" class="form-control" rows="2" placeholder="Optional"></textarea>
-          </div>
-          <div class="inv-modal-footer" style="padding:0;border-top:none">
-            <button type="submit" class="btn-pd btn-pd-success">Confirm Return</button>
-          </div>
-        </form>
-      </div>
-=======
->>>>>>> janaka
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- ===== UPDATE MODAL (Available Qty, Usage Qty - Consumable Only) ===== -->
-<!-- ============================================================ -->
-<div id="updateModal" class="inv-modal-overlay">
-  <div class="inv-modal">
-    <div class="inv-modal-header">
-      <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
-    </div>
-    <div class="inv-modal-body">
-      <form method="POST" id="updateForm" action="">
-        {% csrf_token %}
-        <input type="hidden" name="item_id" id="updateItemId">
-        
-<<<<<<< HEAD
-        <!-- Item Name (label, not editable) + Location (small, editable, shown under name) -->
-        <div class="form-group" style="margin-bottom:18px">
-          <input type="hidden" name="name" id="updateName">
-          <div id="updateNameLabel" style="font-size:15px;font-weight:700;color:var(--pd-text,#0f172a)"></div>
-          <select name="location" id="updateLocation" class="form-control">
-            <option value="">Select location / room</option>
-            {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
-          </select>
-=======
-        <!-- Item Name - Read Only -->
-        <div class="form-group">
-          <label class="form-label">Item Name</label>
-          <input type="text" name="name" id="updateName" class="form-control" readonly>
-        </div>
-        
-        <!-- Location -->
-        <div class="form-group">
-          <label class="form-label">Location</label>
-          <input type="text" name="location" id="updateLocation" class="form-control" placeholder="e.g. Floor 2, Store Room">
-        </div>
-        
-        <!-- Notes -->
-        <div class="form-group">
-          <label class="form-label">Notes</label>
-          <textarea name="notes" id="updateNotes" class="form-control" rows="2" placeholder="Additional notes"></textarea>
-          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
-            Notes will appear in location column as (notes)
-          </span>
->>>>>>> janaka
-        </div>
-        
-        <!-- Available Qty & Usage Qty Calculation (Consumable Items Only) -->
-        <div class="inv-calc-row" id="updateCalcRow">
-          <div class="form-group">
-            <label class="form-label">Available Qty <span class="required">*</span></label>
-            <input type="number" name="available_qty" id="updateAvailableQty" class="form-control" min="0" step="1" 
-                   oninput="calculateUsageQty()">
-            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
-              Current stock: <span id="updateCurrentQtyDisplay">0</span>
-            </span>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Usage Qty</label>
-            <input type="number" name="usage_qty" id="updateUsageQty" class="form-control" min="0" step="1" 
-                   oninput="calculateAvailableQty()">
-            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
-              Enter either field — the other is calculated automatically
-            </span>
-          </div>
-        </div>
-        
-        <!-- Condition -->
-        <div class="form-group">
-          <label class="form-label">Condition <span class="required">*</span></label>
-          <select name="condition" id="updateCondition" class="form-control" required>
-            <option value="good">Good</option>
-            <option value="fair">Fair</option>
-            <option value="poor">Poor</option>
-            <option value="damaged">Damaged</option>
-          </select>
-        </div>
-        
-        <!-- Status -->
-        <div class="form-group">
-          <label class="form-label">Status <span class="required">*</span></label>
-          <select name="status" id="updateStatus" class="form-control" required>
-            <option value="available">Available</option>
-            <option value="checked_out">Checked Out</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="retired">Retired</option>
-          </select>
-        </div>
-        
-<<<<<<< HEAD
-=======
-        <!-- Purchase Date -->
-        <div class="form-group">
-          <label class="form-label">Purchase Date</label>
-          <input type="date" name="purchase_date" id="updatePurchaseDate" class="form-control">
-        </div>
-        
->>>>>>> janaka
-        <!-- Purchase Price -->
-        <div class="form-group">
-          <label class="form-label">Purchase Price (LKR)</label>
-          <input type="number" name="purchase_price" id="updatePurchasePrice" class="form-control" min="0" step="0.01" placeholder="0.00">
-        </div>
-        
-        <div class="inv-modal-footer">
-          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeUpdateModal()">Cancel</button>
-          <button type="submit" class="btn-pd btn-pd-success">Update Stock</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<<<<<<< HEAD
-
-<!-- CREATE LOCATION / ROOM MODAL -->
-<div id="locationCreateModal" class="inv-modal-overlay">
-  <div class="inv-modal">
-    <div class="inv-modal-header"><h3><i data-feather="map-pin"></i> Create Location / Room</h3></div>
-    <div class="inv-modal-body">
-      <form method="POST" action="{% url 'inv_location_create' %}">
-        {% csrf_token %}
-        <div class="form-group"><label class="form-label">Location / Room Name</label><input type="text" name="name" class="form-control" required placeholder="e.g. Store Room A"></div>
-        <div class="form-group"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2" placeholder="Optional"></textarea></div>
-        <div class="inv-modal-footer"><button type="button" class="btn-pd btn-pd-secondary" onclick="closeLocationCreateModal()">Cancel</button><button type="submit" class="btn-pd btn-pd-primary">Create Location</button></div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<script>
-function setLocationSelectValue(id, value) {
-  var select = document.getElementById(id);
-  if (!select) return;
-  if (value && !Array.from(select.options).some(function(o){ return o.value === value; })) {
-    select.add(new Option(value, value));
-  }
-  select.value = value;
-}
-function openLocationCreateModal(){ document.getElementById('locationCreateModal').style.display='flex'; }
-function closeLocationCreateModal(){ document.getElementById('locationCreateModal').style.display='none'; }
-
-// ============================================================
-// EDIT MODAL FUNCTIONS
-// ============================================================
-function openEditModal(id, name, categoryId, purchaseDate, notes, location, itemType, status) {
-=======
-<script>
-// ============================================================
-// EDIT MODAL FUNCTIONS
-// ============================================================
-function openEditModal(id, name, categoryId, status, purchaseDate, notes) {
->>>>>>> janaka
-  document.getElementById('editModal').style.display = 'flex';
-  document.getElementById('editForm').action = '/m/inventory/items/' + id + '/edit/';
-  document.getElementById('editItemId').value = id;
-  document.getElementById('editName').value = name;
-  document.getElementById('editCategory').value = categoryId || '';
-<<<<<<< HEAD
-  setLocationSelectValue('editLocation', location || '');
-  document.getElementById('editPurchaseDate').value = purchaseDate || '';
-  document.getElementById('editNotes').value = notes || '';
-
-  // Return section only applies to Portable items that are currently Checked Out.
-  // NOTE: requires a backend endpoint, e.g. POST /m/inventory/items/<id>/return/
-  var returnSection = document.getElementById('editReturnSection');
-  if (itemType === 'portable' && status === 'checked_out') {
-    returnSection.style.display = 'block';
-    document.getElementById('editReturnForm').action = '/m/inventory/items/' + id + '/return/';
-    document.getElementById('editReturnDate').value = new Date().toISOString().split('T')[0];
-  } else {
-    returnSection.style.display = 'none';
-  }
-
-=======
-  document.getElementById('editStatus').value = status || 'available';
-  document.getElementById('editPurchaseDate').value = purchaseDate || '';
-  document.getElementById('editNotes').value = notes || '';
-  
->>>>>>> janaka
-  feather.replace();
-}
-
-function closeEditModal() {
-  document.getElementById('editModal').style.display = 'none';
-}
-
-// ============================================================
-// UPDATE MODAL FUNCTIONS (Qty calc enabled for Consumable only)
-// ============================================================
-var updateCurrentQty = 0;
-
-<<<<<<< HEAD
-function openUpdateModal(id, name, currentQty, condition, status, purchasePrice, location, itemType) {
-=======
-function openUpdateModal(id, name, currentQty, condition, status, purchaseDate, purchasePrice, notes, location, itemType) {
->>>>>>> janaka
-  updateCurrentQty = currentQty || 0;
-  
-  document.getElementById('updateModal').style.display = 'flex';
-  document.getElementById('updateForm').action = '/m/inventory/items/' + id + '/edit/';
-  document.getElementById('updateItemId').value = id;
-  document.getElementById('updateName').value = name;
-<<<<<<< HEAD
-  document.getElementById('updateNameLabel').textContent = name;
-  setLocationSelectValue('updateLocation', location || '');
-=======
-  document.getElementById('updateLocation').value = location || '';
-  document.getElementById('updateNotes').value = notes || '';
->>>>>>> janaka
-  document.getElementById('updateAvailableQty').value = currentQty || 0;
-  document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
-  document.getElementById('updateUsageQty').value = 0;
-  document.getElementById('updateCondition').value = condition || 'good';
-  document.getElementById('updateStatus').value = status || 'available';
-<<<<<<< HEAD
-=======
-  document.getElementById('updatePurchaseDate').value = purchaseDate || '';
->>>>>>> janaka
-  document.getElementById('updatePurchasePrice').value = purchasePrice || '';
-  
-  // Available Qty / Usage Qty calculation is only relevant for Consumable items.
-  // For Fixed and Portable items this section is hidden entirely.
-  var calcRow = document.getElementById('updateCalcRow');
-  var availableInput = document.getElementById('updateAvailableQty');
-  var usageInput = document.getElementById('updateUsageQty');
-  
-  if (itemType === 'consumable') {
-    calcRow.style.display = '';
-    availableInput.disabled = false;
-    usageInput.disabled = false;
-    availableInput.required = true;
-  } else {
-    calcRow.style.display = 'none';
-    availableInput.disabled = true;
-    usageInput.disabled = true;
-    availableInput.required = false;
-  }
-  
-  feather.replace();
-}
-
-// Available Qty entered -> compare with total stock to derive Usage Qty
-function calculateUsageQty() {
-  var availableQty = parseInt(document.getElementById('updateAvailableQty').value) || 0;
-  var currentQty = updateCurrentQty || 0;
-  
-  if (availableQty > currentQty) {
-    availableQty = currentQty;
-    document.getElementById('updateAvailableQty').value = currentQty;
-  }
-  
-  var usageQty = currentQty - availableQty;
-  document.getElementById('updateUsageQty').value = usageQty;
-}
-
-// Usage Qty entered -> compare with total stock to derive Available Qty
-function calculateAvailableQty() {
-  var usageQty = parseInt(document.getElementById('updateUsageQty').value) || 0;
-  var currentQty = updateCurrentQty || 0;
-  
-  if (usageQty > currentQty) {
-    usageQty = currentQty;
-    document.getElementById('updateUsageQty').value = currentQty;
-  }
-  
-  var availableQty = currentQty - usageQty;
-  document.getElementById('updateAvailableQty').value = availableQty;
-}
-
-function closeUpdateModal() {
-  document.getElementById('updateModal').style.display = 'none';
-}
-
-// ============================================================
-// MODAL CLOSE ON OUTSIDE CLICK
-// ============================================================
-document.getElementById('editModal').addEventListener('click', function(e) {
-  if (e.target === this) closeEditModal();
-});
-document.getElementById('updateModal').addEventListener('click', function(e) {
-  if (e.target === this) closeUpdateModal();
-});
-
-=======
-<script>
->>>>>>> dev
-if (typeof feather !== 'undefined') {
-  feather.replace();
-}
-</script>
-{% endblock %}
