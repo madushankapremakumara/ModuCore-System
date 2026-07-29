@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+{% load moducore_tags %}
+{% block title %}Inventory Report{% endblock %}
+{% block page_title %}Inventory - Detailed Report{% endblock %}
+
+{% block content %}
+<style>
+.report-wrap { --c-card: #fff; --c-surf: #f8fafc; --c-text: #000000; --c-sub: #333333; --c-muted: #666666; --c-border: #e2e8f0; --c-blue: #2563eb; --c-green: #16a34a; }
+.filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-bar select { padding: 8px 14px; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 8px; font-size: 13px; color: var(--c-text); }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; }
+.chart-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); color: var(--c-text); }
+.chart-card-hd { padding: 14px 18px; border-bottom: 1px solid var(--c-border); }
+.chart-card-hd h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--c-text); }
+.chart-card-bd { padding: 18px; color: var(--c-text); }
+.chart-container { position: relative; height: 300px; width: 100%; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--c-text); }
+.data-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--c-text); font-weight: 700; border-bottom: 2px solid var(--c-border); }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); color: var(--c-text); }
+.data-table tr:last-child td { border-bottom: none; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--c-blue); text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.back-link:hover { text-decoration: underline; }
+.alert-row { background: #fef2f2; }
+.warning-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+.warning-red { background: #fecaca; color: #dc2626; }
+.warning-amber { background: #fef3c7; color: #d97706; }
+</style>
+
+<a href="{% url 'reports_index' %}" class="back-link"><i data-feather="arrow-left" style="width:14px;height:14px;"></i> Back to Dashboard</a>
+
+<div class="report-wrap">
+  <div class="filter-bar">
+    <form method="get" class="filter-bar">
+      <label style="font-size:13px;font-weight:600;color:var(--c-muted);">Period:</label>
+      <select name="days" onchange="this.form.submit()">
+        <option value="30" {% if days_filter == 30 %}selected{% endif %}>Last 30 days</option>
+        <option value="90" {% if days_filter == 90 %}selected{% endif %}>Last 90 days</option>
+        <option value="180" {% if days_filter == 180 %}selected{% endif %}>Last 6 months</option>
+        <option value="365" {% if days_filter == 365 %}selected{% endif %}>Last year</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="chart-grid">
+    <!-- Transactions Over Time -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>📊 Transactions Over Time</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="transactionsOverTimeChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Items by Type -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>📦 Items by Type</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="itemsByTypeChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Items by Status -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>📋 Items by Status</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="itemsByStatusChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Transaction Types -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>🔄 Transaction Types</h4></div>
+      <div class="chart-card-bd">
+        <div class="chart-container"><canvas id="transactionTypesChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Low Stock Items -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>⚠️ Low Stock Alert</h4></div>
+      <div class="chart-card-bd">
+        {% if low_stock_items %}
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Category</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Min</th></tr></thead>
+          <tbody>
+            {% for item in low_stock_items %}
+            <tr class="{% if item.quantity < item.min_quantity %}alert-row{% endif %}">
+              <td><strong>{{ item.item_id }}</strong><br><span style="color:var(--c-muted);">{{ item.name|truncatechars:40 }}</span></td>
+              <td>{{ item.category.name }}</td>
+              <td style="text-align:right;font-weight:700;color:{% if item.quantity < item.min_quantity %}#dc2626{% else %}#d97706{% endif %};">{{ item.quantity }}</td>
+              <td style="text-align:right;">{{ item.min_quantity }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--c-muted);text-align:center;padding:20px;"><i data-feather="check-circle" style="width:24px;height:24px;display:block;margin:0 auto 8px;opacity:.3;"></i>All items are well stocked</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Active Checkouts -->
+    <div class="chart-card">
+      <div class="chart-card-hd"><h4>🔍 Currently Checked Out</h4></div>
+      <div class="chart-card-bd">
+        {% if active_checkouts %}
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Checked Out To</th><th style="text-align:right;">Qty</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for checkout in active_checkouts %}
+            <tr>
+              <td><strong>{{ checkout.item.item_id }}</strong><br><span style="color:var(--c-muted);">{{ checkout.item.name|truncatechars:30 }}</span></td>
+              <td>{{ checkout.checked_out_by.username }}</td>
+              <td style="text-align:right;">{{ checkout.quantity }}</td>
+              <td style="font-size:12px;">{{ checkout.checked_out_at|date:"M d" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--c-muted);text-align:center;padding:20px;"><i data-feather="check-circle" style="width:24px;height:24px;display:block;margin:0 auto 8px;opacity:.3;"></i>No items currently checked out</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+if (typeof Chart !== 'undefined') {
+  Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
+  
+  const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  
+  /* Transactions Over Time */
+  {% if transactions_over_time %}
+  const totCtx = document.getElementById('transactionsOverTimeChart').getContext('2d');
+  new Chart(totCtx, {
+    type: 'line',
+    data: {
+      labels: {{ transactions_over_time|safe }}.map(d => formatDate(d.date)),
+      datasets: [{
+        label: 'Transactions',
+        data: {{ transactions_over_time|safe }}.map(d => d.count),
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+  {% endif %}
+  
+  /* Items by Type */
+  {% if items_by_type %}
+  const ibtCtx = document.getElementById('itemsByTypeChart').getContext('2d');
+  new Chart(ibtCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ items_by_type|safe }}.map(d => d.item_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
+      datasets: [{
+        data: {{ items_by_type|safe }}.map(d => d.count),
+        backgroundColor: ['#2563eb', '#16a34a', '#d97706']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+  {% endif %}
+  
+  /* Items by Status */
+  {% if items_by_status %}
+  const ibsCtx = document.getElementById('itemsByStatusChart').getContext('2d');
+  new Chart(ibsCtx, {
+    type: 'pie',
+    data: {
+      labels: {{ items_by_status|safe }}.map(d => d.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
+      datasets: [{
+        data: {{ items_by_status|safe }}.map(d => d.count),
+        backgroundColor: ['#16a34a', '#2563eb', '#d97706', '#dc2626', '#64748b']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+  {% endif %}
+  
+  /* Transaction Types */
+  {% if transactions_by_type %}
+  const ttCtx = document.getElementById('transactionTypesChart').getContext('2d');
+  new Chart(ttCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ transactions_by_type|safe }}.map(d => d.transaction_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
+      datasets: [{
+        label: 'Count',
+        data: {{ transactions_by_type|safe }}.map(d => d.count),
+        backgroundColor: 'rgba(124, 58, 237, 0.8)',
+        borderColor: '#7c3aed',
+        borderWidth: 2,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+  {% endif %}
+}
+
+/* Initialize feather icons after DOM is ready */
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof feather !== 'undefined') {
+    feather.replace();
+  }
+});
+</script>
+{% endblock %}

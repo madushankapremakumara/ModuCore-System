@@ -93,6 +93,17 @@ def send_direct_message(request, user_id):
         link=f"/m/inter_com/chat/{user_id}/",
     )
 
+    # Log the action for audit trail
+    from core.audit import log_action
+    log_action(
+        request.user.id,
+        request.user.username,
+        "inter_com.message_sent",
+        target=f"user:{target_user.id}",
+        detail=f"Sent direct message to {target_user.username}: {content[:50]}",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
+
     if "attachment" in request.FILES:
         save_attachment(request, request.FILES["attachment"], msg)
 

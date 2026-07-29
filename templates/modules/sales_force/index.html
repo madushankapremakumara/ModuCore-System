@@ -242,17 +242,17 @@
     </div>
     <div class="sf-stat sb">
       <div class="sl">Total Value</div>
-      <div class="sv" style="font-size:14px;">{{ stats.amount|floatformat:0 }}</div>
+      <div class="sv" style="font-size:14px;"><span class="fmt-text fmt-currency" data-value="{{ stats.amount|default:0 }}">{{ stats.amount|floatformat:2 }}</span></div>
       <div class="sc">{{ currency }}</div>
     </div>
     <div class="sf-stat sg">
       <div class="sl">Collected</div>
-      <div class="sv" style="font-size:14px;">{{ stats.paid|floatformat:0 }}</div>
+      <div class="sv" style="font-size:14px;"><span class="fmt-text fmt-currency" data-value="{{ stats.paid|default:0 }}">{{ stats.paid|floatformat:2 }}</span></div>
       <div class="sc">{{ currency }}</div>
     </div>
     <div class="sf-stat sr">
       <div class="sl">Outstanding</div>
-      <div class="sv" style="font-size:14px;">{{ stats.balance|floatformat:0 }}</div>
+      <div class="sv" style="font-size:14px;"><span class="fmt-text fmt-currency" data-value="{{ stats.balance|default:0 }}">{{ stats.balance|floatformat:2 }}</span></div>
       <div class="sc">{{ currency }}</div>
     </div>
   </div>
@@ -309,7 +309,7 @@
 
       <!-- Ref + status -->
       <div class="sc-top">
-        <span class="sc-ref">{{ sale.sale_ref|default:'—' }}</span>
+        <span class="sc-ref">{{ sale.sale_ref|default:'&mdash;' }}</span>
         {% if sale.status.name %}
         <span class="sc-badge sc-badge-top" style="background:{{ sale.status.color|default:'#e2e8f0' }};">
           {{ sale.status.name }}
@@ -344,14 +344,14 @@
         <span class="sc-chip">{{ sale.item_type }}</span>
         {% endif %}
         {% if sale.unit_price and sale.unit_price > 0 %}
-        <span class="sc-chip">{{ currency }} {{ sale.unit_price|floatformat:0 }}/unit</span>
+        <span class="sc-chip">{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.unit_price|default:0 }}">{{ sale.unit_price|floatformat:2 }}</span>/unit</span>
         {% endif %}
         {% if sale.quantity and sale.quantity > 0 %}
-        <span class="sc-chip">Qty {{ sale.quantity|floatformat:"-2" }}</span>
+        <span class="sc-chip">Qty <span class="fmt-text" data-value="{{ sale.quantity|default:0 }}">{{ sale.quantity|floatformat:2 }}</span></span>
         {% endif %}
         {% if sale.discount and sale.discount > 0 %}
         <span class="sc-chip" style="background:rgba(220,38,38,.18) !important;color:#fecaca !important;border-color:rgba(248,113,113,.28) !important;">
-          {% if sale.discount_type == 'fixed' %}−{{ currency }} {{ sale.discount|floatformat:0 }}{% else %}{{ sale.discount|floatformat:"-2" }}% off{% endif %}
+          {% if sale.discount_type == 'fixed' %}−{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.discount|default:0 }}">{{ sale.discount|floatformat:2 }}</span>{% else %}<span class="fmt-text" data-value="{{ sale.discount|default:0 }}">{{ sale.discount|floatformat:2 }}</span>% off{% endif %}
         </span>
         {% endif %}
       </div>
@@ -365,15 +365,15 @@
       <div class="sc-amts">
         <div class="sc-a tot">
           <div class="al">Total</div>
-          <div class="av">{{ sale.total_amount|floatformat:0 }}</div>
+          <div class="av"><span class="fmt-text fmt-currency" data-value="{{ sale.total_amount|default:0 }}">{{ sale.total_amount|floatformat:2 }}</span></div>
         </div>
         <div class="sc-a pad">
           <div class="al">Paid</div>
-          <div class="av">{{ sale.paid_amount|floatformat:0 }}</div>
+          <div class="av"><span class="fmt-text fmt-currency" data-value="{{ sale.paid_amount|default:0 }}">{{ sale.paid_amount|floatformat:2 }}</span></div>
         </div>
         <div class="sc-a bal {% if sale.balance <= 0 %}ok{% endif %}">
           <div class="al">Balance</div>
-          <div class="av">{{ sale.balance|floatformat:0 }}</div>
+          <div class="av"><span class="fmt-text fmt-currency" data-value="{{ sale.balance|default:0 }}">{{ sale.balance|floatformat:2 }}</span></div>
         </div>
       </div>
 
@@ -393,9 +393,9 @@
             <circle cx="12" cy="7" r="4"/>
           </svg>
           {% if is_manager %}
-          <span>{{ sale.assigned_to.username|default:'—' }}</span>
+          <span>{{ sale.assigned_to.username|default:'&mdash;' }}</span>
           {% else %}
-          <span>{{ pct|floatformat:1 }}% collected</span>
+          <span><span class="fmt-text" data-value="{{ pct|default:0 }}">{{ pct|floatformat:2 }}</span>% collected</span>
           {% endif %}
         </div>
         <span class="sc-date sc-date-bottom">{{ sale.created_at|date:"Y-m-d" }}</span>
@@ -425,4 +425,34 @@
   {% endif %}
 
 </div>
+
+<!-- Reusable Formatting Script -->
+<script>
+  const sfFormatNumber = (value) => {
+    const num = parseFloat(value);
+    if (isNaN(num)) return '0.00';
+    return num.toFixed(2);
+  };
+
+  const sfFormatCurrency = (value) => {
+    const num = parseFloat(value);
+    if (isNaN(num)) return '0.00';
+    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  function applyFinancialFormatting() {
+    document.querySelectorAll('.fmt-text').forEach(el => {
+      const rawVal = el.getAttribute('data-value');
+      if (rawVal !== null && rawVal !== '') {
+        if (el.classList.contains('fmt-currency')) {
+          el.textContent = sfFormatCurrency(rawVal);
+        } else {
+          el.textContent = sfFormatNumber(rawVal);
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', applyFinancialFormatting);
+</script>
 {% endblock %}
