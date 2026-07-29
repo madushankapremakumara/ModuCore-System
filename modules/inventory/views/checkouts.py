@@ -1,5 +1,9 @@
 """
 modules/inventory/views/checkouts.py
+
+Checkout / return workflow for "portable" items (see InvCheckout in
+models.py). Not used for "fixed" or "consumable" items — checkout_new
+below rejects those.
 """
 import datetime
 
@@ -15,11 +19,28 @@ from modules.inventory.helpers import get_overdue_checkouts
 
 @require_permission("inventory", "view")
 def checkouts(request):
+    """
+    Full checkout list, defaulting to "active only" (?view=active) or
+    everything including returned ones (?view=all).
+
+    IMPORTANT: `is_overdue` is computed here in plain Python and attached
+    directly to each in-memory checkout object, rather than via a custom
+    template filter. An earlier version used a filter (`co.id|in_list:
+    overdue_ids`) that broke in production with "Invalid filter: 'in_list'"
+    once the custom filter module wasn't picked up — computing it here
+    instead means the template only ever does `{% if co.is_overdue %}`,
+    which needs no custom template tags/filters at all and can't break
+    the same way again.
+    """
     view = request.GET.get("view", "active")
     qs = InvCheckout.objects.select_related("item", "checked_out_by", "authorized_by")
     if view == "active":
         qs = qs.filter(actual_return__isnull=True)
 
+    # Overdue = active AND expected_return already passed (see helpers.py).
+    # We fetch just the matching IDs into a set, then tag each checkout
+    # object in `qs` — cheaper than re-running the overdue filter logic
+    # once per row while looping in the template.
     overdue_ids = set(get_overdue_checkouts().values_list("id", flat=True))
     checkout_list = list(qs)
     for co in checkout_list:
@@ -33,6 +54,19 @@ def checkouts(request):
 
 @require_permission("inventory", "create")
 def checkout_new(request):
+    """
+    Check out a portable item to a user. Called from the "Check Out" form
+    on item_detail.html (POST only — there's no separate "new checkout"
+    page/GET view).
+
+    `checked_out_by` defaults to the logged-in user if the form didn't
+    specify one (e.g. someone checking equipment out for themselves).
+
+    Item status is only flipped to "checked_out" when the checkout
+    quantity covers the item's whole on-hand quantity (`item.quantity <=
+    qty`) — for items tracked in bulk this means partial checkouts don't
+    hide the item from "available" filters.
+    """
     item_id     = request.POST.get("item_id")
     qty         = int(request.POST.get("quantity") or 1)
     checked_by  = request.POST.get("checked_out_by") or request.user.id
@@ -50,6 +84,8 @@ def checkout_new(request):
         messages.error(request, "Item not found.")
         return redirect("inv_items")
     if item.item_type != "portable":
+        # Fixed items never leave the building; consumables are tracked via
+        # transactions instead. Only "portable" items go through checkout.
         messages.error(request, "Only portable items can be checked out.")
         return redirect("inv_item_detail", item_id=item_id)
 
@@ -80,11 +116,26 @@ def checkout_new(request):
 
 @require_permission("inventory", "edit")
 def checkout_return(request, co_id):
+    """
+    Process the return of a checked-out item. Guards against double-return
+    (if actual_return is already set, bail out with a warning instead of
+    overwriting the original return record).
+
+    Side effects on the item itself:
+      - status always goes back to "available"
+      - condition is updated ONLY if the person recorded a
+        returned_condition on the way back in (e.g. flagging it as
+        "damaged") — if left blank, the item's existing condition is left
+        untouched rather than being reset to some default.
+    """
     co = get_object_or_404(InvCheckout, pk=co_id)
     if co.actual_return:
         messages.warning(request, "This item has already been returned.")
         return redirect("inv_checkouts")
 
+    # Default the return date to "today" if the form didn't send one
+    # (defensive — the template always includes a date input, but this
+    # keeps the view safe if called directly).
     actual_return      = request.POST.get("actual_return") or datetime.date.today().isoformat()
     returned_condition = request.POST.get("returned_condition") or None
     return_notes       = request.POST.get("return_notes", "").strip()
@@ -93,6 +144,10 @@ def checkout_return(request, co_id):
         co.actual_return      = actual_return
         co.returned_condition = returned_condition
         co.return_notes       = return_notes
+        # returned_at is a timestamp (when the return was processed in the
+        # system) as opposed to actual_return, which is a date the user
+        # picks (could be backdated to when the item was physically
+        # dropped off, even if entered into the system later).
         co.returned_at         = timezone.now()
         co.save()
 
