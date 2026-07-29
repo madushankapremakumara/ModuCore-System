@@ -44,11 +44,17 @@ class Command(BaseCommand):
                 self.stdout.write("  (You will be prompted to change the password on first login)")
 
             # ── Modules ───────────────────────────────────────────────────────
+            # NOTE: This list only seeds default permissions for the "core" set of
+            # modules below. Modules like inter_com / social_leads register their
+            # own Module row automatically via MODULE_META (see
+            # core/module_registry.sync_all_modules, run after every `migrate`).
+            # If you add a brand-new module and want default role permissions
+            # for it out of the box, add a row here too.
             modules_data = [
-                ("reports",          "Reports",   "Reporting and analytics",      "1.0.0", "bar-chart-2", True, 10),
-                ("sample_inventory", "Inventory", "Stock and inventory tracking", "1.0.0", "package",     True, 20),
-                ("sales_force",      "Sales",     "Sales force management",       "1.0.0", "users",       True, 30),
-                ("production",       "Production","Manage production orders",     "1.0.0", "settings",    True, 45),
+                ("reports",     "Reports",   "Reporting and analytics",                            "1.0.0", "bar-chart-2", True, 10),
+                ("inventory",   "Inventory", "Office assets: fixed, portable & consumable stock",   "1.0.0", "package",     True, 20),
+                ("sales_force", "Sales",     "Sales force management",                              "1.0.0", "users",       True, 30),
+                ("production",  "Production","Manage production orders",                            "1.0.0", "settings",    True, 45),
             ]
             modules = {}
             for slug, name, desc, ver, icon, enabled, order in modules_data:

@@ -405,8 +405,13 @@
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
   border-radius: 16px !important;
+<<<<<<< HEAD
   width: 88%;
   max-width: 640px;
+=======
+  width: 440px;
+  max-width: 92vw;
+>>>>>>> janaka
   box-shadow: 0 20px 60px rgba(0,0,0,0.25) !important;
   overflow: hidden;
   max-height: 90vh;
@@ -637,18 +642,32 @@ textarea.form-control { resize: vertical; }
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+<<<<<<< HEAD
     </a>    <a href="{% url 'inv_transactions' %}" class="active">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
+=======
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
+    </a>
+    <a href="{% url 'inv_transactions' %}" class="active">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+>>>>>>> janaka
     </a>
   </div>
 
   <div class="inv-page-header">
     <div>
+<<<<<<< HEAD
       <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Inventory Logs</h2>
       <p><b>Stock movements and location history for items</b></p>
+=======
+      <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Transactions</h2>
+      <p><b>Track stock movements for consumable items</b></p>
+>>>>>>> janaka
     </div>
     <div class="inv-header-acts">
       {% if permissions|has_perm:"inventory.edit" %}
@@ -719,7 +738,10 @@ textarea.form-control { resize: vertical; }
               <th>Date / Item</th>
               <th>Type / By</th>
               <th>Change / Location</th>
+<<<<<<< HEAD
               <th>Location History</th>
+=======
+>>>>>>> janaka
               <th style="text-align:right">Actions</th>
             </tr>
           </thead>
@@ -760,19 +782,26 @@ textarea.form-control { resize: vertical; }
                   {% endif %}
                 </div>
               </td>
+<<<<<<< HEAD
               <td>
                 <!-- Shows earlier locations recorded for this item, pulled from its transaction log -->
                 <button onclick="showLocationHistory({{ tx.item.id }}, '{{ tx.item.name|escapejs }}')" class="btn-pd btn-pd-secondary btn-pd-sm">
                   <i data-feather="clock" style="width:12px;height:12px"></i> History
                 </button>
               </td>
+=======
+>>>>>>> janaka
               <td style="text-align:right;white-space:nowrap">
                 <!-- VIEW - Same Tab (No target="_blank") -->
                 <a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
                   <i data-feather="eye" style="width:12px;height:12px"></i> View
                 </a>
                 <!-- UPDATE - Opens Update Item modal in this tab (was broken /admin link before) -->
+<<<<<<< HEAD
                 <button onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" 
+=======
+                <button onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_date|default:'' }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.notes|escapejs }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" 
+>>>>>>> janaka
                         class="btn-pd btn-pd-success btn-pd-sm">
                   <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
                 </button>
@@ -832,10 +861,14 @@ textarea.form-control { resize: vertical; }
         </div>
         <div class="form-group">
           <label class="form-label"><i data-feather="map-pin" style="width:14px;height:14px;"></i> Location</label>
+<<<<<<< HEAD
           <select name="location" class="form-control">
             <option value="">Keep current location</option>
             {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
           </select>
+=======
+          <input type="text" name="location" class="form-control" placeholder="e.g. Floor 2, Store Room, Site A">
+>>>>>>> janaka
           <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">Where this stock movement occurred</span>
         </div>
         <div class="form-group">
@@ -849,6 +882,106 @@ textarea.form-control { resize: vertical; }
         <div class="inv-modal-footer">
           <button type="button" class="btn-pd btn-pd-secondary" onclick="document.getElementById('tx-modal').style.display='none'">Cancel</button>
           <button type="submit" class="btn-pd btn-pd-primary">Record</button>
+<<<<<<< HEAD
+=======
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ===== UPDATE MODAL (Item Stock - matches Items page) ===== -->
+<!-- ============================================================ -->
+<div id="updateModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
+    </div>
+    <div class="inv-modal-body">
+      <form method="POST" id="updateForm" action="">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" id="updateItemId">
+        
+        <!-- Item Name - Read Only -->
+        <div class="form-group">
+          <label class="form-label">Item Name</label>
+          <input type="text" name="name" id="updateName" class="form-control" readonly>
+        </div>
+        
+        <!-- Location -->
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" id="updateLocation" class="form-control" placeholder="e.g. Floor 2, Store Room">
+        </div>
+        
+        <!-- Notes -->
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" id="updateNotes" class="form-control" rows="2" placeholder="Additional notes"></textarea>
+          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
+            Notes will appear in location column as (notes)
+          </span>
+        </div>
+        
+        <!-- Available Qty & Usage Qty Calculation (Consumable Items Only) -->
+        <div class="inv-calc-row" id="updateCalcRow">
+          <div class="form-group">
+            <label class="form-label">Available Qty <span class="required">*</span></label>
+            <input type="number" name="available_qty" id="updateAvailableQty" class="form-control" min="0" step="1" 
+                   oninput="calculateUsageQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Current stock: <span id="updateCurrentQtyDisplay">0</span>
+            </span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Usage Qty</label>
+            <input type="number" name="usage_qty" id="updateUsageQty" class="form-control" min="0" step="1" 
+                   oninput="calculateAvailableQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Enter either field — the other is calculated automatically
+            </span>
+          </div>
+        </div>
+        
+        <!-- Condition -->
+        <div class="form-group">
+          <label class="form-label">Condition <span class="required">*</span></label>
+          <select name="condition" id="updateCondition" class="form-control" required>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+            <option value="damaged">Damaged</option>
+          </select>
+        </div>
+        
+        <!-- Status -->
+        <div class="form-group">
+          <label class="form-label">Status <span class="required">*</span></label>
+          <select name="status" id="updateStatus" class="form-control" required>
+            <option value="available">Available</option>
+            <option value="checked_out">Checked Out</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        
+        <!-- Purchase Date -->
+        <div class="form-group">
+          <label class="form-label">Purchase Date</label>
+          <input type="date" name="purchase_date" id="updatePurchaseDate" class="form-control">
+        </div>
+        
+        <!-- Purchase Price -->
+        <div class="form-group">
+          <label class="form-label">Purchase Price (LKR)</label>
+          <input type="number" name="purchase_price" id="updatePurchasePrice" class="form-control" min="0" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="inv-modal-footer">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeUpdateModal()">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-success">Update Stock</button>
+>>>>>>> janaka
         </div>
       </form>
     </div>
@@ -1018,20 +1151,33 @@ if (typeof feather !== 'undefined') {
 // ============================================================
 var updateCurrentQty = 0;
 
+<<<<<<< HEAD
 function openUpdateModal(id, name, currentQty, condition, status, purchasePrice, location, itemType) {
+=======
+function openUpdateModal(id, name, currentQty, condition, status, purchaseDate, purchasePrice, notes, location, itemType) {
+>>>>>>> janaka
   updateCurrentQty = currentQty || 0;
   
   document.getElementById('updateModal').style.display = 'flex';
   document.getElementById('updateForm').action = '/m/inventory/items/' + id + '/edit/';
   document.getElementById('updateItemId').value = id;
   document.getElementById('updateName').value = name;
+<<<<<<< HEAD
   document.getElementById('updateNameLabel').textContent = name;
   setLocationSelectValue('updateLocation', location || '');
+=======
+  document.getElementById('updateLocation').value = location || '';
+  document.getElementById('updateNotes').value = notes || '';
+>>>>>>> janaka
   document.getElementById('updateAvailableQty').value = currentQty || 0;
   document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
   document.getElementById('updateUsageQty').value = 0;
   document.getElementById('updateCondition').value = condition || 'good';
   document.getElementById('updateStatus').value = status || 'available';
+<<<<<<< HEAD
+=======
+  document.getElementById('updatePurchaseDate').value = purchaseDate || '';
+>>>>>>> janaka
   document.getElementById('updatePurchasePrice').value = purchasePrice || '';
   
   // Available Qty / Usage Qty calculation is only relevant for Consumable items.
