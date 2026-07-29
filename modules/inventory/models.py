@@ -268,3 +268,61 @@ class InvTransaction(models.Model):
 
     def __str__(self):
         return f"{self.item.item_id} {self.quantity_change:+d} ({self.transaction_type})"
+
+
+class LocationHistory(models.Model):
+    """
+    Tracks location changes for inventory items.
+    
+    Each time an item's location is changed, a new record is created
+    with the old and new locations. The `is_current` flag indicates
+    which record represents the most recent location change.
+    
+    This allows auditing of where items have been over time, even
+    after their current location has changed.
+    """
+    item           = models.ForeignKey(InvItem, on_delete=models.CASCADE, related_name="location_history")
+    old_location   = models.CharField(max_length=200, blank=True, null=True)
+    new_location   = models.CharField(max_length=200, blank=True, null=True)
+    notes          = models.TextField(blank=True, null=True)
+    is_current     = models.BooleanField(default=False)
+    changed_by     = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="inv_location_changes"
+    )
+    created_at     = models.DateTimeField(auto_now_add=True)
+    updated_at     = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "office_inventory_oilocationhistory"  # see module docstring — historical table name, keep as-is
+        ordering = ["-created_at"]
+        verbose_name_plural = "Location History"
+
+    def __str__(self):
+        return f"{self.item.item_id}: {self.old_location} → {self.new_location}"
+
+
+class InvLocation(models.Model):
+    """
+    A physical location/room where inventory items can be placed.
+    
+    This model provides a controlled list of locations that users can
+    select from when assigning items to locations, rather than typing
+    free-form text. Helps maintain consistency in location naming.
+    
+    Examples: "Main Office", "Storage Room A", "Conference Room B"
+    """
+    name        = models.CharField(max_length=200, unique=True)
+    description = models.TextField(blank=True, default="")
+    created_by  = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="inv_created_locations"
+    )
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "office_inventory_oilocation"  # see module docstring — historical table name, keep as-is
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
