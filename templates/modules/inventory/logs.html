@@ -638,8 +638,8 @@ textarea.form-control { resize: vertical; }
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
     </a>
-    <a href="{% url 'inv_transactions' %}" class="active">
-      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    <a href="{% url 'inv_logs' %}" class="active">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
@@ -651,7 +651,7 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-page-header">
     <div>
-      <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Transactions</h2>
+      <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Logs</h2>
       <p><b>Track stock movements for consumable items</b></p>
     </div>
     <div class="inv-header-acts">
@@ -664,26 +664,26 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-status-tabs">
-    <a href="{% url 'inv_transactions' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
       All ({{ total_tx_count|default:transactions|length }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
       Usage ({{ usage_count|default:0 }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=restock" class="inv-status-tab inv-status-tab-restock {% if type_filter == 'restock' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=restock" class="inv-status-tab inv-status-tab-restock {% if type_filter == 'restock' %}active{% endif %}">
       Restock ({{ restock_count|default:0 }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=adjustment" class="inv-status-tab inv-status-tab-adjustment {% if type_filter == 'adjustment' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=adjustment" class="inv-status-tab inv-status-tab-adjustment {% if type_filter == 'adjustment' %}active{% endif %}">
       Adjustment ({{ adjustment_count|default:0 }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=initial" class="inv-status-tab inv-status-tab-initial {% if type_filter == 'initial' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=initial" class="inv-status-tab inv-status-tab-initial {% if type_filter == 'initial' %}active{% endif %}">
       Initial ({{ initial_count|default:0 }})
     </a>
   </div>
 
   <div class="inv-filter-card">
     <div class="inv-filter-body">
-      <form method="GET" action="{% url 'inv_transactions' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+      <form method="GET" action="{% url 'inv_logs' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
         <div class="form-group">
           <label>Item</label>
           <select name="item" class="form-control">
@@ -707,7 +707,7 @@ textarea.form-control { resize: vertical; }
         </div>
         <div class="filter-actions">
           <button type="submit" class="btn-pd btn-pd-primary" style="height:34px">Filter</button>
-          <a href="{% url 'inv_transactions' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
+          <a href="{% url 'inv_logs' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
         </div>
       </form>
     </div>
