@@ -55,6 +55,8 @@ class Command(BaseCommand):
                 ("inventory",   "Inventory", "Office assets: fixed, portable & consumable stock",   "1.0.0", "package",     True, 20),
                 ("sales_force", "Sales",     "Sales force management",                              "1.0.0", "users",       True, 30),
                 ("production",  "Production","Manage production orders",                            "1.0.0", "settings",    True, 45),
+                ("inter_com",   "Inter-Com", "Internal communication system with messaging",        "1.0.0", "message-square", True, 50),
+                ("social_leads","Social Leads","Manage leads from social media campaigns",         "1.0.0", "users",       True, 60),
             ]
             modules = {}
             for slug, name, desc, ver, icon, enabled, order in modules_data:
