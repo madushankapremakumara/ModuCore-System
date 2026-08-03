@@ -626,6 +626,17 @@ textarea.form-control { resize: vertical; }
   .inv-filter-body .filter-actions { grid-template-columns: 1fr 1fr; }
   .inv-filter-body .filter-actions .btn-pd { font-size: 9px; padding: 4px; }
 }
+
+/* ===== MODERN CARD / TABLE VIEW SWITCH ===== */
+.inv-view-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:6px 0 12px;padding:0 2px}.inv-view-switch{display:inline-flex;align-items:center}.inv-view-switch button{height:28px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--pd-blue);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}.inv-view-switch button.active{background:#fff;color:var(--pd-blue)}.inv-view-switch button:hover,.inv-view-switch button:focus{transform:none;filter:none;outline:none}.inv-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.inv-list-card{background:#fff;border:1px solid var(--pd-border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);display:flex;flex-direction:column}.inv-list-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--pd-border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.inv-list-card-title{font-size:13.5px;font-weight:800;color:var(--pd-text);line-height:1.35}.inv-list-card-meta{font-size:10px;color:var(--pd-muted);margin-top:3px}.inv-list-card-body{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pd-surf)}.inv-list-field{min-width:0}.inv-list-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;color:var(--pd-muted);margin-bottom:3px}.inv-list-value{font-size:12px;font-weight:700;color:var(--pd-text);word-break:break-word}.inv-list-card-actions{padding:10px 12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;border-top:1px solid var(--pd-border);margin-top:auto}.inv-table-view{display:none}.inv-card-view{display:block}.inv-table-view.active{display:block}.inv-card-view.hidden{display:none}
+.btn-pd-primary,.btn-pd-primary:hover,.btn-pd-primary:focus{background:#2563eb!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-success,.btn-pd-success:hover,.btn-pd-success:focus{background:#16a34a!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-warning,.btn-pd-warning:hover,.btn-pd-warning:focus{background:#d97706!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-danger,.btn-pd-danger:hover,.btn-pd-danger:focus{background:#dc2626!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-secondary,.btn-pd-secondary:hover,.btn-pd-secondary:focus{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important;transform:none!important;filter:none!important}.inv-modal{max-width:680px!important}.inv-modal-header{display:flex!important;justify-content:flex-end!important;text-align:right!important}.inv-modal-header h3{margin-left:auto!important;font-weight:800!important;font-size:15px!important}
+@media(max-width:640px){.inv-view-toolbar{justify-content:flex-end}.inv-view-switch{width:auto;display:inline-flex}.inv-view-switch button{width:auto}.inv-list-grid{grid-template-columns:1fr}.inv-list-card-body{grid-template-columns:1fr 1fr}}
+
+/* Item form header: action title on left, live item name on right */
+.inv-modal-header.item-form-header{justify-content:space-between!important;align-items:center!important;text-align:left!important;gap:16px!important}
+.inv-modal-header.item-form-header h3{margin:0!important;text-align:left!important;display:flex!important;align-items:center!important;gap:7px!important}
+.inv-header-item-name{margin-left:auto;max-width:55%;font-size:14px;font-weight:800;color:var(--pd-blue,#2563eb);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.inv-modal-header.item-form-header{align-items:flex-start!important}.inv-header-item-name{max-width:48%;font-size:12px;white-space:normal}}
 </style>
 
 <div class="inv-wrap">
@@ -713,7 +724,9 @@ textarea.form-control { resize: vertical; }
     </div>
   </div>
 
-  <div class="inv-card">
+  <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="itemsViewToggle" onclick="toggleItemsView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
+  <div id="itemsCardView" class="inv-card-view">{% if items %}<div class="inv-list-grid">{% for it in items %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ it.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ it.item_id }}</span> · {{ it.category.name }}</div></div>{% if it.item_type == 'fixed' %}<span class="inv-badge inv-badge-fixed">Fixed</span>{% elif it.item_type == 'portable' %}<span class="inv-badge inv-badge-portable">Portable</span>{% else %}<span class="inv-badge inv-badge-consumable">Consumable</span>{% endif %}</div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity</div><div class="inv-list-value">{{ it.quantity }} {{ it.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Status</div><div class="inv-list-value">{{ it.get_status_display|default:it.status }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ it.location|default:"Not set" }}</div></div></div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}', '{{ it.status }}')" class="btn-pd btn-pd-warning btn-pd-sm"><i data-feather="edit-2"></i> Edit</button><button type="button" onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_price|default:'' }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% else %}<div class="inv-empty"><h3>No items found</h3><p>Try clearing your filters or add an item.</p></div>{% endif %}</div>
+  <div id="itemsTableView" class="inv-table-view"><div class="inv-card">
     <div class="inv-card-body">
       {% if items %}
       <div class="inv-table-container">
@@ -796,7 +809,7 @@ textarea.form-control { resize: vertical; }
       </div>
       {% endif %}
     </div>
-  </div>
+  </div></div>
 </div>
 
 <!-- ============================================================ -->
@@ -804,18 +817,20 @@ textarea.form-control { resize: vertical; }
 <!-- ============================================================ -->
 <div id="editModal" class="inv-modal-overlay">
   <div class="inv-modal">
-    <div class="inv-modal-header">
+    <div class="inv-modal-header item-form-header">
       <h3><i data-feather="edit-2" style="width:18px;height:18px"></i> Edit Item</h3>
+      <div id="editHeaderItemName" class="inv-header-item-name">Item Name</div>
     </div>
     <div class="inv-modal-body">
       <form method="POST" id="editForm" action="">
         {% csrf_token %}
         <input type="hidden" name="item_id" id="editItemId">
         
-        <!-- Item Name - Read Only -->
+        <!-- Item Name - Editable; the header name updates while typing -->
         <div class="form-group">
-          <label class="form-label">Item Name</label>
-          <input type="text" name="name" id="editName" class="form-control" readonly>
+          <label class="form-label">Item Name <span class="required">*</span></label>
+          <input type="text" name="name" id="editName" class="form-control" required
+                 oninput="syncEditHeaderName()">
         </div>
         
         <!-- Category -->
@@ -898,8 +913,9 @@ textarea.form-control { resize: vertical; }
 <!-- ============================================================ -->
 <div id="updateModal" class="inv-modal-overlay">
   <div class="inv-modal">
-    <div class="inv-modal-header">
+    <div class="inv-modal-header item-form-header">
       <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
+      <div id="updateHeaderItemName" class="inv-header-item-name">Item Name</div>
     </div>
     <div class="inv-modal-body">
       <form method="POST" id="updateForm" action="">
@@ -1001,6 +1017,13 @@ function setLocationSelectValue(id, value) {
 function openLocationCreateModal(){ document.getElementById('locationCreateModal').style.display='flex'; }
 function closeLocationCreateModal(){ document.getElementById('locationCreateModal').style.display='none'; }
 
+
+function syncEditHeaderName() {
+  var input = document.getElementById('editName');
+  var label = document.getElementById('editHeaderItemName');
+  if (input && label) label.textContent = input.value.trim() || 'Item Name';
+}
+
 // ============================================================
 // EDIT MODAL FUNCTIONS
 // ============================================================
@@ -1009,6 +1032,7 @@ function openEditModal(id, name, categoryId, purchaseDate, notes, location, item
   document.getElementById('editForm').action = '/m/inventory/items/' + id + '/edit/';
   document.getElementById('editItemId').value = id;
   document.getElementById('editName').value = name;
+  document.getElementById('editHeaderItemName').textContent = name || 'Item Name';
   document.getElementById('editCategory').value = categoryId || '';
   setLocationSelectValue('editLocation', location || '');
   document.getElementById('editPurchaseDate').value = purchaseDate || '';
@@ -1045,6 +1069,7 @@ function openUpdateModal(id, name, currentQty, condition, status, purchasePrice,
   document.getElementById('updateItemId').value = id;
   document.getElementById('updateName').value = name;
   document.getElementById('updateNameLabel').textContent = name;
+  document.getElementById('updateHeaderItemName').textContent = name || 'Item Name';
   setLocationSelectValue('updateLocation', location || '');
   document.getElementById('updateAvailableQty').value = currentQty || 0;
   document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
@@ -1120,4 +1145,5 @@ if (typeof feather !== 'undefined') {
   feather.replace();
 }
 </script>
+<script>let itemsViewMode='card';function setItemsView(m){itemsViewMode=m==='table'?'table':'card';const t=itemsViewMode==='table';document.getElementById('itemsCardView').classList.toggle('hidden',t);document.getElementById('itemsTableView').classList.toggle('active',t);const b=document.getElementById('itemsViewToggle');if(b)b.innerHTML=t?'<i data-feather="grid"></i><span>Switch to Cards</span>':'<i data-feather="list"></i><span>Switch to Table</span>';localStorage.setItem('inventoryItemsView',itemsViewMode);if(window.feather)feather.replace()}function toggleItemsView(){setItemsView(itemsViewMode==='card'?'table':'card')}document.addEventListener('DOMContentLoaded',()=>setItemsView(localStorage.getItem('inventoryItemsView')||'card'));</script>
 {% endblock %}

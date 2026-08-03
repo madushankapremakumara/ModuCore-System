@@ -628,6 +628,17 @@ textarea.form-control { resize: vertical; }
   .inv-filter-body .filter-actions { grid-template-columns: 1fr 1fr; }
   .inv-filter-body .filter-actions .btn-pd { font-size: 9px; padding: 4px; }
 }
+
+/* ===== MODERN CARD / TABLE VIEW SWITCH ===== */
+.inv-view-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:6px 0 12px;padding:0 2px}.inv-view-switch{display:inline-flex;align-items:center}.inv-view-switch button{height:28px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--pd-blue);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}.inv-view-switch button.active{background:#fff;color:var(--pd-blue)}.inv-view-switch button:hover,.inv-view-switch button:focus{transform:none;filter:none;outline:none}.inv-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.inv-list-card{background:#fff;border:1px solid var(--pd-border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);display:flex;flex-direction:column}.inv-list-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--pd-border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.inv-list-card-title{font-size:13.5px;font-weight:800;color:var(--pd-text);line-height:1.35}.inv-list-card-meta{font-size:10px;color:var(--pd-muted);margin-top:3px}.inv-list-card-body{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pd-surf)}.inv-list-field{min-width:0}.inv-list-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;color:var(--pd-muted);margin-bottom:3px}.inv-list-value{font-size:12px;font-weight:700;color:var(--pd-text);word-break:break-word}.inv-list-card-actions{padding:10px 12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;border-top:1px solid var(--pd-border);margin-top:auto}.inv-table-view{display:none}.inv-card-view{display:block}.inv-table-view.active{display:block}.inv-card-view.hidden{display:none}
+.btn-pd-primary,.btn-pd-primary:hover,.btn-pd-primary:focus{background:#2563eb!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-success,.btn-pd-success:hover,.btn-pd-success:focus{background:#16a34a!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-warning,.btn-pd-warning:hover,.btn-pd-warning:focus{background:#d97706!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-danger,.btn-pd-danger:hover,.btn-pd-danger:focus{background:#dc2626!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-secondary,.btn-pd-secondary:hover,.btn-pd-secondary:focus{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important;transform:none!important;filter:none!important}.inv-modal{max-width:680px!important}.inv-modal-header{display:flex!important;justify-content:flex-end!important;text-align:right!important}.inv-modal-header h3{margin-left:auto!important;font-weight:800!important;font-size:15px!important}
+@media(max-width:640px){.inv-view-toolbar{justify-content:flex-end}.inv-view-switch{width:auto;display:inline-flex}.inv-view-switch button{width:auto}.inv-list-grid{grid-template-columns:1fr}.inv-list-card-body{grid-template-columns:1fr 1fr}}
+
+/* Item update header: title on left, selected item name on right */
+.inv-modal-header.item-form-header{justify-content:space-between!important;align-items:center!important;text-align:left!important;gap:16px!important}
+.inv-modal-header.item-form-header h3{margin:0!important;text-align:left!important;display:flex!important;align-items:center!important;gap:7px!important}
+.inv-header-item-name{margin-left:auto;max-width:55%;font-size:14px;font-weight:800;color:var(--pd-blue,#2563eb);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.inv-header-item-name{max-width:48%;font-size:12px;white-space:normal}}
 </style>
 
 <div class="inv-wrap">
@@ -709,7 +720,9 @@ textarea.form-control { resize: vertical; }
     </div>
   </div>
 
-  <div class="inv-card">
+  <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="logsViewToggle" onclick="toggleLogsView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
+  <div id="logsCardView" class="inv-card-view">{% if transactions %}<div class="inv-list-grid">{% for tx in transactions %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ tx.item.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ tx.item.item_id }}</span> · {{ tx.created_at|date:"Y-m-d H:i" }}</div></div><span class="tb-type {{ tx.transaction_type }}">{{ tx.transaction_type }}</span></div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity Change</div><div class="inv-list-value">{% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Performed By</div><div class="inv-list-value">{{ tx.performed_by.username|default:"—" }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ tx.item.location|default:"Not set" }}</div></div>{% if tx.reference %}<div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Reference</div><div class="inv-list-value">{{ tx.reference }}</div></div>{% endif %}</div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% else %}<div class="inv-empty"><h3>No transactions found</h3><p>Start recording stock movements.</p></div>{% endif %}</div>
+  <div id="logsTableView" class="inv-table-view"><div class="inv-card">
     <div class="inv-card-body">
       {% if transactions %}
       <div class="inv-table-container">
@@ -718,8 +731,7 @@ textarea.form-control { resize: vertical; }
             <tr>
               <th>Date / Item</th>
               <th>Type / By</th>
-              <th>Change / Location</th>
-              <th>Location History</th>
+              <th>Change / Current Location</th>
               <th style="text-align:right">Actions</th>
             </tr>
           </thead>
@@ -745,11 +757,11 @@ textarea.form-control { resize: vertical; }
                   <span class="cl-change {% if tx.quantity_change < 0 %}negative{% else %}positive{% endif %}">
                     {% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}
                   </span>
-                  {% if tx.location %}
+                  {% if tx.item.location %}
                   <span class="inv-location-badge has-location">
                     <span class="loc-dot"></span>
                     <i data-feather="map-pin" style="width:10px;height:10px;"></i>
-                    {{ tx.location }}
+                    {{ tx.item.location }}
                   </span>
                   {% else %}
                   <span class="inv-location-badge no-location">
@@ -759,12 +771,6 @@ textarea.form-control { resize: vertical; }
                   </span>
                   {% endif %}
                 </div>
-              </td>
-              <td>
-                <!-- Shows earlier locations recorded for this item, pulled from its transaction log -->
-                <button onclick="showLocationHistory({{ tx.item.id }}, '{{ tx.item.name|escapejs }}')" class="btn-pd btn-pd-secondary btn-pd-sm">
-                  <i data-feather="clock" style="width:12px;height:12px"></i> History
-                </button>
               </td>
               <td style="text-align:right;white-space:nowrap">
                 <!-- VIEW - Same Tab (No target="_blank") -->
@@ -795,7 +801,7 @@ textarea.form-control { resize: vertical; }
       </div>
       {% endif %}
     </div>
-  </div>
+  </div></div>
 </div>
 
 <div id="tx-modal" class="inv-modal-overlay">
@@ -860,8 +866,9 @@ textarea.form-control { resize: vertical; }
 <!-- ============================================================ -->
 <div id="updateModal" class="inv-modal-overlay">
   <div class="inv-modal">
-    <div class="inv-modal-header">
+    <div class="inv-modal-header item-form-header">
       <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
+      <div id="updateHeaderItemName" class="inv-header-item-name">Item Name</div>
     </div>
     <div class="inv-modal-body">
       <form method="POST" id="updateForm" action="">
@@ -939,7 +946,7 @@ textarea.form-control { resize: vertical; }
 <div id="locHistoryModal" class="inv-modal-overlay">
   <div class="inv-modal" style="width:88%;max-width:480px">
     <div class="inv-modal-header">
-      <h3><i data-feather="clock" style="width:18px;height:18px"></i> Location History — <span id="locHistoryItemName"></span></h3>
+      <h3><i data-feather="clock" style="width:18px;height:18px"></i> History — <span id="locHistoryItemName"></span></h3>
     </div>
     <div class="inv-modal-body">
       <div id="locHistoryList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
@@ -1026,6 +1033,7 @@ function openUpdateModal(id, name, currentQty, condition, status, purchasePrice,
   document.getElementById('updateItemId').value = id;
   document.getElementById('updateName').value = name;
   document.getElementById('updateNameLabel').textContent = name;
+  document.getElementById('updateHeaderItemName').textContent = name || 'Item Name';
   setLocationSelectValue('updateLocation', location || '');
   document.getElementById('updateAvailableQty').value = currentQty || 0;
   document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
@@ -1091,4 +1099,5 @@ document.getElementById('updateModal').addEventListener('click', function(e) {
 });
 
 </script>
+<script>let logsViewMode='card';function setLogsView(m){logsViewMode=m==='table'?'table':'card';const t=logsViewMode==='table';document.getElementById('logsCardView').classList.toggle('hidden',t);document.getElementById('logsTableView').classList.toggle('active',t);const b=document.getElementById('logsViewToggle');if(b)b.innerHTML=t?'<i data-feather="grid"></i><span>Switch to Cards</span>':'<i data-feather="list"></i><span>Switch to Table</span>';localStorage.setItem('inventoryLogsView',logsViewMode);if(window.feather)feather.replace()}function toggleLogsView(){setLogsView(logsViewMode==='card'?'table':'card')}document.addEventListener('DOMContentLoaded',()=>setLogsView(localStorage.getItem('inventoryLogsView')||'card'));</script>
 {% endblock %}

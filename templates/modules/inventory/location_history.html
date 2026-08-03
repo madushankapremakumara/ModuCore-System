@@ -355,6 +355,33 @@
   .inv-stat-strip { grid-template-columns: 1fr 1fr; }
 }
 
+
+/* ===== VIEW SWITCH + TABLE VIEW ===== */
+.history-view-switch { display:flex; align-items:center; gap:8px; }
+.history-view-switch .btn-pd { min-width:112px; justify-content:center; }
+.history-table-view { display:none; }
+.history-table-card { background:var(--pd-card); border:1px solid var(--pd-border); border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+.history-table-scroll { width:100%; overflow-x:auto; }
+.history-table { width:100%; border-collapse:collapse; min-width:880px; }
+.history-table th { background:var(--pd-surf); color:var(--pd-muted); text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.45px; font-weight:800; padding:11px 13px; border-bottom:1px solid var(--pd-border); }
+.history-table td { padding:12px 13px; border-bottom:1px solid var(--pd-border); font-size:12px; color:var(--pd-sub); vertical-align:middle; }
+.history-table tbody tr:last-child td { border-bottom:none; }
+.history-table tbody tr.item-row:hover { background:#f8fbff; }
+.history-table .item-name { font-weight:750; color:var(--pd-text); }
+.history-table .current-location { display:flex; align-items:center; gap:7px; font-weight:700; color:var(--pd-text); }
+.history-table .current-location .mini-pin { width:26px; height:26px; border-radius:8px; background:#eff6ff; color:var(--pd-blue); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.history-table .table-actions { display:flex; gap:6px; align-items:center; justify-content:flex-end; white-space:nowrap; }
+.history-detail-row { display:none; }
+.history-detail-row.open { display:table-row; }
+.history-detail-row > td { padding:0 !important; background:#fbfdff; }
+.history-detail-box { padding:14px 16px 16px 48px; }
+.history-inner-table { width:100%; border-collapse:collapse; border:1px solid var(--pd-border); border-radius:10px; overflow:hidden; }
+.history-inner-table th { background:#fff; font-size:9px; padding:8px 10px; }
+.history-inner-table td { background:#fff; font-size:11px; padding:9px 10px; }
+.history-inner-empty { padding:14px; text-align:center; color:var(--pd-muted); font-size:11px; border:1px dashed var(--pd-border); border-radius:9px; background:#fff; }
+.table-history-toggle.open i, .table-history-toggle.open svg { transform:rotate(180deg); }
+@media (max-width:768px) { .history-view-switch { width:100%; } .history-view-switch .btn-pd { width:100%; } }
+
 /* ===== MODAL (matches Items / Logs modal styling) ===== */
 .inv-modal-overlay {
   display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6);
@@ -395,6 +422,11 @@
   font-size: 13px !important; font-weight: 500 !important; box-sizing: border-box !important;
 }
 .form-control:focus { outline: none !important; border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important; }
+
+/* ===== MODERN CARD / TABLE VIEW SWITCH ===== */
+.inv-view-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:6px 0 12px;padding:0 2px}.inv-view-switch{display:inline-flex;align-items:center}.inv-view-switch button{height:28px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--pd-blue);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}.inv-view-switch button.active{background:#fff;color:var(--pd-blue)}.inv-view-switch button:hover,.inv-view-switch button:focus{transform:none;filter:none;outline:none}.inv-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.inv-list-card{background:#fff;border:1px solid var(--pd-border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);display:flex;flex-direction:column}.inv-list-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--pd-border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.inv-list-card-title{font-size:13.5px;font-weight:800;color:var(--pd-text);line-height:1.35}.inv-list-card-meta{font-size:10px;color:var(--pd-muted);margin-top:3px}.inv-list-card-body{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pd-surf)}.inv-list-field{min-width:0}.inv-list-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;color:var(--pd-muted);margin-bottom:3px}.inv-list-value{font-size:12px;font-weight:700;color:var(--pd-text);word-break:break-word}.inv-list-card-actions{padding:10px 12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;border-top:1px solid var(--pd-border);margin-top:auto}.inv-table-view{display:none}.inv-card-view{display:block}.inv-table-view.active{display:block}.inv-card-view.hidden{display:none}
+.btn-pd-primary,.btn-pd-primary:hover,.btn-pd-primary:focus{background:#2563eb!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-success,.btn-pd-success:hover,.btn-pd-success:focus{background:#16a34a!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-warning,.btn-pd-warning:hover,.btn-pd-warning:focus{background:#d97706!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-danger,.btn-pd-danger:hover,.btn-pd-danger:focus{background:#dc2626!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-secondary,.btn-pd-secondary:hover,.btn-pd-secondary:focus{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important;transform:none!important;filter:none!important}.inv-modal{max-width:680px!important}.inv-modal-header{display:flex!important;justify-content:flex-end!important;text-align:right!important}.inv-modal-header h3{margin-left:auto!important;font-weight:800!important;font-size:15px!important}
+@media(max-width:640px){.inv-view-toolbar{justify-content:flex-end}.inv-view-switch{width:auto;display:inline-flex}.inv-view-switch button{width:auto}.inv-list-grid{grid-template-columns:1fr}.inv-list-card-body{grid-template-columns:1fr 1fr}}
 </style>
 
 <div class="inv-wrap">
@@ -417,11 +449,6 @@
     <div>
       <h2><i data-feather="map-pin" style="width:18px;height:18px;"></i> Location History</h2>
       <p><b>Track where every item is now, and where it has been</b></p>
-    </div>
-    <div class="inv-header-acts">
-      <a href="{% url 'inv_transactions' %}" class="btn-pd btn-pd-secondary">
-        <i data-feather="activity"></i> Full Logs
-      </a>
     </div>
   </div>
 
@@ -456,13 +483,14 @@
             {% endfor %}
           </select>
         </div>
+        <!----
         <div class="form-group">
           <label>Item</label>
           <select name="item" class="form-control">
             <option value="">All Items</option>
             {% for obj in all_items %}<option value="{{ obj.id }}" {% if item_filter == obj.id %}selected{% endif %}>{{ obj.item_id }} - {{ obj.name }}</option>{% endfor %}
           </select>
-        </div>
+        </div>  !--->
         <div class="form-group">
           <label>Location Contains</label>
           <input type="text" name="q" class="form-control" value="{{ q_filter|default:'' }}" placeholder="e.g. Floor 2, Site A">
@@ -475,8 +503,10 @@
     </div>
   </div>
 
+  <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="historyViewToggle" onclick="toggleHistoryView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
+
   {% if items %}
-  <div class="loc-grid">
+  <div class="loc-grid" id="historyCardView">
     {% for it in items %}
     <div class="loc-card">
       <div class="loc-card-head">
@@ -508,7 +538,7 @@
       </div>
 
       <button class="loc-toggle-btn" onclick="toggleTimeline({{ it.id }}, this)">
-        <i data-feather="clock" style="width:12px;height:12px"></i> Location History
+        <i data-feather="clock" style="width:12px;height:12px"></i> History
         <span class="hist-count" id="hist-count-{{ it.id }}">…</span>
         <i data-feather="chevron-down" class="chev" style="width:13px;height:13px"></i>
       </button>
@@ -518,6 +548,69 @@
       </div>
     </div>
     {% endfor %}
+  </div>
+
+
+  <div class="history-table-view" id="historyTableView">
+    <div class="history-table-card">
+      <div class="history-table-scroll">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Current Location</th>
+              <th>History</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+            <tr class="item-row">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="item-name">{{ it.name }}</div>
+                <span class="inv-item-id">{{ it.item_id }}</span>
+              </td>
+              <td>{{ it.category.name }}</td>
+              <td>
+                {% if it.item_type == 'fixed' %}<span class="inv-badge inv-badge-fixed">Fixed</span>
+                {% elif it.item_type == 'portable' %}<span class="inv-badge inv-badge-portable">Portable</span>
+                {% else %}<span class="inv-badge inv-badge-consumable">Consumable</span>{% endif %}
+              </td>
+              <td>
+                <div class="current-location">
+                  <span class="mini-pin"><i data-feather="map-pin" style="width:13px;height:13px"></i></span>
+                  {{ it.location|default:"Not set" }}
+                </div>
+              </td>
+              <td><span class="hist-count" id="table-hist-count-{{ it.id }}">0</span> changes</td>
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="btn-pd btn-pd-secondary btn-pd-sm table-history-toggle" onclick="toggleTableHistory({{ it.id }}, this)">
+                    <i data-feather="chevron-down" style="width:11px;height:11px"></i> View History
+                  </button>
+                  {% if permissions|has_perm:"inventory.edit" %}
+                  <button type="button" class="btn-pd btn-pd-success btn-pd-sm"
+                          onclick="openLocModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.location|escapejs }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}')">
+                    <i data-feather="edit-2" style="width:11px;height:11px"></i> Change
+                  </button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            <tr class="history-detail-row" id="table-history-row-{{ it.id }}">
+              <td colspan="7">
+                <div class="history-detail-box" id="table-history-content-{{ it.id }}"></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
   {% else %}
   <div class="inv-empty">
@@ -593,13 +686,70 @@ function entriesFor(itemId) {
     .sort(function (a, b) { return a.date < b.date ? 1 : -1; }); // newest first
 }
 
-// Populate the history-count badge on every card up front.
+function setHistoryView(mode) {
+  var cardView = document.getElementById('historyCardView');
+  var tableView = document.getElementById('historyTableView');
+  var toggleBtn = document.getElementById('historyViewToggle');
+  if (!cardView || !tableView) return;
+  var tableMode = mode === 'table';
+  cardView.style.display = tableMode ? 'none' : 'grid';
+  tableView.style.display = tableMode ? 'block' : 'none';
+  if (toggleBtn) toggleBtn.innerHTML = tableMode ? '<i data-feather="grid"></i><span>Switch to Cards</span>' : '<i data-feather="list"></i><span>Switch to Table</span>';
+  localStorage.setItem('inventoryHistoryView', mode);
+  if (typeof feather !== 'undefined') feather.replace();
+}
+
+function toggleHistoryView() {
+  var cardView = document.getElementById('historyCardView');
+  var tableMode = cardView && cardView.style.display === 'none';
+  setHistoryView(tableMode ? 'card' : 'table');
+}
+
+function renderTableHistory(itemId) {
+  var content = document.getElementById('table-history-content-' + itemId);
+  if (!content || content.dataset.rendered) return;
+  var entries = entriesFor(itemId);
+  if (!entries.length) {
+    content.innerHTML = '<div class="history-inner-empty">No location changes recorded for this item.</div>';
+    content.dataset.rendered = '1';
+    return;
+  }
+  var html = '<table class="history-inner-table"><thead><tr><th>Previous Location</th><th>New Location</th><th>Date / Time</th><th>Changed By</th></tr></thead><tbody>';
+  entries.forEach(function(e) {
+    html += '<tr><td>' + escapeHtml(e.old_location || '—') + '</td><td><strong>' + escapeHtml(e.location || '—') + '</strong></td><td>' + escapeHtml(e.date || '—') + '</td><td>' + escapeHtml(e.by || '—') + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  content.innerHTML = html;
+  content.dataset.rendered = '1';
+}
+
+function toggleTableHistory(itemId, btn) {
+  var row = document.getElementById('table-history-row-' + itemId);
+  if (!row) return;
+  var opening = !row.classList.contains('open');
+  row.classList.toggle('open', opening);
+  btn.classList.toggle('open', opening);
+  btn.lastChild.textContent = opening ? ' Hide History' : ' View History';
+  if (opening) renderTableHistory(itemId);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"]/g, function(ch) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];
+  });
+}
+
+// Populate the history-count badge on every card and table row up front.
 document.addEventListener('DOMContentLoaded', function () {
   var badges = document.querySelectorAll('[id^="hist-count-"]');
   badges.forEach(function (badge) {
     var itemId = parseInt(badge.id.replace('hist-count-', ''), 10);
-    badge.textContent = entriesFor(itemId).length;
+    var count = entriesFor(itemId).length;
+    badge.textContent = count;
+    var tableBadge = document.getElementById('table-hist-count-' + itemId);
+    if (tableBadge) tableBadge.textContent = count;
   });
+  setHistoryView(localStorage.getItem('inventoryHistoryView') || 'card');
   if (typeof feather !== 'undefined') feather.replace();
 });
 

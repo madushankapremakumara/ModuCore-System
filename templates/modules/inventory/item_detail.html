@@ -358,6 +358,17 @@ textarea.form-control { resize: vertical; }
 .text-muted { color: var(--pd-muted); }
 .inv-w-full { width: 100%; }
 .inv-mt-2 { margin-top: 16px; }
+
+/* ===== MODERN CARD / TABLE VIEW SWITCH ===== */
+.inv-view-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:-4px 0 16px;padding:0 2px}.inv-view-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;background:#f1f5f9;border:1px solid var(--pd-border);border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}.inv-view-switch button{height:34px;min-width:112px;padding:0 13px;border:0;border-radius:9px;background:transparent;color:var(--pd-sub);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}.inv-view-switch button.active{background:#fff;color:var(--pd-blue);box-shadow:0 1px 4px rgba(15,23,42,.12)}.inv-view-switch button:hover,.inv-view-switch button:focus{transform:none;filter:none;outline:none}.inv-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.inv-list-card{background:#fff;border:1px solid var(--pd-border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);display:flex;flex-direction:column}.inv-list-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--pd-border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.inv-list-card-title{font-size:13.5px;font-weight:800;color:var(--pd-text);line-height:1.35}.inv-list-card-meta{font-size:10px;color:var(--pd-muted);margin-top:3px}.inv-list-card-body{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pd-surf)}.inv-list-field{min-width:0}.inv-list-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;color:var(--pd-muted);margin-bottom:3px}.inv-list-value{font-size:12px;font-weight:700;color:var(--pd-text);word-break:break-word}.inv-list-card-actions{padding:10px 12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;border-top:1px solid var(--pd-border);margin-top:auto}.inv-table-view{display:none}.inv-card-view{display:block}.inv-table-view.active{display:block}.inv-card-view.hidden{display:none}
+.btn-pd-primary,.btn-pd-primary:hover,.btn-pd-primary:focus{background:#2563eb!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-success,.btn-pd-success:hover,.btn-pd-success:focus{background:#16a34a!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-warning,.btn-pd-warning:hover,.btn-pd-warning:focus{background:#d97706!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-danger,.btn-pd-danger:hover,.btn-pd-danger:focus{background:#dc2626!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-secondary,.btn-pd-secondary:hover,.btn-pd-secondary:focus{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important;transform:none!important;filter:none!important}.inv-modal{max-width:680px!important}.inv-modal-header{display:flex!important;justify-content:flex-end!important;text-align:right!important}.inv-modal-header h3{margin-left:auto!important;font-weight:800!important;font-size:15px!important}
+@media(max-width:640px){.inv-view-toolbar{justify-content:stretch}.inv-view-switch{width:100%;display:grid;grid-template-columns:1fr 1fr}.inv-view-switch button{min-width:0;width:100%}.inv-list-grid{grid-template-columns:1fr}.inv-list-card-body{grid-template-columns:1fr 1fr}}
+
+/* View header: form name on left, item name on right */
+.inv-card-header.item-view-header{display:flex!important;justify-content:space-between!important;align-items:center!important;text-align:left!important;gap:16px!important}
+.inv-card-header.item-view-header h3{margin:0!important;text-align:left!important;font-weight:800!important}
+.inv-header-item-name{margin-left:auto;max-width:58%;font-size:14px;font-weight:800;color:var(--pd-blue);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.inv-header-item-name{max-width:48%;font-size:12px;white-space:normal}}
 </style>
 
 <div class="inv-wrap">
@@ -371,7 +382,7 @@ textarea.form-control { resize: vertical; }
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_location_history' %}">
-      <i data-feather="map-pin" style="width:13px;height:13px;"></i> History
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
     </a>
   </div>
 
