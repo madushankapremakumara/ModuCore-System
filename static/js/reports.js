@@ -1,6 +1,8 @@
 (function (window, document) {
   'use strict';
 
+  var tabRequestController = null;
+
   function cssVar(name, fallback) {
     var value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return value || fallback;
@@ -8,15 +10,20 @@
 
   function rgba(hex, alpha) {
     var clean = String(hex || '').replace('#', '').trim();
-    if (clean.length === 3) clean = clean.split('').map(function (c) { return c + c; }).join('');
+    if (clean.length === 3) {
+      clean = clean.split('').map(function (character) { return character + character; }).join('');
+    }
     if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 'rgba(79, 142, 247, ' + alpha + ')';
-    var number = parseInt(clean, 16);
-    return 'rgba(' + ((number >> 16) & 255) + ', ' + ((number >> 8) & 255) + ', ' + (number & 255) + ', ' + alpha + ')';
+    var value = parseInt(clean, 16);
+    return 'rgba(' + ((value >> 16) & 255) + ', ' + ((value >> 8) & 255) + ', ' + (value & 255) + ', ' + alpha + ')';
   }
 
-  function readJSON(id, fallback) {
-    var node = document.getElementById(id);
+  function readJSON(id, fallback, root) {
+    var node = null;
+    if (root && root.querySelector) node = root.querySelector('#' + id);
+    if (!node) node = document.getElementById(id);
     if (!node) return fallback || [];
+
     try {
       return JSON.parse(node.textContent);
     } catch (error) {
@@ -47,7 +54,10 @@
     });
   }
 
-  var compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+  var compactNumber = new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    maximumFractionDigits: 1
+  });
   var standardNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   var lkrNumber = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -97,6 +107,17 @@
     return true;
   }
 
+  function destroyCanvasChart(canvas) {
+    if (!canvas || typeof window.Chart === 'undefined' || typeof Chart.getChart !== 'function') return;
+    var chart = Chart.getChart(canvas);
+    if (chart) chart.destroy();
+  }
+
+  function destroyChartsWithin(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('canvas').forEach(destroyCanvasChart);
+  }
+
   function commonScales(options) {
     var colors = palette();
     var currency = Boolean(options && options.currency);
@@ -127,8 +148,10 @@
     if (!applyChartDefaults()) return null;
     var canvas = document.getElementById(id);
     if (!canvas) return null;
+    destroyCanvasChart(canvas);
+
     var colors = palette();
-    var opts = options || {};
+    var settings = options || {};
     var normalized = datasets.map(function (dataset, index) {
       var color = dataset.color || [colors.accent, colors.success, colors.warning, colors.purple][index % 4];
       return Object.assign({
@@ -142,6 +165,7 @@
         fill: dataset.fill !== false
       }, dataset, { color: undefined });
     });
+
     return new Chart(canvas, {
       type: 'line',
       data: { labels: labels, datasets: normalized },
@@ -150,14 +174,20 @@
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { display: normalized.length > 1, position: 'bottom', labels: { usePointStyle: true, boxWidth: 7, padding: 16 } },
+          legend: {
+            display: normalized.length > 1,
+            position: 'bottom',
+            labels: { usePointStyle: true, boxWidth: 7, padding: 16 }
+          },
           tooltip: {
-            callbacks: opts.currency ? {
-              label: function (context) { return context.dataset.label + ': ' + formatMoney(context.parsed.y); }
+            callbacks: settings.currency ? {
+              label: function (context) {
+                return context.dataset.label + ': ' + formatMoney(context.parsed.y);
+              }
             } : undefined
           }
         },
-        scales: commonScales(opts)
+        scales: commonScales(settings)
       }
     });
   }
@@ -166,8 +196,10 @@
     if (!applyChartDefaults()) return null;
     var canvas = document.getElementById(id);
     if (!canvas) return null;
+    destroyCanvasChart(canvas);
+
     var colors = palette();
-    var opts = options || {};
+    var settings = options || {};
     var normalized = datasets.map(function (dataset, index) {
       var color = dataset.color || [colors.accent, colors.success, colors.warning, colors.purple][index % 4];
       return Object.assign({
@@ -179,8 +211,9 @@
         maxBarThickness: 42
       }, dataset, { color: undefined });
     });
-    var scales = commonScales(opts);
-    if (opts.horizontal) {
+
+    var scales = commonScales(settings);
+    if (settings.horizontal) {
       scales = {
         x: scales.y,
         y: {
@@ -190,20 +223,25 @@
         }
       };
     }
+
     return new Chart(canvas, {
       type: 'bar',
       data: { labels: labels, datasets: normalized },
       options: {
-        indexAxis: opts.horizontal ? 'y' : 'x',
+        indexAxis: settings.horizontal ? 'y' : 'x',
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { display: normalized.length > 1, position: 'bottom', labels: { usePointStyle: true, boxWidth: 7, padding: 16 } },
+          legend: {
+            display: normalized.length > 1,
+            position: 'bottom',
+            labels: { usePointStyle: true, boxWidth: 7, padding: 16 }
+          },
           tooltip: {
-            callbacks: opts.currency ? {
+            callbacks: settings.currency ? {
               label: function (context) {
-                var value = opts.horizontal ? context.parsed.x : context.parsed.y;
+                var value = settings.horizontal ? context.parsed.x : context.parsed.y;
                 return context.dataset.label + ': ' + formatMoney(value);
               }
             } : undefined
@@ -218,11 +256,22 @@
     if (!applyChartDefaults()) return null;
     var canvas = document.getElementById(id);
     if (!canvas) return null;
+    destroyCanvasChart(canvas);
+
     var colors = palette();
-    var opts = options || {};
-    var chartColors = opts.colors || [colors.accent, colors.success, colors.warning, colors.purple, colors.danger, colors.accentHover, colors.dim];
+    var settings = options || {};
+    var chartColors = settings.colors || [
+      colors.accent,
+      colors.success,
+      colors.warning,
+      colors.purple,
+      colors.danger,
+      colors.accentHover,
+      colors.dim
+    ];
+
     return new Chart(canvas, {
-      type: opts.pie ? 'pie' : 'doughnut',
+      type: settings.pie ? 'pie' : 'doughnut',
       data: {
         labels: labels,
         datasets: [{
@@ -236,7 +285,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: opts.pie ? undefined : '62%',
+        cutout: settings.pie ? undefined : '62%',
         plugins: {
           legend: {
             position: 'bottom',
@@ -247,6 +296,227 @@
     });
   }
 
+  function initializeDashboardCharts(root) {
+    var sales = readJSON('sales-trend-data', [], root);
+    if (sales.length) {
+      lineChart('salesTrendChart', sales.map(function (item) { return formatDate(item.period); }), [{
+        label: 'Revenue',
+        data: sales.map(function (item) { return number(item.total_revenue); })
+      }], { currency: true });
+    }
+
+    var production = readJSON('production-trend-data', [], root);
+    if (production.length) {
+      barChart('productionTrendChart', production.map(function (item) { return formatDate(item.period); }), [{
+        label: 'Orders',
+        data: production.map(function (item) { return number(item.count); })
+      }], { integer: true });
+    }
+
+    var productionStatus = readJSON('production-status-data', [], root);
+    if (productionStatus.length) {
+      doughnutChart(
+        'productionStatusChart',
+        productionStatus.map(function (item) { return item.status__name || 'No status'; }),
+        productionStatus.map(function (item) { return item.count; })
+      );
+    }
+
+    var leads = readJSON('leads-trend-data', [], root);
+    if (leads.length) {
+      lineChart('leadsTrendChart', leads.map(function (item) { return formatDate(item.period); }), [{
+        label: 'New leads',
+        data: leads.map(function (item) { return number(item.count); }),
+        color: palette().success
+      }], { integer: true });
+    }
+
+    var leadSources = readJSON('lead-source-data', [], root);
+    if (leadSources.length) {
+      doughnutChart(
+        'leadSourceChart',
+        leadSources.map(function (item) { return titleCase(item.source); }),
+        leadSources.map(function (item) { return item.count; })
+      );
+    }
+
+    var inventoryTypes = readJSON('inventory-type-data', [], root);
+    if (inventoryTypes.length) {
+      doughnutChart(
+        'inventoryTypeChart',
+        inventoryTypes.map(function (item) { return titleCase(item.item_type); }),
+        inventoryTypes.map(function (item) { return item.count; })
+      );
+    }
+  }
+
+  function initializeSalesCharts(root) {
+    var sales = readJSON('sales-over-time-data', [], root);
+    if (sales.length) {
+      lineChart('salesOverTimeChart', sales.map(function (item) { return formatDate(item.period); }), [{
+        label: 'Revenue',
+        data: sales.map(function (item) { return number(item.total_revenue); })
+      }], { currency: true });
+    }
+
+    var payments = readJSON('payments-over-time-data', [], root);
+    if (payments.length) {
+      barChart('paymentsOverTimeChart', payments.map(function (item) { return formatDate(item.period); }), [{
+        label: 'Collected',
+        data: payments.map(function (item) { return number(item.total_amount); }),
+        color: palette().success
+      }], { currency: true });
+    }
+
+    var statuses = readJSON('sales-status-data', [], root);
+    if (statuses.length) {
+      doughnutChart(
+        'salesStatusChart',
+        statuses.map(function (item) { return item.status__name || 'No status'; }),
+        statuses.map(function (item) { return item.count; })
+      );
+    }
+
+    var methods = readJSON('payment-method-data', [], root);
+    if (methods.length) {
+      barChart('paymentMethodChart', methods.map(function (item) { return titleCase(item.payment_method); }), [{
+        label: 'Collected',
+        data: methods.map(function (item) { return number(item.total_amount); }),
+        color: palette().purple
+      }], { currency: true, horizontal: true });
+    }
+  }
+
+  function initializeProductionCharts(root) {
+    var production = readJSON('production-over-time-data', [], root);
+    if (production.length) {
+      lineChart('productionOverTimeChart', production.map(function (item) { return formatDate(item.period); }), [{
+        label: 'Orders',
+        data: production.map(function (item) { return number(item.count); })
+      }], { integer: true });
+    }
+
+    var statuses = readJSON('production-status-data', [], root);
+    if (statuses.length) {
+      doughnutChart(
+        'productionStatusChart',
+        statuses.map(function (item) { return item.status__name || 'No status'; }),
+        statuses.map(function (item) { return item.count; })
+      );
+    }
+
+    var activity = readJSON('timeline-activity-data', [], root);
+    if (activity.length) {
+      barChart('timelineActivityChart', activity.map(function (item) { return item.status__name || 'No status'; }), [{
+        label: 'Updates',
+        data: activity.map(function (item) { return number(item.count); }),
+        color: palette().purple
+      }], { integer: true, horizontal: true });
+    }
+  }
+
+  function initializeSocialLeadCharts(root) {
+    var leads = readJSON('leads-over-time-data', [], root);
+    if (leads.length) {
+      lineChart('leadsOverTimeChart', leads.map(function (item) { return formatDate(item.period); }), [{
+        label: 'New leads',
+        data: leads.map(function (item) { return number(item.count); }),
+        color: palette().success
+      }], { integer: true });
+    }
+
+    var sources = readJSON('leads-source-data', [], root);
+    if (sources.length) {
+      doughnutChart(
+        'leadsSourceChart',
+        sources.map(function (item) { return titleCase(item.source); }),
+        sources.map(function (item) { return item.count; })
+      );
+    }
+
+    var statuses = readJSON('leads-status-data', [], root);
+    if (statuses.length) {
+      doughnutChart(
+        'leadsStatusChart',
+        statuses.map(function (item) { return titleCase(item.status); }),
+        statuses.map(function (item) { return item.count; }),
+        { pie: true }
+      );
+    }
+  }
+
+  function initializeInventoryCharts(root) {
+    var transactions = readJSON('transactions-over-time-data', [], root);
+    if (transactions.length) {
+      lineChart('transactionsOverTimeChart', transactions.map(function (item) { return formatDate(item.period); }), [{
+        label: 'Transactions',
+        data: transactions.map(function (item) { return number(item.count); })
+      }], { integer: true });
+    }
+
+    var valueByCategory = readJSON('inventory-value-data', [], root);
+    if (valueByCategory.length) {
+      barChart('inventoryValueChart', valueByCategory.map(function (item) {
+        return item.category__name || 'Uncategorised';
+      }), [{
+        label: 'Inventory value',
+        data: valueByCategory.map(function (item) { return number(item.total_value); }),
+        color: palette().success
+      }], { currency: true, horizontal: true });
+    }
+
+    var types = readJSON('items-type-data', [], root);
+    if (types.length) {
+      doughnutChart(
+        'itemsTypeChart',
+        types.map(function (item) { return titleCase(item.item_type); }),
+        types.map(function (item) { return item.count; })
+      );
+    }
+
+    var statuses = readJSON('items-status-data', [], root);
+    if (statuses.length) {
+      doughnutChart(
+        'itemsStatusChart',
+        statuses.map(function (item) { return titleCase(item.status); }),
+        statuses.map(function (item) { return item.count; }),
+        { pie: true }
+      );
+    }
+
+    var transactionTypes = readJSON('transaction-types-data', [], root);
+    if (transactionTypes.length) {
+      barChart('transactionTypesChart', transactionTypes.map(function (item) {
+        return titleCase(item.transaction_type);
+      }), [{
+        label: 'Transactions',
+        data: transactionTypes.map(function (item) { return number(item.count); }),
+        color: palette().purple
+      }], { integer: true });
+    }
+
+    var conditions = readJSON('items-condition-data', [], root);
+    if (conditions.length) {
+      doughnutChart(
+        'itemsConditionChart',
+        conditions.map(function (item) { return titleCase(item.condition); }),
+        conditions.map(function (item) { return item.count; })
+      );
+    }
+  }
+
+  function initializeReportCharts(root) {
+    if (!root || root.getAttribute('data-report-charts-ready') === 'true') return;
+    var kind = root.getAttribute('data-report-kind');
+
+    if (kind === 'dashboard') initializeDashboardCharts(root);
+    if (kind === 'sales-force') initializeSalesCharts(root);
+    if (kind === 'production') initializeProductionCharts(root);
+    if (kind === 'social-leads') initializeSocialLeadCharts(root);
+    if (kind === 'inventory') initializeInventoryCharts(root);
+
+    root.setAttribute('data-report-charts-ready', 'true');
+  }
 
   function setDateRangeError(form, message) {
     var errorBox = form.querySelector('[data-date-range-error]');
@@ -257,8 +527,12 @@
     errorBox.classList.toggle('is-visible', Boolean(message));
   }
 
-  function bindDateRangeForms() {
-    document.querySelectorAll('[data-date-range-form]').forEach(function (form) {
+  function bindDateRangeForms(root) {
+    var scope = root || document;
+    scope.querySelectorAll('[data-date-range-form]').forEach(function (form) {
+      if (form.getAttribute('data-report-bound') === 'true') return;
+      form.setAttribute('data-report-bound', 'true');
+
       var startInput = form.querySelector('[data-range-start]');
       var endInput = form.querySelector('[data-range-end]');
       if (!startInput || !endInput) return;
@@ -299,22 +573,179 @@
     });
   }
 
-  function bindTableSearch() {
-    document.querySelectorAll('[data-report-search]').forEach(function (input) {
-      var table = document.getElementById(input.getAttribute('data-report-search'));
+  function bindTableSearch(root) {
+    var scope = root || document;
+    scope.querySelectorAll('[data-report-search]').forEach(function (input) {
+      if (input.getAttribute('data-report-bound') === 'true') return;
+      input.setAttribute('data-report-bound', 'true');
+
+      var table = scope.querySelector('#' + input.getAttribute('data-report-search')) ||
+        document.getElementById(input.getAttribute('data-report-search'));
       if (!table) return;
+
       input.addEventListener('input', function () {
         var query = input.value.trim().toLowerCase();
         table.querySelectorAll('tbody tr').forEach(function (row) {
-          row.hidden = query && row.textContent.toLowerCase().indexOf(query) === -1;
+          row.hidden = Boolean(query) && row.textContent.toLowerCase().indexOf(query) === -1;
         });
       });
     });
   }
 
+  function normalizePath(pathname) {
+    return pathname.replace(/\/+$/, '') || '/';
+  }
+
+  function tabForPath(tabList, pathname) {
+    var targetPath = normalizePath(pathname);
+    return Array.prototype.find.call(tabList.querySelectorAll('[data-report-tab]'), function (tab) {
+      return normalizePath(new URL(tab.href, window.location.href).pathname) === targetPath;
+    }) || null;
+  }
+
+  function setActiveTab(tabList, pathname) {
+    var activeTab = tabForPath(tabList, pathname);
+    tabList.querySelectorAll('[data-report-tab]').forEach(function (tab) {
+      var isActive = tab === activeTab;
+      tab.classList.toggle('active', isActive);
+      tab.classList.remove('is-loading-target');
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      tab.setAttribute('tabindex', isActive ? '0' : '-1');
+    });
+    return activeTab;
+  }
+
+  function setTabStatus(message) {
+    var status = document.querySelector('[data-report-tab-status]');
+    if (status) status.textContent = message || '';
+  }
+
+  function updateFilterDestination(url) {
+    var form = document.querySelector('[data-date-range-form]');
+    if (form) form.setAttribute('action', url.pathname);
+    var reset = document.querySelector('[data-date-range-reset]');
+    if (reset) reset.setAttribute('href', url.pathname);
+  }
+
+  function loadReportTab(url, options) {
+    var settings = options || {};
+    var tabList = document.querySelector('[data-report-tabs]');
+    var currentPanel = document.getElementById('reportTabPanel');
+    var targetUrl = new URL(url, window.location.href);
+    var targetTab = tabList ? tabForPath(tabList, targetUrl.pathname) : null;
+
+    if (!tabList || !currentPanel || !targetTab || typeof window.fetch !== 'function') {
+      window.location.assign(targetUrl.href);
+      return Promise.resolve();
+    }
+
+    if (tabRequestController) tabRequestController.abort();
+    tabRequestController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var controller = tabRequestController;
+
+    currentPanel.classList.add('is-loading');
+    currentPanel.setAttribute('aria-busy', 'true');
+    targetTab.classList.add('is-loading-target');
+    setTabStatus('Loading ' + targetTab.querySelector('strong').textContent + '.');
+
+    return window.fetch(targetUrl.href, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Report request failed with status ' + response.status);
+        return response.text();
+      })
+      .then(function (html) {
+        if (controller && controller !== tabRequestController) return;
+
+        var parsed = new DOMParser().parseFromString(html, 'text/html');
+        var incomingPanel = parsed.getElementById('reportTabPanel');
+        if (!incomingPanel) throw new Error('The selected report did not return a tab panel.');
+
+        destroyChartsWithin(currentPanel);
+        var replacement = document.importNode(incomingPanel, true);
+        currentPanel.replaceWith(replacement);
+
+        setActiveTab(tabList, targetUrl.pathname);
+        updateFilterDestination(targetUrl);
+        bindTableSearch(replacement);
+        initializeReportCharts(replacement);
+
+        if (typeof window.feather !== 'undefined') window.feather.replace();
+        if (settings.updateHistory !== false) {
+          window.history.pushState({ reportTab: true }, '', targetUrl.href);
+        }
+
+        setTabStatus(targetTab.querySelector('strong').textContent + ' loaded.');
+        window.setTimeout(function () { setTabStatus(''); }, 1200);
+      })
+      .catch(function (error) {
+        if (error && error.name === 'AbortError') return;
+        console.error('ReportsUI: tab loading failed.', error);
+        window.location.assign(targetUrl.href);
+      })
+      .finally(function () {
+        if (controller && controller !== tabRequestController) return;
+        var panel = document.getElementById('reportTabPanel');
+        if (panel) {
+          panel.classList.remove('is-loading');
+          panel.removeAttribute('aria-busy');
+        }
+        tabList.querySelectorAll('[data-report-tab]').forEach(function (tab) {
+          tab.classList.remove('is-loading-target');
+        });
+      });
+  }
+
+  function bindReportTabs() {
+    var tabList = document.querySelector('[data-report-tabs]');
+    if (!tabList || tabList.getAttribute('data-report-bound') === 'true') return;
+    tabList.setAttribute('data-report-bound', 'true');
+
+    tabList.addEventListener('click', function (event) {
+      var tab = event.target.closest('[data-report-tab]');
+      if (!tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (tab.classList.contains('active')) return;
+      loadReportTab(tab.href);
+    });
+
+    tabList.addEventListener('keydown', function (event) {
+      var current = event.target.closest('[data-report-tab]');
+      if (!current) return;
+      var tabs = Array.prototype.slice.call(tabList.querySelectorAll('[data-report-tab]'));
+      var index = tabs.indexOf(current);
+      var nextIndex = null;
+
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') nextIndex = 0;
+      if (event.key === 'End') nextIndex = tabs.length - 1;
+      if (nextIndex === null) return;
+
+      event.preventDefault();
+      tabs[nextIndex].focus();
+      tabs[nextIndex].click();
+    });
+
+    window.addEventListener('popstate', function () {
+      var activeTab = tabForPath(tabList, window.location.pathname);
+      if (activeTab) {
+        loadReportTab(window.location.href, { updateHistory: false });
+      } else {
+        window.location.reload();
+      }
+    });
+  }
+
   function init() {
-    bindDateRangeForms();
-    bindTableSearch();
+    bindDateRangeForms(document);
+    bindTableSearch(document);
+    bindReportTabs();
+    document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
     if (typeof window.feather !== 'undefined') window.feather.replace();
   }
 
@@ -330,7 +761,9 @@
     rgba: rgba,
     lineChart: lineChart,
     barChart: barChart,
-    doughnutChart: doughnutChart
+    doughnutChart: doughnutChart,
+    initializeReportCharts: initializeReportCharts,
+    loadReportTab: loadReportTab
   };
 
   if (document.readyState === 'loading') {

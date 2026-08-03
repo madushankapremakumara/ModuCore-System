@@ -1,18 +1,31 @@
 {% extends "base.html" %}
 {% load static %}
 {% load moducore_tags %}
-{% block title %}Social Leads Report{% endblock %}
-{% block page_title %}Social Leads Report{% endblock %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<div class="reports-shell">
-  <div class="report-toolbar">
-    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+<div class="reports-shell reports-details-page">
+  <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
+    <div class="report-date-filter-card-header">
+      <i data-feather="filter" aria-hidden="true"></i>
+      <span id="report-date-filter-title">Filter Every Report Section</span>
+    </div>
     {% include "modules/reports/_date_range_filter.html" %}
-  </div>
+  </section>
 
+  {% include "modules/reports/_details_tabs.html" with active_report="social_leads" %}
+
+  <section
+    id="reportTabPanel"
+    class="report-tab-panel"
+    data-report-kind="social-leads"
+    role="tabpanel"
+    aria-labelledby="report-tab-social-leads"
+    tabindex="0"
+  >
   <section class="report-hero" aria-labelledby="leads-report-title">
     <div class="report-hero-copy">
       <span class="report-hero-icon"><i data-feather="user-plus"></i></span>
@@ -20,14 +33,6 @@
     </div>
     <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
   </section>
-
-  <nav class="report-quick-nav" aria-label="Report navigation">
-    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link"><i data-feather="briefcase"></i><span>Sales Force</span></a>
-    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link"><i data-feather="settings"></i><span>Production</span></a>
-    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="user-plus"></i><span>Social Leads</span></a>
-    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
-  </nav>
-
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -102,29 +107,15 @@
 
   <div class="report-note"><i data-feather="info"></i><span>All lead charts, funnel stages, user statistics, and totals use leads created from {{ date_range_label }} (inclusive). Converted leads remain included in preceding eligible stages.</span></div>
   <noscript><div class="report-noscript">JavaScript is required to display charts. Funnel and user performance data remain available.</div></noscript>
-</div>
 
-{{ leads_over_time|json_script:"leads-over-time-data" }}
+    {{ leads_over_time|json_script:"leads-over-time-data" }}
 {{ leads_by_source|json_script:"leads-source-data" }}
 {{ leads_by_status|json_script:"leads-status-data" }}
+  </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="{% static 'js/reports.js' %}"></script>
-<script>
-(function () {
-  'use strict';
-  var leads = ReportsUI.readJSON('leads-over-time-data');
-  if (leads.length) ReportsUI.lineChart('leadsOverTimeChart', leads.map(function (d) { return ReportsUI.formatDate(d.period); }), [
-    { label: 'New leads', data: leads.map(function (d) { return ReportsUI.number(d.count); }), color: ReportsUI.palette().success }
-  ], { integer: true });
-
-  var sources = ReportsUI.readJSON('leads-source-data');
-  if (sources.length) ReportsUI.doughnutChart('leadsSourceChart', sources.map(function (d) { return ReportsUI.titleCase(d.source); }), sources.map(function (d) { return d.count; }));
-
-  var statuses = ReportsUI.readJSON('leads-status-data');
-  if (statuses.length) ReportsUI.doughnutChart('leadsStatusChart', statuses.map(function (d) { return ReportsUI.titleCase(d.status); }), statuses.map(function (d) { return d.count; }), { pie: true });
-})();
-</script>
 {% endblock %}

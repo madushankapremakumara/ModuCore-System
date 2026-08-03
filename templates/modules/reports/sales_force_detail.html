@@ -1,18 +1,31 @@
 {% extends "base.html" %}
 {% load static %}
 {% load moducore_tags %}
-{% block title %}Sales Force Report{% endblock %}
-{% block page_title %}Sales Force Report{% endblock %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<div class="reports-shell">
-  <div class="report-toolbar">
-    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+<div class="reports-shell reports-details-page">
+  <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
+    <div class="report-date-filter-card-header">
+      <i data-feather="filter" aria-hidden="true"></i>
+      <span id="report-date-filter-title">Filter Every Report Section</span>
+    </div>
     {% include "modules/reports/_date_range_filter.html" %}
-  </div>
+  </section>
 
+  {% include "modules/reports/_details_tabs.html" with active_report="sales_force" %}
+
+  <section
+    id="reportTabPanel"
+    class="report-tab-panel"
+    data-report-kind="sales-force"
+    role="tabpanel"
+    aria-labelledby="report-tab-sales-force"
+    tabindex="0"
+  >
   <section class="report-hero" aria-labelledby="sales-report-title">
     <div class="report-hero-copy">
       <span class="report-hero-icon"><i data-feather="briefcase"></i></span>
@@ -20,14 +33,6 @@
     </div>
     <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
   </section>
-
-  <nav class="report-quick-nav" aria-label="Report navigation">
-    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="briefcase"></i><span>Sales Force</span></a>
-    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link"><i data-feather="settings"></i><span>Production</span></a>
-    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
-    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
-  </nav>
-
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -98,37 +103,16 @@
 
   <div class="report-note"><i data-feather="info"></i><span>Sales, customer, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
   <noscript><div class="report-noscript">JavaScript is required to display charts. The customer table remains available.</div></noscript>
-</div>
 
-{{ sales_over_time|json_script:"sales-over-time-data" }}
+    {{ sales_over_time|json_script:"sales-over-time-data" }}
 {{ payments_over_time|json_script:"payments-over-time-data" }}
 {{ sales_by_status|json_script:"sales-status-data" }}
 {{ payments_by_method|json_script:"payment-method-data" }}
+  </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="{% static 'js/reports.js' %}"></script>
-<script>
-(function () {
-  'use strict';
-  var sales = ReportsUI.readJSON('sales-over-time-data');
-  if (sales.length) ReportsUI.lineChart('salesOverTimeChart', sales.map(function (d) { return ReportsUI.formatDate(d.period); }), [
-    { label: 'Revenue', data: sales.map(function (d) { return ReportsUI.number(d.total_revenue); }) }
-  ], { currency: true });
-
-  var payments = ReportsUI.readJSON('payments-over-time-data');
-  if (payments.length) ReportsUI.barChart('paymentsOverTimeChart', payments.map(function (d) { return ReportsUI.formatDate(d.period); }), [
-    { label: 'Collected', data: payments.map(function (d) { return ReportsUI.number(d.total_amount); }), color: ReportsUI.palette().success }
-  ], { currency: true });
-
-  var statuses = ReportsUI.readJSON('sales-status-data');
-  if (statuses.length) ReportsUI.doughnutChart('salesStatusChart', statuses.map(function (d) { return d.status__name || 'No status'; }), statuses.map(function (d) { return d.count; }));
-
-  var methods = ReportsUI.readJSON('payment-method-data');
-  if (methods.length) ReportsUI.barChart('paymentMethodChart', methods.map(function (d) { return ReportsUI.titleCase(d.payment_method); }), [
-    { label: 'Collected', data: methods.map(function (d) { return ReportsUI.number(d.total_amount); }), color: ReportsUI.palette().purple }
-  ], { currency: true, horizontal: true });
-})();
-</script>
 {% endblock %}

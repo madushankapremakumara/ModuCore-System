@@ -28,7 +28,7 @@
     {% if sidebar_modules %}
     <div class="nav-section-label">Modules</div>
     {% for mod in sidebar_modules %}
-    <a href="/m/{{ mod.slug }}/"
+    <a href="{% if mod.slug == 'reports' %}{% url 'reports_sales_force' %}{% else %}/m/{{ mod.slug }}/{% endif %}"
        class="nav-item {% if request.path|slice:':3' == '/m/' and mod.slug in request.path %}active{% endif %}">
       <i data-feather="{{ mod.icon }}"></i><span>{{ mod.name }}</span>
     </a>

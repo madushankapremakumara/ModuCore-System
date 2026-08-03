@@ -1,18 +1,31 @@
 {% extends "base.html" %}
 {% load static %}
 {% load moducore_tags %}
-{% block title %}Inventory Report{% endblock %}
-{% block page_title %}Inventory Report{% endblock %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<div class="reports-shell">
-  <div class="report-toolbar">
-    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+<div class="reports-shell reports-details-page">
+  <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
+    <div class="report-date-filter-card-header">
+      <i data-feather="filter" aria-hidden="true"></i>
+      <span id="report-date-filter-title">Filter Every Report Section</span>
+    </div>
     {% include "modules/reports/_date_range_filter.html" %}
-  </div>
+  </section>
 
+  {% include "modules/reports/_details_tabs.html" with active_report="inventory" %}
+
+  <section
+    id="reportTabPanel"
+    class="report-tab-panel"
+    data-report-kind="inventory"
+    role="tabpanel"
+    aria-labelledby="report-tab-inventory"
+    tabindex="0"
+  >
   <section class="report-hero" aria-labelledby="inventory-report-title">
     <div class="report-hero-copy">
       <span class="report-hero-icon"><i data-feather="package"></i></span>
@@ -20,14 +33,6 @@
     </div>
     <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
   </section>
-
-  <nav class="report-quick-nav" aria-label="Report navigation">
-    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link"><i data-feather="briefcase"></i><span>Sales Force</span></a>
-    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link"><i data-feather="settings"></i><span>Production</span></a>
-    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
-    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="package"></i><span>Inventory</span></a>
-  </nav>
-
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -154,45 +159,18 @@
 
   <div class="report-note"><i data-feather="info"></i><span>Transaction analytics use movements recorded from {{ date_range_label }}. Item composition, value, condition, and low-stock sections use items registered in that range; active checkouts use checkout dates in that range.</span></div>
   <noscript><div class="report-noscript">JavaScript is required to display charts. Inventory tables remain available.</div></noscript>
-</div>
 
-{{ transactions_over_time|json_script:"transactions-over-time-data" }}
+    {{ transactions_over_time|json_script:"transactions-over-time-data" }}
 {{ inventory_value_by_category|json_script:"inventory-value-data" }}
 {{ items_by_type|json_script:"items-type-data" }}
 {{ items_by_status|json_script:"items-status-data" }}
 {{ transactions_by_type|json_script:"transaction-types-data" }}
 {{ items_by_condition|json_script:"items-condition-data" }}
+  </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="{% static 'js/reports.js' %}"></script>
-<script>
-(function () {
-  'use strict';
-  var transactions = ReportsUI.readJSON('transactions-over-time-data');
-  if (transactions.length) ReportsUI.lineChart('transactionsOverTimeChart', transactions.map(function (d) { return ReportsUI.formatDate(d.period); }), [
-    { label: 'Transactions', data: transactions.map(function (d) { return ReportsUI.number(d.count); }) }
-  ], { integer: true });
-
-  var valueByCategory = ReportsUI.readJSON('inventory-value-data');
-  if (valueByCategory.length) ReportsUI.barChart('inventoryValueChart', valueByCategory.map(function (d) { return d.category__name || 'Uncategorised'; }), [
-    { label: 'Inventory value', data: valueByCategory.map(function (d) { return ReportsUI.number(d.total_value); }), color: ReportsUI.palette().success }
-  ], { currency: true, horizontal: true });
-
-  var types = ReportsUI.readJSON('items-type-data');
-  if (types.length) ReportsUI.doughnutChart('itemsTypeChart', types.map(function (d) { return ReportsUI.titleCase(d.item_type); }), types.map(function (d) { return d.count; }));
-
-  var statuses = ReportsUI.readJSON('items-status-data');
-  if (statuses.length) ReportsUI.doughnutChart('itemsStatusChart', statuses.map(function (d) { return ReportsUI.titleCase(d.status); }), statuses.map(function (d) { return d.count; }), { pie: true });
-
-  var transactionTypes = ReportsUI.readJSON('transaction-types-data');
-  if (transactionTypes.length) ReportsUI.barChart('transactionTypesChart', transactionTypes.map(function (d) { return ReportsUI.titleCase(d.transaction_type); }), [
-    { label: 'Transactions', data: transactionTypes.map(function (d) { return ReportsUI.number(d.count); }), color: ReportsUI.palette().purple }
-  ], { integer: true });
-
-  var conditions = ReportsUI.readJSON('items-condition-data');
-  if (conditions.length) ReportsUI.doughnutChart('itemsConditionChart', conditions.map(function (d) { return ReportsUI.titleCase(d.condition); }), conditions.map(function (d) { return d.count; }));
-})();
-</script>
 {% endblock %}
