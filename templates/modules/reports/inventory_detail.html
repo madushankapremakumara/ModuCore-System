@@ -110,16 +110,16 @@
     </article>
 
     <article class="report-card">
-      <div class="report-card-header"><div class="report-card-title"><i data-feather="refresh-cw"></i><h4>Transaction types</h4></div><span class="report-card-kicker">Selected period</span></div>
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="tool"></i><h4>Condition profile</h4></div><span class="report-card-kicker">Items registered in range</span></div>
       <div class="report-card-body">
-        {% if transactions_by_type %}<div class="report-chart"><canvas id="transactionTypesChart" aria-label="Inventory transaction types chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="refresh-cw"></i><strong>No transaction type data</strong><span>Usage, restock, and adjustment activity will appear here.</span></div>{% endif %}
+        {% if items_by_condition %}<div class="report-chart"><canvas id="itemsConditionChart" aria-label="Inventory condition profile chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="tool"></i><strong>No condition data</strong><span>Item condition distribution will appear here.</span></div>{% endif %}
       </div>
     </article>
 
     <article class="report-card">
-      <div class="report-card-header"><div class="report-card-title"><i data-feather="tool"></i><h4>Condition profile</h4></div><span class="report-card-kicker">Items registered in range</span></div>
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="refresh-cw"></i><h4>Transaction types</h4></div><span class="report-card-kicker">Selected period</span></div>
       <div class="report-card-body">
-        {% if items_by_condition %}<div class="report-chart"><canvas id="itemsConditionChart" aria-label="Inventory condition profile chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="tool"></i><strong>No condition data</strong><span>Item condition distribution will appear here.</span></div>{% endif %}
+        {% if transactions_by_type %}<div class="report-chart"><canvas id="transactionTypesChart" aria-label="Inventory transaction types chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="refresh-cw"></i><strong>No transaction type data</strong><span>Usage, restock, and adjustment activity will appear here.</span></div>{% endif %}
       </div>
     </article>
 
