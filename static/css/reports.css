@@ -446,6 +446,21 @@
   .report-funnel-row { grid-template-columns: 76px minmax(80px, 1fr) 45px; }
 }
 
+/* Keep the Date Range label aligned to the same tab grid used above. */
+.report-toolbar-filter-only {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  justify-content: initial;
+  gap: 10px;
+  width: 100%;
+}
+
+.report-toolbar-filter-only .report-date-range-form {
+  grid-column: 2 / -1;
+  width: 100%;
+}
+
 /* Custom date range filter */
 .report-date-range-form {
   display: grid;
@@ -528,14 +543,38 @@
 .report-filter-error svg { width: 14px; height: 14px; flex-shrink: 0; }
 
 .report-range-summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 45.2px;
+  min-width: 0;
+  padding: 12px 14px;
   color: var(--text-muted);
-  font-size: 11px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
 }
 
-.report-range-summary svg { width: 13px; height: 13px; }
+.report-range-summary svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1050px) {
+  .report-toolbar-filter-only {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-toolbar-filter-only .report-date-range-form {
+    grid-column: 1 / -1;
+  }
+}
 
 @media (max-width: 900px) {
   .report-date-range-form {
@@ -546,7 +585,166 @@
 }
 
 @media (max-width: 560px) {
+  .report-toolbar-filter-only {
+    grid-template-columns: 1fr;
+  }
+
+  .report-toolbar-filter-only .report-date-range-form {
+    grid-column: auto;
+  }
+
   .report-date-range-form { grid-template-columns: 1fr; }
   .report-date-actions { grid-column: auto; width: 100%; }
   .report-date-actions .btn { flex: 1; }
+}
+
+/* Reports dashboard: combine the filter title and existing controls in one card. */
+.report-date-filter-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.report-date-filter-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.report-date-filter-card-header svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.report-date-filter-card .report-date-range-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 900px) {
+  .report-date-filter-card .report-date-range-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-date-filter-card .report-date-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .report-date-filter-card {
+    padding: 12px;
+  }
+
+  .report-date-filter-card .report-date-range-form {
+    grid-template-columns: 1fr;
+  }
+
+  .report-date-filter-card .report-date-actions {
+    grid-column: auto;
+    justify-content: stretch;
+    width: 100%;
+  }
+}
+
+/* Reports detail tabs — reuse the existing report navigation appearance. */
+.report-category-tabs-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.report-quick-link strong {
+  color: inherit;
+  font: inherit;
+}
+
+.report-quick-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.report-quick-link.is-loading-target {
+  color: var(--accent-h);
+  border-color: rgba(79, 142, 247, 0.35);
+}
+
+.report-tab-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.report-tab-panel {
+  position: relative;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: report-panel-enter .2s ease-out;
+}
+
+.report-tab-panel:focus {
+  outline: none;
+}
+
+.report-tab-panel.is-loading {
+  pointer-events: none;
+}
+
+.report-tab-panel.is-loading::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 20;
+  background: rgba(10, 13, 20, 0.64);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(1px);
+}
+
+.report-tab-panel.is-loading::after {
+  content: "";
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 21;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border: 3px solid rgba(79, 142, 247, 0.22);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: report-tab-spin .7s linear infinite;
+}
+
+@keyframes report-tab-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes report-panel-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }

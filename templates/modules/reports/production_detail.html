@@ -1,18 +1,31 @@
 {% extends "base.html" %}
 {% load static %}
 {% load moducore_tags %}
-{% block title %}Production Report{% endblock %}
-{% block page_title %}Production Report{% endblock %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
-<div class="reports-shell">
-  <div class="report-toolbar">
-    <a href="{% url 'reports_index' %}?{{ date_query }}" class="report-back-link"><i data-feather="arrow-left"></i> Back to reports</a>
+<div class="reports-shell reports-details-page">
+  <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
+    <div class="report-date-filter-card-header">
+      <i data-feather="filter" aria-hidden="true"></i>
+      <span id="report-date-filter-title">Filter Every Report Section</span>
+    </div>
     {% include "modules/reports/_date_range_filter.html" %}
-  </div>
+  </section>
 
+  {% include "modules/reports/_details_tabs.html" with active_report="production" %}
+
+  <section
+    id="reportTabPanel"
+    class="report-tab-panel"
+    data-report-kind="production"
+    role="tabpanel"
+    aria-labelledby="report-tab-production"
+    tabindex="0"
+  >
   <section class="report-hero" aria-labelledby="production-report-title">
     <div class="report-hero-copy">
       <span class="report-hero-icon"><i data-feather="settings"></i></span>
@@ -20,14 +33,6 @@
     </div>
     <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
   </section>
-
-  <nav class="report-quick-nav" aria-label="Report navigation">
-    <a href="{% url 'reports_sales_force' %}?{{ date_query }}" class="report-quick-link"><i data-feather="briefcase"></i><span>Sales Force</span></a>
-    <a href="{% url 'reports_production' %}?{{ date_query }}" class="report-quick-link active"><i data-feather="settings"></i><span>Production</span></a>
-    <a href="{% url 'reports_social_leads' %}?{{ date_query }}" class="report-quick-link"><i data-feather="user-plus"></i><span>Social Leads</span></a>
-    <a href="{% url 'reports_inventory' %}?{{ date_query }}" class="report-quick-link"><i data-feather="package"></i><span>Inventory</span></a>
-  </nav>
-
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -90,31 +95,15 @@
 
   <div class="report-note"><i data-feather="info"></i><span>Order status, trend, workflow activity, and recent entries are limited to records dated {{ date_range_label }} (inclusive).</span></div>
   <noscript><div class="report-noscript">JavaScript is required to display charts. The recent activity table remains available.</div></noscript>
-</div>
 
-{{ prod_over_time|json_script:"production-over-time-data" }}
+    {{ prod_over_time|json_script:"production-over-time-data" }}
 {{ prod_by_status|json_script:"production-status-data" }}
 {{ timeline_activity|json_script:"timeline-activity-data" }}
+  </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="{% static 'js/reports.js' %}"></script>
-<script>
-(function () {
-  'use strict';
-  var production = ReportsUI.readJSON('production-over-time-data');
-  if (production.length) ReportsUI.lineChart('productionOverTimeChart', production.map(function (d) { return ReportsUI.formatDate(d.period); }), [
-    { label: 'Orders', data: production.map(function (d) { return ReportsUI.number(d.count); }) }
-  ], { integer: true });
-
-  var statuses = ReportsUI.readJSON('production-status-data');
-  if (statuses.length) ReportsUI.doughnutChart('productionStatusChart', statuses.map(function (d) { return d.status__name || 'No status'; }), statuses.map(function (d) { return d.count; }));
-
-  var activity = ReportsUI.readJSON('timeline-activity-data');
-  if (activity.length) ReportsUI.barChart('timelineActivityChart', activity.map(function (d) { return d.status__name || 'No status'; }), [
-    { label: 'Updates', data: activity.map(function (d) { return ReportsUI.number(d.count); }), color: ReportsUI.palette().purple }
-  ], { integer: true, horizontal: true });
-})();
-</script>
 {% endblock %}

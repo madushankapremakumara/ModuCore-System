@@ -1,0 +1,57 @@
+<div class="report-category-tabs-wrap">
+  <nav class="report-quick-nav report-category-tabs" data-report-tabs role="tablist" aria-label="Report categories">
+    <a
+      id="report-tab-sales-force"
+      href="{% url 'reports_sales_force' %}?{{ date_query }}"
+      class="report-quick-link{% if active_report == 'sales_force' %} active{% endif %}"
+      data-report-tab
+      role="tab"
+      aria-controls="reportTabPanel"
+      aria-selected="{% if active_report == 'sales_force' %}true{% else %}false{% endif %}"
+      {% if active_report == 'sales_force' %}tabindex="0"{% else %}tabindex="-1"{% endif %}
+    >
+      <i data-feather="briefcase" aria-hidden="true"></i>
+      <span><strong>Sales Force Reports</strong></span>
+    </a>
+    <a
+      id="report-tab-production"
+      href="{% url 'reports_production' %}?{{ date_query }}"
+      class="report-quick-link{% if active_report == 'production' %} active{% endif %}"
+      data-report-tab
+      role="tab"
+      aria-controls="reportTabPanel"
+      aria-selected="{% if active_report == 'production' %}true{% else %}false{% endif %}"
+      {% if active_report == 'production' %}tabindex="0"{% else %}tabindex="-1"{% endif %}
+    >
+      <i data-feather="settings" aria-hidden="true"></i>
+      <span><strong>Production Reports</strong></span>
+    </a>
+    <a
+      id="report-tab-social-leads"
+      href="{% url 'reports_social_leads' %}?{{ date_query }}"
+      class="report-quick-link{% if active_report == 'social_leads' %} active{% endif %}"
+      data-report-tab
+      role="tab"
+      aria-controls="reportTabPanel"
+      aria-selected="{% if active_report == 'social_leads' %}true{% else %}false{% endif %}"
+      {% if active_report == 'social_leads' %}tabindex="0"{% else %}tabindex="-1"{% endif %}
+    >
+      <i data-feather="user-plus" aria-hidden="true"></i>
+      <span><strong>Social Leads Reports</strong></span>
+    </a>
+    <a
+      id="report-tab-inventory"
+      href="{% url 'reports_inventory' %}?{{ date_query }}"
+      class="report-quick-link{% if active_report == 'inventory' %} active{% endif %}"
+      data-report-tab
+      role="tab"
+      aria-controls="reportTabPanel"
+      aria-selected="{% if active_report == 'inventory' %}true{% else %}false{% endif %}"
+      {% if active_report == 'inventory' %}tabindex="0"{% else %}tabindex="-1"{% endif %}
+    >
+      <i data-feather="package" aria-hidden="true"></i>
+      <span><strong>Inventory Reports</strong></span>
+    </a>
+  </nav>
+  <div class="report-tab-status" data-report-tab-status aria-live="polite" aria-atomic="true"></div>
+</div>
