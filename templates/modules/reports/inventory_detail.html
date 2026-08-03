@@ -86,10 +86,26 @@
       </div>
     </article>
 
-    <article class="report-card">
-      <div class="report-card-header"><div class="report-card-title"><i data-feather="refresh-cw"></i><h4>Transaction types</h4></div><span class="report-card-kicker">Selected period</span></div>
-      <div class="report-card-body">
-        {% if transactions_by_type %}<div class="report-chart"><canvas id="transactionTypesChart" aria-label="Inventory transaction types chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="refresh-cw"></i><strong>No transaction type data</strong><span>Usage, restock, and adjustment activity will appear here.</span></div>{% endif %}
+    <article class="report-card span-full">
+      <div class="report-card-header">
+        <div class="report-card-title"><i data-feather="trending-down"></i><h4>Item usage (Consumables)</h4></div>
+        <span class="report-card-kicker">Usage in selected period</span>
+        {% if item_usage_data %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search items" data-report-search="itemUsageTable" aria-label="Search item usage"></div>{% endif %}
+      </div>
+      <div class="report-card-body p0">
+        {% if item_usage_data %}
+        <div class="report-table-wrap"><table id="itemUsageTable" class="table report-table"><thead><tr><th>Item</th><th>Category</th><th class="numeric">Initial Qty</th><th class="numeric">Used</th><th class="numeric">Remaining</th></tr></thead><tbody>
+          {% for item in item_usage_data %}
+          <tr>
+            <td><span class="primary-cell">{{ item.item_id }}</span><span class="secondary-cell">{{ item.name|truncatechars:50 }}</span></td>
+            <td>{{ item.category_name }}</td>
+            <td class="numeric">{{ item.initial_quantity }}</td>
+            <td class="numeric" style="color:var(--danger);">{{ item.used_quantity }}</td>
+            <td class="numeric" style="color:var(--success);">{{ item.remaining_quantity }}</td>
+          </tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="package"></i><strong>No consumable usage data</strong><span>Usage records for consumable items will appear here.</span></div>{% endif %}
       </div>
     </article>
 
@@ -97,6 +113,13 @@
       <div class="report-card-header"><div class="report-card-title"><i data-feather="tool"></i><h4>Condition profile</h4></div><span class="report-card-kicker">Items registered in range</span></div>
       <div class="report-card-body">
         {% if items_by_condition %}<div class="report-chart"><canvas id="itemsConditionChart" aria-label="Inventory condition profile chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="tool"></i><strong>No condition data</strong><span>Item condition distribution will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="refresh-cw"></i><h4>Transaction types</h4></div><span class="report-card-kicker">Selected period</span></div>
+      <div class="report-card-body">
+        {% if transactions_by_type %}<div class="report-chart"><canvas id="transactionTypesChart" aria-label="Inventory transaction types chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="refresh-cw"></i><strong>No transaction type data</strong><span>Usage, restock, and adjustment activity will appear here.</span></div>{% endif %}
       </div>
     </article>
 
@@ -166,6 +189,7 @@
 {{ items_by_status|json_script:"items-status-data" }}
 {{ transactions_by_type|json_script:"transaction-types-data" }}
 {{ items_by_condition|json_script:"items-condition-data" }}
+{{ item_usage_data|json_script:"item-usage-data" }}
   </section>
 </div>
 {% endblock %}

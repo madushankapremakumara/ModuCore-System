@@ -86,23 +86,31 @@
       </div>
     </article>
 
-    <article class="report-card">
+    <article class="report-card span-full">
       <div class="report-card-header">
-        <div class="report-card-title"><i data-feather="users"></i><h4>Top customers</h4></div>
-        {% if sales_by_customer %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search customers" data-report-search="salesCustomersTable" aria-label="Search customers"></div>{% endif %}
+        <div class="report-card-title"><i data-feather="shopping-cart"></i><h4>Sales Orders</h4></div>
+        {% if sales_orders %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search orders" data-report-search="salesOrdersTable" aria-label="Search sales orders"></div>{% endif %}
       </div>
       <div class="report-card-body p0">
-        {% if sales_by_customer %}
-        <div class="report-table-wrap"><table id="salesCustomersTable" class="table report-table"><thead><tr><th>Customer</th><th class="numeric">Sales</th><th class="numeric">Revenue</th></tr></thead><tbody>
-          {% for customer in sales_by_customer %}<tr><td class="primary-cell">{{ customer.customer__name }}</td><td class="numeric">{{ customer.count }}</td><td class="numeric">LKR {{ customer.total_revenue|floatformat:0 }}</td></tr>{% endfor %}
+        {% if sales_orders %}
+        <div class="report-table-wrap"><table id="salesOrdersTable" class="table report-table"><thead><tr><th>Order Ref</th><th>Customer</th><th>Status</th><th class="numeric">Amount</th><th>Date</th></tr></thead><tbody>
+          {% for order in sales_orders %}
+          <tr>
+            <td><span class="primary-cell">{{ order.sale_ref|default:"#"|add:order.id }}</span><span class="secondary-cell">{{ order.name|truncatechars:40 }}</span></td>
+            <td>{{ order.customer.name|default:"—" }}</td>
+            <td><span class="badge badge-blue">{{ order.status.name|default:"No status" }}</span></td>
+            <td class="numeric">LKR {{ order.total_amount|floatformat:0 }}</td>
+            <td>{{ order.created_at|date:"M d, Y" }}</td>
+          </tr>
+          {% endfor %}
         </tbody></table></div>
-        {% else %}<div class="report-empty"><i data-feather="users"></i><strong>No customer data</strong><span>Customer contribution will appear when sales are assigned.</span></div>{% endif %}
+        {% else %}<div class="report-empty"><i data-feather="shopping-cart"></i><strong>No sales orders</strong><span>Sales orders will appear here.</span></div>{% endif %}
       </div>
     </article>
   </div>
 
-  <div class="report-note"><i data-feather="info"></i><span>Sales, customer, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
-  <noscript><div class="report-noscript">JavaScript is required to display charts. The customer table remains available.</div></noscript>
+  <div class="report-note"><i data-feather="info"></i><span>Sales, orders, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
+  <noscript><div class="report-noscript">JavaScript is required to display charts. The sales orders table remains available.</div></noscript>
 
     {{ sales_over_time|json_script:"sales-over-time-data" }}
 {{ payments_over_time|json_script:"payments-over-time-data" }}
