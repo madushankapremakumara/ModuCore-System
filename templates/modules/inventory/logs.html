@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load moducore_tags %}
-{% block title %}Stock Transactions{% endblock %}
-{% block page_title %}Consumable Transactions{% endblock %}
+{% block title %}Logs{% endblock %}
+{% block page_title %}Inventory Logs{% endblock %}
 
 {% block topbar_actions %}
   {% if permissions|has_perm:"inventory.edit" %}
@@ -359,6 +359,20 @@
 .btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
 .btn-pd-secondary:hover { background: #eef2f7; }
 .btn-pd-sm { padding: 3px 8px; font-size: 10px; }
+.btn-pd-success { background: var(--pd-green); color: #fff; }
+.btn-pd-success:hover { background: #15803d; color: #fff; }
+.btn-pd-warning { background: var(--pd-orange); color: #fff; }
+.btn-pd-warning:hover { background: #b45309; color: #fff; }
+
+/* ===== USAGE CALCULATION ROW (Update Modal) ===== */
+.inv-calc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.inv-calc-row .form-group {
+  margin-bottom: 0;
+}
 
 .inv-footer-count {
   padding: 10px 16px;
@@ -546,6 +560,10 @@ textarea.form-control { resize: vertical; }
   }
   .inv-page-header h2 { font-size: 16px; }
   .inv-page-header p { font-size: 10px; }
+  .inv-calc-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -620,17 +638,20 @@ textarea.form-control { resize: vertical; }
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
     </a>
+    <a href="{% url 'inv_logs' %}" class="active">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
     <a href="{% url 'inv_checkouts' %}">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
-    <a href="{% url 'inv_transactions' %}" class="active">
-      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    <a href="{% url 'inv_location_history' %}">
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
     </a>
   </div>
 
   <div class="inv-page-header">
     <div>
-      <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Transactions</h2>
+      <h2><i data-feather="activity" style="width:18px;height:18px;"></i> Consumable Logs</h2>
       <p><b>Track stock movements for consumable items</b></p>
     </div>
     <div class="inv-header-acts">
@@ -643,26 +664,26 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-status-tabs">
-    <a href="{% url 'inv_transactions' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
       All ({{ total_tx_count|default:transactions|length }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
       Usage ({{ usage_count|default:0 }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=restock" class="inv-status-tab inv-status-tab-restock {% if type_filter == 'restock' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=restock" class="inv-status-tab inv-status-tab-restock {% if type_filter == 'restock' %}active{% endif %}">
       Restock ({{ restock_count|default:0 }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=adjustment" class="inv-status-tab inv-status-tab-adjustment {% if type_filter == 'adjustment' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=adjustment" class="inv-status-tab inv-status-tab-adjustment {% if type_filter == 'adjustment' %}active{% endif %}">
       Adjustment ({{ adjustment_count|default:0 }})
     </a>
-    <a href="{% url 'inv_transactions' %}?type=initial" class="inv-status-tab inv-status-tab-initial {% if type_filter == 'initial' %}active{% endif %}">
+    <a href="{% url 'inv_logs' %}?type=initial" class="inv-status-tab inv-status-tab-initial {% if type_filter == 'initial' %}active{% endif %}">
       Initial ({{ initial_count|default:0 }})
     </a>
   </div>
 
   <div class="inv-filter-card">
     <div class="inv-filter-body">
-      <form method="GET" action="{% url 'inv_transactions' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+      <form method="GET" action="{% url 'inv_logs' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
         <div class="form-group">
           <label>Item</label>
           <select name="item" class="form-control">
@@ -686,7 +707,7 @@ textarea.form-control { resize: vertical; }
         </div>
         <div class="filter-actions">
           <button type="submit" class="btn-pd btn-pd-primary" style="height:34px">Filter</button>
-          <a href="{% url 'inv_transactions' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
+          <a href="{% url 'inv_logs' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
         </div>
       </form>
     </div>
@@ -747,10 +768,11 @@ textarea.form-control { resize: vertical; }
                 <a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm">
                   <i data-feather="eye" style="width:12px;height:12px"></i> View
                 </a>
-                <!-- UPDATE - Same Tab (No target="_blank") -->
-                <a href="/admin/inventory/transaction/{{ tx.id }}/change/" class="btn-pd btn-pd-primary btn-pd-sm">
-                  <i data-feather="edit-2" style="width:12px;height:12px"></i> Update
-                </a>
+                <!-- UPDATE - Opens Update Item modal in this tab (was broken /admin link before) -->
+                <button onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_date|default:'' }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.notes|escapejs }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" 
+                        class="btn-pd btn-pd-success btn-pd-sm">
+                  <i data-feather="refresh-cw" style="width:12px;height:12px"></i> Update
+                </button>
               </td>
             </tr>
             {% endfor %}
@@ -827,7 +849,244 @@ textarea.form-control { resize: vertical; }
   </div>
 </div>
 
+<!-- ============================================================ -->
+<!-- ===== UPDATE MODAL (Item Stock - matches Items page) ===== -->
+<!-- ============================================================ -->
+<div id="updateModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
+    </div>
+    <div class="inv-modal-body">
+      <form method="POST" id="updateForm" action="">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" id="updateItemId">
+        
+        <!-- Item Name - Read Only -->
+        <div class="form-group">
+          <label class="form-label">Item Name</label>
+          <input type="text" name="name" id="updateName" class="form-control" readonly>
+        </div>
+        
+        <!-- Location -->
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" id="updateLocation" class="form-control" placeholder="e.g. Floor 2, Store Room">
+        </div>
+        
+        <!-- Notes -->
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" id="updateNotes" class="form-control" rows="2" placeholder="Additional notes"></textarea>
+          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
+            Notes will appear in location column as (notes)
+          </span>
+        </div>
+        
+        <!-- Available Qty & Usage Qty Calculation (Consumable Items Only) -->
+        <div class="inv-calc-row" id="updateCalcRow">
+          <div class="form-group">
+            <label class="form-label">Available Qty <span class="required">*</span></label>
+            <input type="number" name="available_qty" id="updateAvailableQty" class="form-control" min="0" step="1" 
+                   oninput="calculateUsageQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Current stock: <span id="updateCurrentQtyDisplay">0</span>
+            </span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Usage Qty</label>
+            <input type="number" name="usage_qty" id="updateUsageQty" class="form-control" min="0" step="1" 
+                   oninput="calculateAvailableQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Enter either field — the other is calculated automatically
+            </span>
+          </div>
+        </div>
+        
+        <!-- Condition -->
+        <div class="form-group">
+          <label class="form-label">Condition <span class="required">*</span></label>
+          <select name="condition" id="updateCondition" class="form-control" required>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+            <option value="damaged">Damaged</option>
+          </select>
+        </div>
+        
+        <!-- Status -->
+        <div class="form-group">
+          <label class="form-label">Status <span class="required">*</span></label>
+          <select name="status" id="updateStatus" class="form-control" required>
+            <option value="available">Available</option>
+            <option value="checked_out">Checked Out</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        
+        <!-- Purchase Date -->
+        <div class="form-group">
+          <label class="form-label">Purchase Date</label>
+          <input type="date" name="purchase_date" id="updatePurchaseDate" class="form-control">
+        </div>
+        
+        <!-- Purchase Price -->
+        <div class="form-group">
+          <label class="form-label">Purchase Price (LKR)</label>
+          <input type="number" name="purchase_price" id="updatePurchasePrice" class="form-control" min="0" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="inv-modal-footer">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeUpdateModal()">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-success">Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ===== UPDATE MODAL (Item Stock - matches Items page) ===== -->
+<!-- ============================================================ -->
+<div id="updateModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
+    </div>
+    <div class="inv-modal-body">
+      <form method="POST" id="updateForm" action="">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" id="updateItemId">
+        
+        <!-- Item Name (label, not editable) + Location (small, editable, shown under name) -->
+        <div class="form-group" style="margin-bottom:18px">
+          <input type="hidden" name="name" id="updateName">
+          <div id="updateNameLabel" style="font-size:15px;font-weight:700;color:var(--pd-text,#0f172a)"></div>
+          <select name="location" id="updateLocation" class="form-control">
+            <option value="">Select location / room</option>
+            {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
+          </select>
+        </div>
+        
+        <!-- Available Qty & Usage Qty Calculation (Consumable Items Only) -->
+        <div class="inv-calc-row" id="updateCalcRow">
+          <div class="form-group">
+            <label class="form-label">Available Qty <span class="required">*</span></label>
+            <input type="number" name="available_qty" id="updateAvailableQty" class="form-control" min="0" step="1" 
+                   oninput="calculateUsageQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Current stock: <span id="updateCurrentQtyDisplay">0</span>
+            </span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Usage Qty</label>
+            <input type="number" name="usage_qty" id="updateUsageQty" class="form-control" min="0" step="1" 
+                   oninput="calculateAvailableQty()">
+            <span class="text-muted" style="font-size:10px;color:var(--pd-muted);display:block;margin-top:2px">
+              Enter either field — the other is calculated automatically
+            </span>
+          </div>
+        </div>
+        
+        <!-- Condition -->
+        <div class="form-group">
+          <label class="form-label">Condition <span class="required">*</span></label>
+          <select name="condition" id="updateCondition" class="form-control" required>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+            <option value="damaged">Damaged</option>
+          </select>
+        </div>
+        
+        <!-- Status -->
+        <div class="form-group">
+          <label class="form-label">Status <span class="required">*</span></label>
+          <select name="status" id="updateStatus" class="form-control" required>
+            <option value="available">Available</option>
+            <option value="checked_out">Checked Out</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        
+        <!-- Purchase Price -->
+        <div class="form-group">
+          <label class="form-label">Purchase Price (LKR)</label>
+          <input type="number" name="purchase_price" id="updatePurchasePrice" class="form-control" min="0" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="inv-modal-footer">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeUpdateModal()">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-success">Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOCATION HISTORY MODAL ===== -->
+<div id="locHistoryModal" class="inv-modal-overlay">
+  <div class="inv-modal" style="width:88%;max-width:480px">
+    <div class="inv-modal-header">
+      <h3><i data-feather="clock" style="width:18px;height:18px"></i> Location History — <span id="locHistoryItemName"></span></h3>
+    </div>
+    <div class="inv-modal-body">
+      <div id="locHistoryList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
+      <div id="locHistoryEmpty" style="display:none;text-align:center;color:var(--pd-muted, #94a3b8);font-size:12px;padding:20px 0">
+        No location changes recorded for this item yet.
+      </div>
+      <div class="inv-modal-footer" style="padding-left:0;padding-right:0">
+        <button type="button" class="btn-pd btn-pd-secondary" onclick="document.getElementById('locHistoryModal').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+function setLocationSelectValue(id, value) {
+  var select = document.getElementById(id);
+  if (!select) return;
+  if (value && !Array.from(select.options).some(function(o){ return o.value === value; })) select.add(new Option(value, value));
+  select.value = value;
+}
+
+// ============================================================
+// LOCATION HISTORY (built from the transaction log already on this page)
+// ============================================================
+var txLocationLog = [
+  {% for tx in transactions %}
+  { item_id: {{ tx.item.id }}, location: "{{ tx.location|default:''|escapejs }}", date: "{{ tx.created_at|date:'Y-m-d H:i' }}", type: "{{ tx.transaction_type|escapejs }}" }{% if not forloop.last %},{% endif %}
+  {% endfor %}
+];
+
+function showLocationHistory(itemId, itemName) {
+  document.getElementById('locHistoryItemName').textContent = itemName;
+  var entries = txLocationLog.filter(function(e) { return e.item_id === itemId && e.location; });
+  var listEl = document.getElementById('locHistoryList');
+  var emptyEl = document.getElementById('locHistoryEmpty');
+  listEl.innerHTML = '';
+
+  if (entries.length === 0) {
+    listEl.style.display = 'none';
+    emptyEl.style.display = 'block';
+  } else {
+    listEl.style.display = 'flex';
+    emptyEl.style.display = 'none';
+    entries.forEach(function(e) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--pd-surf,#f8fafc);border-radius:8px;font-size:12px';
+      row.innerHTML = '<span style="font-weight:600">' + e.location + '</span>' +
+                      '<span style="color:var(--pd-muted,#94a3b8);font-size:10.5px">' + e.date + '</span>';
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('locHistoryModal').style.display = 'flex';
+  feather.replace();
+}
+
 function updateModalLabel() {
   var t = document.getElementById('modalTxType')?.value;
   var labels = {
@@ -844,5 +1103,83 @@ function updateModalLabel() {
 if (typeof feather !== 'undefined') {
   feather.replace();
 }
+
+// ============================================================
+// UPDATE MODAL FUNCTIONS (Qty calc enabled for Consumable only)
+// ============================================================
+var updateCurrentQty = 0;
+
+function openUpdateModal(id, name, currentQty, condition, status, purchasePrice, location, itemType) {
+  updateCurrentQty = currentQty || 0;
+  
+  document.getElementById('updateModal').style.display = 'flex';
+  document.getElementById('updateForm').action = '/m/inventory/items/' + id + '/edit/';
+  document.getElementById('updateItemId').value = id;
+  document.getElementById('updateName').value = name;
+  document.getElementById('updateNameLabel').textContent = name;
+  setLocationSelectValue('updateLocation', location || '');
+  document.getElementById('updateAvailableQty').value = currentQty || 0;
+  document.getElementById('updateCurrentQtyDisplay').textContent = currentQty || 0;
+  document.getElementById('updateUsageQty').value = 0;
+  document.getElementById('updateCondition').value = condition || 'good';
+  document.getElementById('updateStatus').value = status || 'available';
+  document.getElementById('updatePurchasePrice').value = purchasePrice || '';
+  
+  // Available Qty / Usage Qty calculation is only relevant for Consumable items.
+  var calcRow = document.getElementById('updateCalcRow');
+  var availableInput = document.getElementById('updateAvailableQty');
+  var usageInput = document.getElementById('updateUsageQty');
+  
+  if (itemType === 'consumable' || !itemType) {
+    calcRow.style.display = '';
+    availableInput.disabled = false;
+    usageInput.disabled = false;
+    availableInput.required = true;
+  } else {
+    calcRow.style.display = 'none';
+    availableInput.disabled = true;
+    usageInput.disabled = true;
+    availableInput.required = false;
+  }
+  
+  feather.replace();
+}
+
+// Available Qty entered -> compare with total stock to derive Usage Qty
+function calculateUsageQty() {
+  var availableQty = parseInt(document.getElementById('updateAvailableQty').value) || 0;
+  var currentQty = updateCurrentQty || 0;
+  
+  if (availableQty > currentQty) {
+    availableQty = currentQty;
+    document.getElementById('updateAvailableQty').value = currentQty;
+  }
+  
+  var usageQty = currentQty - availableQty;
+  document.getElementById('updateUsageQty').value = usageQty;
+}
+
+// Usage Qty entered -> compare with total stock to derive Available Qty
+function calculateAvailableQty() {
+  var usageQty = parseInt(document.getElementById('updateUsageQty').value) || 0;
+  var currentQty = updateCurrentQty || 0;
+  
+  if (usageQty > currentQty) {
+    usageQty = currentQty;
+    document.getElementById('updateUsageQty').value = currentQty;
+  }
+  
+  var availableQty = currentQty - usageQty;
+  document.getElementById('updateAvailableQty').value = availableQty;
+}
+
+function closeUpdateModal() {
+  document.getElementById('updateModal').style.display = 'none';
+}
+
+document.getElementById('updateModal').addEventListener('click', function(e) {
+  if (e.target === this) closeUpdateModal();
+});
+
 </script>
 {% endblock %}

@@ -1,5 +1,11 @@
 """
 modules/inventory/views/categories.py
+
+CRUD for InvCategory. Categories are simple (name + prefix + description),
+so add/edit/delete are handled via modal forms on the same categories.html
+page rather than separate pages — each POST just redirects back to
+"inv_categories" whether it succeeded or failed (errors surface as
+Django `messages`, rendered at the top of the page).
 """
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
@@ -13,6 +19,7 @@ from modules.inventory.models import InvCategory
 
 @require_permission("inventory", "view")
 def categories(request):
+    """List all categories with a live count of how many items use each one."""
     cats = InvCategory.objects.annotate(item_count=Count("items")).order_by("name")
     return render(request, "modules/inventory/categories.html", {
         "categories": cats,
@@ -21,6 +28,12 @@ def categories(request):
 
 @require_permission("inventory", "create")
 def category_add(request):
+    """
+    Create a new category. `prefix` is forced uppercase since it's used
+    verbatim inside generated item IDs (see InvItem.generate_item_id).
+    IntegrityError is caught to give a friendly message for a duplicate
+    name/prefix instead of a raw 500 (both columns are `unique=True`).
+    """
     if request.method == "POST":
         name   = request.POST.get("name", "").strip()
         prefix = request.POST.get("prefix", "").strip().upper()
@@ -52,6 +65,14 @@ def category_add(request):
 
 @require_permission("inventory", "edit")
 def category_edit(request, cat_id):
+    """
+    Update an existing category's name/prefix/description.
+    NOTE: changing the prefix here does NOT rename any item IDs that were
+    already generated under the old prefix — only items created after
+    this change will use the new one. This mirrors the original Flask
+    behavior; if that's ever a problem, it needs an explicit "re-ID all
+    items in this category" migration, not a change here.
+    """
     cat = get_object_or_404(InvCategory, pk=cat_id)
     if request.method == "POST":
         name   = request.POST.get("name", "").strip()
@@ -83,6 +104,13 @@ def category_edit(request, cat_id):
 
 @require_permission("inventory", "delete")
 def category_delete(request, cat_id):
+    """
+    Delete a category. This will fail (raise ProtectedError, caught by the
+    bare `except Exception` below) if any InvItem still references it,
+    because InvItem.category uses on_delete=models.PROTECT. That's
+    intentional — deleting a category out from under existing items would
+    orphan them, so the user has to move/delete those items first.
+    """
     cat = get_object_or_404(InvCategory, pk=cat_id)
     try:
         name = cat.name

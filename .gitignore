@@ -1,66 +1,46 @@
-# Python bytecode and caches
+```
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
-*.pyo
-*.pyd
-*.pyc
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# Virtual environments
+# Environment
+.env
+.env.local
+.env.*
 .venv/
 venv/
-env/
 ENV/
-.env/ 
-.conda/
-.venv*/
-env*/
 
-# Django and local runtime files
-*.log
-*.pot
-*.sqlite3
-*.db
-media/
-staticfiles/
-collectedstatic/
-local_settings.py
-settings_local.py
-
-# Environment and secrets
-.env
-.env.*
-*.local
-*.secret
-*.pem
-*.key
-*.crt
-
-# Test, coverage, and tooling caches
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-.coverage.*
-htmlcov/
-.pytype/
-pip-wheel-metadata/
-
-# Build and packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Project-specific generated content
-db/
-static/production_images/
-
-# Editor and OS files
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
-.DS_Store
-Thumbs.db
+*.tmp
+
+# Logs
+*.log
+
+# Coverage
+.coverage
+htmlcov/
+.coverage.*
+```

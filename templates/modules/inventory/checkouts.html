@@ -503,11 +503,14 @@ select.form-control option {
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
     </a>
+    <a href="{% url 'inv_logs' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
     <a href="{% url 'inv_checkouts' %}" class="active">
       <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
-    <a href="{% url 'inv_transactions' %}">
-      <i data-feather="activity" style="width:13px;height:13px;"></i> Transactions
+    <a href="{% url 'inv_location_history' %}">
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
     </a>
   </div>
 
