@@ -97,71 +97,598 @@
   </div>
 </div>
 
-{# ── Leads Table ───────────────────────────────────────────────────────── #}
-<div class="card">
-  <div class="card-body p0">
-    {% if leads %}
-    <table class="table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Mobile</th>
-          <th>Source</th>
-          <th>Status</th>
-          <th>Description</th>
-          {% if is_admin %}<th>Assigned To</th>{% endif %}
-          <th>Follow-up</th>
-          <th>Date</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for lead in leads %}
-        <tr>
-          <td class="text-muted" style="font-size:12px;">{{ lead.id }}</td>
-          <td><strong>{{ lead.mobile }}</strong></td>
-          <td>
-            {# replace:"_" replaces underscores with spaces; title capitalises words #}
-            {# badge CSS class uses hyphen so we use the slugified value directly   #}
-            <span class="badge badge-source-{{ lead.source|cut:"_"|slugify }}">
-              {{ lead.source|replace:"_"|title }}
-            </span>
-          </td>
-          <td>
-            <span class="badge badge-status-{{ lead.status|cut:"_"|slugify }}">
-              {{ lead.status|replace:"_"|title }}
-            </span>
-          </td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:13px;">
-            {{ lead.description|default:"—" }}
-          </td>
-          {% if is_admin %}
-          <td class="text-muted" style="font-size:13px;">{{ lead.assigned_to.username|default:"—" }}</td>
-          {% endif %}
-          <td style="font-size:12px;color:{% if lead.follow_up_date and lead.follow_up_date <= today %}#dc2626{% else %}#6b7280{% endif %};">
-            {% if lead.follow_up_date %}
-              <i data-feather="calendar" style="width:12px;height:12px;"></i>
-              {{ lead.follow_up_date }}
-            {% else %}—{% endif %}
-          </td>
-          <td class="text-muted" style="font-size:12px;">{{ lead.created_at|date:"Y-m-d" }}</td>
-          <td>
-            <a href="{% url 'sl_detail' lead.id %}" class="btn btn-ghost btn-sm">
-              <i data-feather="eye"></i>
-            </a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <div class="empty-state">
-      <i data-feather="users"></i>
-      <p>No leads found. Adjust your filters or create a new lead.</p>
-    </div>
-    {% endif %}
+{# ── Card / Table View Switch ───────────────────────────────────────────── #}
+<div class="sl-view-toolbar">
+  <div class="sl-view-switch" role="group" aria-label="Social Leads view">
+    <button type="button"
+            id="sl-card-view-button"
+            class="sl-view-button is-active"
+            data-sl-view="card"
+            aria-controls="sl-card-view"
+            aria-pressed="true">
+      <i data-feather="grid"></i>
+      <span>Card View</span>
+    </button>
+    <button type="button"
+            id="sl-table-view-button"
+            class="sl-view-button"
+            data-sl-view="table"
+            aria-controls="sl-table-view"
+            aria-pressed="false">
+      <i data-feather="list"></i>
+      <span>Table View</span>
+    </button>
   </div>
 </div>
+
+{# ── Social Leads Details Cards ─────────────────────────────────────────── #}
+<style>
+/* Social Leads card only — mirrors the approved Sales Force card exactly. */
+.sl-view-toolbar {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  margin-bottom:12px;
+}
+.sl-view-switch {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:3px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+.sl-view-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:32px;
+  padding:6px 11px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:#64748b;
+  cursor:pointer;
+  font-size:11px;
+  line-height:1;
+  font-weight:700;
+  white-space:nowrap;
+  transition:background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.sl-view-button:hover {
+  color:#334155;
+  background:#f1f5f9;
+}
+.sl-view-button.is-active {
+  background:#fff;
+  color:#2563eb;
+  box-shadow:0 1px 3px rgba(15,23,42,.12);
+}
+.sl-view-button:focus-visible {
+  outline:3px solid rgba(37,99,235,.18);
+  outline-offset:1px;
+}
+.sl-view-button svg {
+  width:13px;
+  height:13px;
+}
+.sl-view-panel[hidden] {
+  display:none !important;
+}
+
+.sl-card-scope {
+  --slc-card:#ffffff;
+  --slc-text:#0f172a;
+  --slc-sub:#334155;
+  --slc-muted:#64748b;
+  --slc-border:#e2e8f0;
+  --slc-soft:#f8fafc;
+  --slc-blue:#2563eb;
+  --slc-green:#16a34a;
+  --slc-red:#dc2626;
+}
+.sl-leads-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+  gap:14px;
+  align-items:start;
+}
+.sl-lead-card {
+  position:relative;
+  z-index:1;
+  min-width:0;
+  background:var(--slc-card);
+  border:1px solid var(--slc-border);
+  border-radius:16px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+  color:var(--slc-text);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.sl-lead-card:hover {
+  border-color:#cbd5e1;
+  box-shadow:0 4px 12px rgba(15,23,42,.09);
+}
+.sl-lead-card.is-open {
+  z-index:30;
+  border-radius:16px 16px 0 0;
+  border-bottom-color:transparent;
+  box-shadow:0 8px 24px rgba(15,23,42,.14);
+}
+.sl-card-link {
+  display:block;
+  color:inherit;
+  text-decoration:none;
+  border-radius:16px 16px 0 0;
+}
+.sl-card-link:hover { color:inherit; text-decoration:none; }
+.sl-card-link:focus-visible {
+  outline:3px solid rgba(37,99,235,.18);
+  outline-offset:2px;
+}
+.slc-head {
+  height:59px;
+  box-sizing:border-box;
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--slc-border);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px;
+  min-width:0;
+}
+.slc-head-main { min-width:0; flex:1; }
+.slc-name {
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--slc-text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.slc-meta {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:4px;
+  margin-top:2px;
+  font-size:10px;
+  line-height:1.45;
+  color:var(--slc-muted);
+}
+.slc-ref {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-weight:700;
+  font-size:11px;
+  color:var(--slc-blue);
+}
+.slc-status {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  max-width:112px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:9.5px;
+  line-height:1.4;
+  font-weight:700;
+  color:#fff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  flex-shrink:0;
+}
+.slc-status-new { background:#2563eb; }
+.slc-status-contacted { background:#d97706; }
+.slc-status-interested { background:#059669; }
+.slc-status-follow_up { background:#7c3aed; }
+.slc-status-converted { background:#16a34a; }
+.slc-status-lost { background:#dc2626; }
+.slc-current {
+  height:54px;
+  box-sizing:border-box;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--slc-soft);
+}
+.slc-current-info {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  flex:1;
+}
+.slc-source-icon {
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  flex-shrink:0;
+  background:linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 0 3px rgba(79,70,229,.12);
+}
+.slc-source-icon svg { width:15px; height:15px; color:#fff; stroke:#fff; }
+.slc-current-text { min-width:0; }
+.slc-current-label,
+.slc-follow-label {
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--slc-muted);
+}
+.slc-current-name {
+  max-width:190px;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  color:var(--slc-text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.slc-follow { text-align:right; flex-shrink:0; }
+.slc-follow-value {
+  margin-top:1px;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--slc-text);
+  white-space:nowrap;
+}
+.slc-follow-value.overdue { color:var(--slc-red); }
+.slc-toggle {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  width:100%;
+  height:38px;
+  box-sizing:border-box;
+  text-align:left;
+  padding:10px 16px;
+  background:#fff;
+  border:none;
+  border-top:1px solid var(--slc-border);
+  border-bottom:1px solid var(--slc-border);
+  border-radius:0 0 15px 15px;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:700;
+  color:var(--slc-sub);
+}
+.slc-toggle:hover { background:var(--slc-soft); }
+.slc-toggle:focus-visible {
+  outline:3px solid rgba(37,99,235,.18);
+  outline-offset:-3px;
+}
+.slc-toggle svg { width:12px; height:12px; }
+.slc-toggle .slc-summary-badge {
+  max-width:128px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  background:#eef2ff;
+  color:#4f46e5;
+  font-size:9.5px;
+  font-weight:800;
+  padding:1px 7px;
+  border-radius:999px;
+}
+.slc-toggle .slc-chevron {
+  margin-left:auto;
+  width:13px;
+  height:13px;
+  color:var(--slc-muted);
+  transition:transform .2s ease;
+}
+.sl-lead-card.is-open .slc-toggle {
+  border-radius:0;
+  background:var(--slc-soft);
+}
+.sl-lead-card.is-open .slc-chevron { transform:rotate(180deg); }
+.slc-more-panel {
+  position:absolute;
+  top:calc(100% - 1px);
+  left:-1px;
+  right:-1px;
+  z-index:31;
+  max-height:0;
+  overflow:hidden;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(-5px);
+  background:#fff;
+  border:1px solid var(--slc-border);
+  border-top:none;
+  border-radius:0 0 16px 16px;
+  box-shadow:0 14px 24px rgba(15,23,42,.15);
+  transition:max-height .28s ease, opacity .2s ease, transform .2s ease, visibility 0s linear .28s;
+}
+.sl-lead-card.is-open .slc-more-panel {
+  max-height:430px;
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+  transition:max-height .28s ease, opacity .2s ease, transform .2s ease, visibility 0s;
+}
+.slc-more-scroll {
+  max-height:400px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.slc-more-body { padding:14px 16px 12px; }
+.slc-description,
+.slc-notes {
+  display:flex;
+  gap:7px;
+  min-width:0;
+  padding:8px 10px;
+  border-radius:8px;
+  background:var(--slc-soft);
+  color:var(--slc-sub);
+  font-size:10.5px;
+  line-height:1.45;
+}
+.slc-description { margin-bottom:12px; }
+.slc-notes { margin-top:12px; }
+.slc-description svg,
+.slc-notes svg { width:12px; height:12px; margin-top:1px; flex-shrink:0; color:var(--slc-muted); }
+.slc-copy { min-width:0; overflow-wrap:anywhere; }
+.slc-detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:10px 12px;
+}
+.slc-detail-item { min-width:0; }
+.slc-detail-item .label {
+  margin-bottom:3px;
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--slc-muted);
+}
+.slc-detail-item .value {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:11px;
+  font-weight:700;
+  color:var(--slc-text);
+}
+.slc-detail-item .value.date {
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:10.5px;
+}
+.slc-open-lead {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  box-sizing:border-box;
+  margin-top:13px;
+  padding:8px 10px;
+  border:1px solid var(--slc-border);
+  border-radius:8px;
+  background:#fff;
+  color:var(--slc-blue);
+  font-size:10.5px;
+  font-weight:800;
+  text-decoration:none;
+}
+.slc-open-lead:hover { background:#eff6ff; color:#1d4ed8; }
+.slc-open-lead svg { width:12px; height:12px; }
+.sl-empty {
+  text-align:center;
+  padding:48px 20px;
+  background:#fff;
+  border:1px solid var(--slc-border);
+  border-radius:10px;
+  box-shadow:0 1px 2px rgba(0,0,0,.07);
+}
+.sl-empty svg { width:44px; height:44px; color:#cbd5e1; }
+.sl-empty p { margin:12px 0 0; color:var(--slc-muted); }
+@media(max-width:768px) {
+  .sl-leads-grid { grid-template-columns:1fr; }
+}
+@media(max-width:420px) {
+  .slc-head, .slc-current, .slc-toggle, .slc-more-body { padding-left:14px; padding-right:14px; }
+  .slc-current-name { max-width:165px; }
+  .slc-follow-value { font-size:10.5px; }
+}
+</style>
+
+<section id="sl-card-view" class="sl-view-panel" aria-labelledby="sl-card-view-button">
+<div class="sl-card-scope">
+  {% if leads %}
+  <div class="sl-leads-grid">
+    {% for lead in leads %}
+    <article class="sl-lead-card" id="social-lead-card-{{ lead.id }}">
+      <a href="{% url 'sl_detail' lead.id %}" class="sl-card-link" aria-label="Open lead {{ lead.id }} for {{ lead.mobile }}">
+        <div class="slc-head">
+          <div class="slc-head-main">
+            <div class="slc-name">{{ lead.mobile }}</div>
+            <div class="slc-meta">
+              <span class="slc-ref">Lead #{{ lead.id }}</span>
+            </div>
+          </div>
+          <span class="slc-status slc-status-{{ lead.status }}">
+            {{ lead.status|replace:"_"|title }}
+          </span>
+        </div>
+
+        <div class="slc-current">
+          <div class="slc-current-info">
+            <div class="slc-source-icon"><i data-feather="share-2"></i></div>
+            <div class="slc-current-text">
+              <div class="slc-current-label">Source</div>
+              <div class="slc-current-name">{{ lead.source|replace:"_"|title }}</div>
+            </div>
+          </div>
+          <div class="slc-follow">
+            <div class="slc-follow-label">Follow-up</div>
+            {% if lead.follow_up_date %}
+            <div class="slc-follow-value {% if lead.follow_up_date <= today %}overdue{% endif %}">{{ lead.follow_up_date|date:"Y-m-d" }}</div>
+            {% else %}
+            <div class="slc-follow-value">Not set</div>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+
+      <button type="button"
+              class="slc-toggle"
+              data-lead-id="{{ lead.id }}"
+              aria-expanded="false"
+              aria-controls="social-lead-more-{{ lead.id }}">
+        <i data-feather="info"></i>
+        <span>More Details</span>
+        <span class="slc-summary-badge">{{ lead.assigned_to.username|default:"Unassigned" }}</span>
+        <i data-feather="chevron-down" class="slc-chevron"></i>
+      </button>
+
+      <div class="slc-more-panel" id="social-lead-more-{{ lead.id }}" aria-hidden="true">
+        <div class="slc-more-scroll">
+          <div class="slc-more-body">
+            <div class="slc-description">
+              <i data-feather="message-square"></i>
+              <div class="slc-copy">{{ lead.description|default:"No description provided." }}</div>
+            </div>
+
+            <div class="slc-detail-grid">
+              <div class="slc-detail-item">
+                <div class="label">Assigned To</div>
+                <div class="value">{{ lead.assigned_to.username|default:"—" }}</div>
+              </div>
+              <div class="slc-detail-item">
+                <div class="label">Created By</div>
+                <div class="value">{{ lead.created_by.username|default:"—" }}</div>
+              </div>
+              <div class="slc-detail-item">
+                <div class="label">Follow-up Date</div>
+                <div class="value date">{{ lead.follow_up_date|date:"Y-m-d"|default:"—" }}</div>
+              </div>
+              <div class="slc-detail-item">
+                <div class="label">Created</div>
+                <div class="value date">{{ lead.created_at|date:"Y-m-d H:i" }}</div>
+              </div>
+              <div class="slc-detail-item">
+                <div class="label">Updated By</div>
+                <div class="value">{{ lead.updated_by.username|default:"—" }}</div>
+              </div>
+              <div class="slc-detail-item">
+                <div class="label">Last Updated</div>
+                <div class="value date">{{ lead.updated_at|date:"Y-m-d H:i"|default:"—" }}</div>
+              </div>
+            </div>
+
+            <div class="slc-notes">
+              <i data-feather="file-text"></i>
+              <div class="slc-copy">{{ lead.notes|default:"No initial notes provided." }}</div>
+            </div>
+
+            <a href="{% url 'sl_detail' lead.id %}" class="slc-open-lead">
+              <i data-feather="external-link"></i> Open Lead Details
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="sl-empty">
+    <i data-feather="users"></i>
+    <p>No leads found. Adjust your filters or create a new lead.</p>
+  </div>
+  {% endif %}
+</div>
+</section>
+
+
+
+{# ── Existing Social Leads Table View (unchanged) ────────────────────────── #}
+<section id="sl-table-view"
+         class="sl-view-panel"
+         aria-labelledby="sl-table-view-button"
+         hidden>
+  <div class="card">
+    <div class="card-body p0">
+      {% if leads %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Mobile</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Description</th>
+            {% if is_admin %}<th>Assigned To</th>{% endif %}
+            <th>Follow-up</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in leads %}
+          <tr>
+            <td class="text-muted" style="font-size:12px;">{{ lead.id }}</td>
+            <td><strong>{{ lead.mobile }}</strong></td>
+            <td>
+              <span class="badge badge-source-{{ lead.source|cut:"_"|slugify }}">
+                {{ lead.source|replace:"_"|title }}
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-status-{{ lead.status|cut:"_"|slugify }}">
+                {{ lead.status|replace:"_"|title }}
+              </span>
+            </td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font-size:13px;">
+              {{ lead.description|default:"—" }}
+            </td>
+            {% if is_admin %}
+            <td class="text-muted" style="font-size:13px;">{{ lead.assigned_to.username|default:"—" }}</td>
+            {% endif %}
+            <td style="font-size:12px;color:{% if lead.follow_up_date and lead.follow_up_date <= today %}#dc2626{% else %}#6b7280{% endif %};">
+              {% if lead.follow_up_date %}
+                <i data-feather="calendar" style="width:12px;height:12px;"></i>
+                {{ lead.follow_up_date }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-muted" style="font-size:12px;">{{ lead.created_at|date:"Y-m-d" }}</td>
+            <td>
+              <a href="{% url 'sl_detail' lead.id %}" class="btn btn-ghost btn-sm">
+                <i data-feather="eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <i data-feather="users"></i>
+        <p>No leads found. Adjust your filters or create a new lead.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
 
 {# ── Create Lead Modal ──────────────────────────────────────────────────── #}
 <div id="create-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
@@ -271,6 +798,109 @@
 </style>
 
 <script>
-if (typeof feather !== 'undefined') { feather.replace(); }
+const socialLeadsViewStorageKey = 'socialLeadsPreferredView';
+
+function setSocialLeadsView(view, persist) {
+  const selectedView = view === 'table' ? 'table' : 'card';
+  const cardPanel = document.getElementById('sl-card-view');
+  const tablePanel = document.getElementById('sl-table-view');
+  const viewButtons = document.querySelectorAll('[data-sl-view]');
+
+  if (cardPanel) cardPanel.hidden = selectedView !== 'card';
+  if (tablePanel) tablePanel.hidden = selectedView !== 'table';
+
+  viewButtons.forEach(button => {
+    const isActive = button.dataset.slView === selectedView;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  });
+
+  if (selectedView === 'table') {
+    document.querySelectorAll('.sl-lead-card.is-open').forEach(card => {
+      closeSocialLeadDetails(card, false);
+    });
+  }
+
+  if (persist !== false) {
+    try {
+      window.localStorage.setItem(socialLeadsViewStorageKey, selectedView);
+    } catch (error) {
+      /* Continue normally when browser storage is unavailable. */
+    }
+  }
+}
+
+function getSavedSocialLeadsView() {
+  try {
+    const savedView = window.localStorage.getItem(socialLeadsViewStorageKey);
+    return savedView === 'table' ? 'table' : 'card';
+  } catch (error) {
+    return 'card';
+  }
+}
+
+function closeSocialLeadDetails(card, returnFocus) {
+  if (!card) return;
+  const button = card.querySelector('.slc-toggle');
+  const panel = card.querySelector('.slc-more-panel');
+  card.classList.remove('is-open');
+  if (button) button.setAttribute('aria-expanded', 'false');
+  if (panel) panel.setAttribute('aria-hidden', 'true');
+  if (returnFocus && button) button.focus();
+}
+
+function toggleSocialLeadDetails(button) {
+  const card = button.closest('.sl-lead-card');
+  const panel = card ? card.querySelector('.slc-more-panel') : null;
+  if (!card || !panel) return;
+
+  const shouldOpen = !card.classList.contains('is-open');
+  document.querySelectorAll('.sl-lead-card.is-open').forEach(openCard => {
+    if (openCard !== card) closeSocialLeadDetails(openCard, false);
+  });
+
+  card.classList.toggle('is-open', shouldOpen);
+  button.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+  panel.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-sl-view]').forEach(button => {
+    button.addEventListener('click', function () {
+      setSocialLeadsView(button.dataset.slView, true);
+    });
+  });
+
+  setSocialLeadsView(getSavedSocialLeadsView(), false);
+
+  document.querySelectorAll('.slc-toggle').forEach(button => {
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleSocialLeadDetails(button);
+    });
+  });
+
+  document.querySelectorAll('.slc-more-panel').forEach(panel => {
+    panel.addEventListener('click', function (event) {
+      event.stopPropagation();
+    });
+  });
+
+  if (typeof feather !== 'undefined') { feather.replace(); }
+});
+
+document.addEventListener('click', function (event) {
+  if (!event.target.closest('.sl-lead-card')) {
+    document.querySelectorAll('.sl-lead-card.is-open').forEach(card => closeSocialLeadDetails(card, false));
+  }
+});
+
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape') {
+    const openCard = document.querySelector('.sl-lead-card.is-open');
+    if (openCard) closeSocialLeadDetails(openCard, true);
+  }
+});
 </script>
 {% endblock %}

@@ -527,6 +527,21 @@
     errorBox.classList.toggle('is-visible', Boolean(message));
   }
 
+  function localDateValue(date) {
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, '0');
+    var day = String(date.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  function quickDateRange(days) {
+    var end = new Date();
+    end.setHours(0, 0, 0, 0);
+    var start = new Date(end);
+    start.setDate(start.getDate() - (days - 1));
+    return { start: localDateValue(start), end: localDateValue(end) };
+  }
+
   function bindDateRangeForms(root) {
     var scope = root || document;
     scope.querySelectorAll('[data-date-range-form]').forEach(function (form) {
@@ -535,7 +550,33 @@
 
       var startInput = form.querySelector('[data-range-start]');
       var endInput = form.querySelector('[data-range-end]');
+      var presetButtons = form.querySelectorAll('[data-date-range-preset]');
       if (!startInput || !endInput) return;
+
+      function setActivePreset(activeButton) {
+        presetButtons.forEach(function (button) {
+          var isActive = button === activeButton;
+          button.classList.toggle('active', isActive);
+          button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
+
+      function clearActivePreset() {
+        setActivePreset(null);
+      }
+
+      function detectActivePreset() {
+        var matchingButton = null;
+        presetButtons.forEach(function (button) {
+          var days = parseInt(button.getAttribute('data-date-range-preset'), 10);
+          if (!Number.isFinite(days) || days < 1) return;
+          var range = quickDateRange(days);
+          if (startInput.value === range.start && endInput.value === range.end) {
+            matchingButton = button;
+          }
+        });
+        setActivePreset(matchingButton);
+      }
 
       function syncLimits(clearMessage) {
         endInput.min = startInput.value || '';
@@ -547,10 +588,37 @@
         }
       }
 
-      startInput.addEventListener('change', function () { syncLimits(true); });
-      endInput.addEventListener('change', function () { syncLimits(true); });
-      startInput.addEventListener('input', function () { syncLimits(true); });
-      endInput.addEventListener('input', function () { syncLimits(true); });
+      function handleManualDateChange() {
+        clearActivePreset();
+        syncLimits(true);
+      }
+
+      startInput.addEventListener('change', handleManualDateChange);
+      endInput.addEventListener('change', handleManualDateChange);
+      startInput.addEventListener('input', handleManualDateChange);
+      endInput.addEventListener('input', handleManualDateChange);
+
+      presetButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var days = parseInt(button.getAttribute('data-date-range-preset'), 10);
+          if (!Number.isFinite(days) || days < 1) return;
+
+          var range = quickDateRange(days);
+          startInput.value = range.start;
+          endInput.value = range.end;
+          setActivePreset(button);
+          syncLimits(true);
+          setDateRangeError(form, '');
+
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            var submitButton = form.querySelector('[type="submit"]');
+            if (submitButton) submitButton.click();
+            else form.submit();
+          }
+        });
+      });
 
       form.addEventListener('submit', function (event) {
         syncLimits(false);
@@ -570,6 +638,7 @@
       });
 
       syncLimits(false);
+      detectActivePreset();
     });
   }
 
