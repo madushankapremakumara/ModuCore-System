@@ -59,117 +59,378 @@
 .sf-meta { font-size:11px; color:var(--sf-muted); margin-bottom:10px; }
 .sf-meta strong { color:var(--sf-text); }
 
-/* ── Cards grid: 4 cards per row on large screens ── */
+/* ── Sales cards: Location History structure with fixed collapsed size ── */
 .sf-grid {
   display:grid;
-  grid-template-columns:repeat(4, minmax(0, 1fr));
-  gap:16px;
+  grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+  gap:14px;
   align-items:start;
 }
-@media(max-width:1500px) { .sf-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-@media(max-width:1200px) { .sf-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@media(max-width:700px)  { .sf-grid { grid-template-columns:1fr; gap:12px; } }
 
-/* ── Compact sale card matching provided size ── */
 .sf-card {
-  background:
-    #FFFFFF;
-  border:1px solid #e5e7eb;
-  border-top:1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 16px 20px;
-  min-height: 218px;
-  box-shadow:0 2px 8px rgba(0,0,0,.08);
-  text-decoration: none;
-  color:#111827;
-  display: flex;
-  flex-direction: column;
-  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
-  -webkit-tap-highlight-color: transparent;
-  cursor: pointer;
-  overflow: hidden;
+  position:relative;
+  z-index:1;
+  min-width:0;
+  background:var(--sf-card);
+  border:1px solid var(--sf-border);
+  border-radius:16px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+  color:var(--sf-text);
+  transition:border-color .15s ease, box-shadow .15s ease;
 }
 .sf-card:hover {
-  transform: translateY(-2px);
-  box-shadow:0 6px 16px rgba(0,0,0,.12);
-  border-color:#d1d5db;
+  border-color:#cbd5e1;
+  box-shadow:0 4px 12px rgba(15,23,42,.09);
 }
-.sf-card:active { transform:translateY(0); }
-
-/* Top row: ref + status */
-.sc-top  { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; }
-.sc-ref  {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .6px;
-  color:#374151;
-  background:#f9fafb;
-  border:1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 6px 10px;
-  text-transform: uppercase;
+.sf-card.is-open {
+  z-index:30;
+  border-radius:16px 16px 0 0;
+  border-bottom-color:transparent;
+  box-shadow:0 8px 24px rgba(15,23,42,.14);
 }
-.sc-date { font-size:12px; font-weight:800; color:#4b5563; white-space:nowrap; }
-.sc-date-bottom { margin-left:auto; }
 
-/* Title */
+.sc-card-link {
+  display:block;
+  color:inherit;
+  text-decoration:none;
+  border-radius:16px 16px 0 0;
+}
+.sc-card-link:hover { color:inherit; text-decoration:none; }
+.sc-card-link:focus-visible {
+  outline:3px solid rgba(37,99,235,.18);
+  outline-offset:2px;
+}
+
+/* Header: exact Location History spacing, constrained to one line */
+.sc-head {
+  height:59px;
+  box-sizing:border-box;
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--sf-border);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px;
+  min-width:0;
+}
+.sc-head-main { min-width:0; flex:1; }
 .sc-name {
-  font-size: 18px;
-  font-weight: 800;
-  color:#111827;
-  margin-bottom: 7px;
-  line-height: 1.15;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-
-/* Customer */
-.sc-cust { font-size:12px; color:#4b5563; display:flex; align-items:center; gap:5px; margin-bottom:12px; white-space:nowrap; overflow:hidden; }
-.sc-cust span { overflow:hidden; text-overflow:ellipsis; }
-.sc-cust .dot { color:#4f77b7; flex-shrink:0; }
-.sc-cust svg { color:#6b7280 !important; }
-
-/* Chips row */
-.sc-chips { display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap; min-height:22px; }
-.sc-chip {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 4px 9px;
-  border-radius: 999px;
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--sf-text);
   white-space:nowrap;
-  background:#f3f4f6 !important;
-  color:#374151 !important;
-  border:1px solid #d1d5db !important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sc-meta {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:4px;
+  margin-top:2px;
+  font-size:10px;
+  line-height:1.45;
+  color:var(--sf-muted);
+}
+.sc-ref {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-weight:700;
+  font-size:11px;
+  color:var(--sf-blue);
+}
+.sc-badge,
+.sc-badge-empty {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  max-width:112px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:9.5px;
+  line-height:1.4;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  flex-shrink:0;
+}
+.sc-badge { color:#fff; }
+.sc-badge-empty { background:#f1f5f9; color:var(--sf-muted); }
+
+/* Main visible section: same dimensions as Location History current-location row */
+.sc-current {
+  height:54px;
+  box-sizing:border-box;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--sf-input-bg);
+}
+.sc-current-info {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  flex:1;
+}
+.sc-customer-icon {
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  flex-shrink:0;
+  background:linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 0 3px rgba(37,99,235,.12);
+}
+.sc-customer-icon svg { width:15px; height:15px; color:#fff; stroke:#fff; }
+.sc-current-text { min-width:0; }
+.sc-current-label,
+.sc-total-label {
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--sf-muted);
+}
+.sc-current-name {
+  max-width:190px;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  color:var(--sf-text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sc-total { text-align:right; flex-shrink:0; }
+.sc-total-value {
+  margin-top:1px;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--sf-text);
+  white-space:nowrap;
 }
 
-/* Divider */
-.sc-div { height:1px; background:#e5e7eb; margin-bottom:10px; }
+/* Toggle: exact Location History toggle dimensions */
+.sc-toggle {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  width:100%;
+  height:38px;
+  box-sizing:border-box;
+  text-align:left;
+  padding:10px 16px;
+  background:#fff;
+  border:none;
+  border-top:1px solid var(--sf-border);
+  border-bottom:1px solid var(--sf-border);
+  border-radius:0 0 15px 15px;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:700;
+  color:var(--sf-sub);
+}
+.sc-toggle:hover { background:var(--sf-input-bg); }
+.sc-toggle:focus-visible {
+  outline:3px solid rgba(37,99,235,.18);
+  outline-offset:-3px;
+}
+.sc-toggle svg { width:12px; height:12px; }
+.sc-toggle .sc-summary-badge {
+  background:#eff6ff;
+  color:var(--sf-blue);
+  font-size:9.5px;
+  font-weight:800;
+  padding:1px 7px;
+  border-radius:999px;
+}
+.sc-toggle .sc-chevron {
+  margin-left:auto;
+  width:13px;
+  height:13px;
+  color:var(--sf-muted);
+  transition:transform .2s ease;
+}
+.sf-card.is-open .sc-toggle {
+  border-radius:0;
+  background:var(--sf-input-bg);
+}
+.sf-card.is-open .sc-chevron { transform:rotate(180deg); }
 
-/* Amounts */
-.sc-amts { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:8px; }
-.sc-a { text-align:center; }
-.sc-a .al { font-size:9px; text-transform:uppercase; letter-spacing:.65px; font-weight:900; color:#4b5563; margin-bottom:4px; }
-.sc-a .av { font-size:12px; font-weight:900; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; color:#111827; }
-.sc-a.tot .av { color:#111827;  }
-.sc-a.pad .av { color:#059669; }
-.sc-a.bal .av { color:#dc2626;   }
-.sc-a.bal.ok  .av { color:#059669; }
+/* Dropdown remains outside normal flow, so opening it does not resize the grid */
+.sc-more-panel {
+  position:absolute;
+  top:calc(100% - 1px);
+  left:-1px;
+  right:-1px;
+  z-index:31;
+  max-height:0;
+  overflow:hidden;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(-5px);
+  background:#fff;
+  border:1px solid var(--sf-border);
+  border-top:none;
+  border-radius:0 0 16px 16px;
+  box-shadow:0 14px 24px rgba(15,23,42,.15);
+  transition:max-height .28s ease, opacity .2s ease, transform .2s ease, visibility 0s linear .28s;
+}
+.sf-card.is-open .sc-more-panel {
+  max-height:390px;
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+  transition:max-height .28s ease, opacity .2s ease, transform .2s ease, visibility 0s;
+}
+.sc-more-scroll {
+  max-height:360px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.sc-more-body { padding:14px 16px 12px; }
 
-/* Progress */
-.sc-prog { height:5px; background:#e5e7eb; border-radius:999px; margin-bottom:10px; overflow:hidden; }
-.sc-prog-bar { height:100%; border-radius:999px; }
+.sc-company {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  margin-bottom:12px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:var(--sf-input-bg);
+  color:var(--sf-sub);
+  font-size:10.5px;
+}
+.sc-company svg { width:12px; height:12px; flex-shrink:0; color:var(--sf-muted); }
+.sc-company span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-/* Footer */
-.sc-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; }
-.sc-agent { display:flex; align-items:center; gap:5px; font-size:12px; color:#4b5563; overflow:hidden; }
-.sc-agent svg { color:#111827; flex-shrink:0; }
-.sc-agent span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px; }
-.sc-badge { display:inline-block; padding:6px 12px; border-radius:999px; font-size:11px; font-weight:900; color:#fff; white-space:nowrap; flex-shrink:0; letter-spacing:.1px; box-shadow:0 6px 14px rgba(0,0,0,.16); }
-.sc-badge-top { margin-left:auto; }
-.sc-badge-empty { font-size:11px; color:#94a3b8; }
+.sc-detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:10px 12px;
+  margin-bottom:13px;
+}
+.sc-detail-item { min-width:0; }
+.sc-detail-item .label,
+.sc-amount .label {
+  margin-bottom:3px;
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--sf-muted);
+}
+.sc-detail-item .value {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--sf-text);
+}
+.sc-detail-item .value.discount { color:var(--sf-red); }
+
+.sc-payment-section {
+  padding-top:12px;
+  border-top:1px solid var(--sf-border);
+}
+.sc-section-title {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-bottom:9px;
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.35px;
+  color:var(--sf-sub);
+}
+.sc-section-title svg { width:12px; height:12px; }
+.sc-amounts {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:8px;
+}
+.sc-amount { min-width:0; }
+.sc-amount .value {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--sf-text);
+}
+.sc-amount.paid .value { color:var(--sf-green); }
+.sc-amount.balance .value { color:var(--sf-red); }
+.sc-amount.balance.ok .value { color:var(--sf-green); }
+.sc-progress {
+  height:5px;
+  margin-top:10px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#e2e8f0;
+}
+.sc-progress-bar { height:100%; border-radius:999px; }
+.sc-detail-foot {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:9px;
+  font-size:10px;
+  color:var(--sf-muted);
+}
+.sc-agent {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+.sc-agent svg { width:11px; height:11px; flex-shrink:0; }
+.sc-agent span { max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sc-date { flex-shrink:0; white-space:nowrap; }
+.sc-open-sale {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin:12px -16px -12px;
+  padding:10px 16px;
+  border-top:1px solid var(--sf-border);
+  color:var(--sf-blue);
+  text-decoration:none;
+  font-size:11px;
+  font-weight:700;
+  background:#fff;
+}
+.sc-open-sale:hover { background:var(--sf-input-bg); color:#1d4ed8; }
+.sc-open-sale svg { width:12px; height:12px; }
+
+@media(max-width:768px) {
+  .sf-grid { grid-template-columns:1fr; }
+}
+@media(max-width:420px) {
+  .sc-head, .sc-current, .sc-toggle, .sc-more-body { padding-left:14px; padding-right:14px; }
+  .sc-current-name { max-width:155px; }
+  .sc-total-value { font-size:11px; }
+  .sc-detail-grid { gap:9px; }
+  .sc-amount .value { font-size:10.5px; }
+  .sc-open-sale { margin-left:-14px; margin-right:-14px; }
+}
 
 /* ── Buttons ── */
 .btn-sf { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:6px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; white-space:nowrap; }
@@ -303,105 +564,126 @@
     {% for sale in sales %}
     {% pct_of sale.paid_amount sale.total_amount as pct %}
 
-    <a href="{% url 'sf_sale_detail' sale.id  %}"
-       class="sf-card"
-       style="border-top-color:{{ sale.status.color|default:'#e2e8f0' }};">
-
-      <!-- Ref + status -->
-      <div class="sc-top">
-        <span class="sc-ref">{{ sale.sale_ref|default:'&mdash;' }}</span>
-        {% if sale.status.name %}
-        <span class="sc-badge sc-badge-top" style="background:{{ sale.status.color|default:'#e2e8f0' }};">
-          {{ sale.status.name }}
-        </span>
-        {% else %}
-        <span class="sc-badge-empty">No status</span>
-        {% endif %}
-      </div>
-
-      <!-- Name -->
-      <div class="sc-name">{{ sale.name }}</div>
-
-      <!-- Customer -->
-      <div class="sc-cust">
-        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor" stroke-width="2.5"
-             stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-          <circle cx="12" cy="7" r="4"/>
-        </svg>
-        <span>{{ sale.customer.name|default:'No customer' }}</span>
-        {% if sale.customer.company %}
-        <span class="dot">·</span>
-        <span>{{ sale.customer.company }}</span>
-        {% endif %}
-      </div>
-
-      <!-- Type + Qty row -->
-      {% if sale.item_type or sale.unit_price or sale.quantity %}
-      <div class="sc-chips">
-        {% if sale.item_type %}
-        <span class="sc-chip">{{ sale.item_type }}</span>
-        {% endif %}
-        {% if sale.unit_price and sale.unit_price > 0 %}
-        <span class="sc-chip">{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.unit_price|default:0 }}">{{ sale.unit_price|floatformat:2 }}</span>/unit</span>
-        {% endif %}
-        {% if sale.quantity and sale.quantity > 0 %}
-        <span class="sc-chip">Qty <span class="fmt-text" data-value="{{ sale.quantity|default:0 }}">{{ sale.quantity|floatformat:2 }}</span></span>
-        {% endif %}
-        {% if sale.discount and sale.discount > 0 %}
-        <span class="sc-chip" style="background:rgba(220,38,38,.18) !important;color:#fecaca !important;border-color:rgba(248,113,113,.28) !important;">
-          {% if sale.discount_type == 'fixed' %}−{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.discount|default:0 }}">{{ sale.discount|floatformat:2 }}</span>{% else %}<span class="fmt-text" data-value="{{ sale.discount|default:0 }}">{{ sale.discount|floatformat:2 }}</span>% off{% endif %}
-        </span>
-        {% endif %}
-      </div>
-      {% else %}
-      <div class="sc-chips"></div>
-      {% endif %}
-
-      <div class="sc-div"></div>
-
-      <!-- Amounts kept as requested -->
-      <div class="sc-amts">
-        <div class="sc-a tot">
-          <div class="al">Total</div>
-          <div class="av"><span class="fmt-text fmt-currency" data-value="{{ sale.total_amount|default:0 }}">{{ sale.total_amount|floatformat:2 }}</span></div>
-        </div>
-        <div class="sc-a pad">
-          <div class="al">Paid</div>
-          <div class="av"><span class="fmt-text fmt-currency" data-value="{{ sale.paid_amount|default:0 }}">{{ sale.paid_amount|floatformat:2 }}</span></div>
-        </div>
-        <div class="sc-a bal {% if sale.balance <= 0 %}ok{% endif %}">
-          <div class="al">Balance</div>
-          <div class="av"><span class="fmt-text fmt-currency" data-value="{{ sale.balance|default:0 }}">{{ sale.balance|floatformat:2 }}</span></div>
-        </div>
-      </div>
-
-      <!-- Progress -->
-      <div class="sc-prog">
-        <div class="sc-prog-bar"
-             style="width:{{ pct }}%; background:{% if pct >= 100 %}#22c55e{% elif pct >= 50 %}#3b82f6{% else %}#f59e0b{% endif %};"></div>
-      </div>
-
-      <!-- Footer: agent + date -->
-      <div class="sc-foot">
-        <div class="sc-agent">
-          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2.5"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-          {% if is_manager %}
-          <span>{{ sale.assigned_to.username|default:'&mdash;' }}</span>
+    <article class="sf-card" id="sale-card-{{ sale.id }}">
+      <a href="{% url 'sf_sale_detail' sale.id  %}" class="sc-card-link" aria-label="Open sale {{ sale.sale_ref|default:sale.name }}">
+        <!-- Same header structure as Inventory Location History -->
+        <div class="sc-head">
+          <div class="sc-head-main">
+            <div class="sc-name">{{ sale.name }}</div>
+            <div class="sc-meta">
+              <span class="sc-ref">{{ sale.sale_ref|default:'&mdash;' }}</span>
+            </div>
+          </div>
+          {% if sale.status.name %}
+          <span class="sc-badge" style="background:{{ sale.status.color|default:'#64748b' }};">{{ sale.status.name }}</span>
           {% else %}
-          <span><span class="fmt-text" data-value="{{ pct|default:0 }}">{{ pct|floatformat:2 }}</span>% collected</span>
+          <span class="sc-badge-empty">No status</span>
           {% endif %}
         </div>
-        <span class="sc-date sc-date-bottom">{{ sale.created_at|date:"Y-m-d" }}</span>
-      </div>
 
-    </a>
+        <!-- Most important information remains visible in the fixed-height card -->
+        <div class="sc-current">
+          <div class="sc-current-info">
+            <div class="sc-customer-icon"><i data-feather="user"></i></div>
+            <div class="sc-current-text">
+              <div class="sc-current-label">Customer</div>
+              <div class="sc-current-name">{{ sale.customer.name|default:'No customer' }}</div>
+            </div>
+          </div>
+          <div class="sc-total">
+            <div class="sc-total-label">Total</div>
+            <div class="sc-total-value">{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.total_amount|default:0 }}">{{ sale.total_amount|floatformat:2 }}</span></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Same toggle position and dimensions as Location History -->
+      <button type="button"
+              class="sc-toggle"
+              data-sale-id="{{ sale.id }}"
+              aria-expanded="false"
+              aria-controls="sale-more-{{ sale.id }}">
+        <i data-feather="info"></i>
+        <span>More Details</span>
+        <span class="sc-summary-badge"><span class="fmt-text" data-value="{{ pct|default:0 }}">{{ pct|floatformat:2 }}</span>% paid</span>
+        <i data-feather="chevron-down" class="sc-chevron"></i>
+      </button>
+
+      <!-- All remaining existing Sales Force fields stay accessible here -->
+      <div class="sc-more-panel" id="sale-more-{{ sale.id }}" aria-hidden="true">
+        <div class="sc-more-scroll">
+          <div class="sc-more-body">
+            {% if sale.customer.company %}
+            <div class="sc-company">
+              <i data-feather="briefcase"></i>
+              <span>{{ sale.customer.company }}</span>
+            </div>
+            {% endif %}
+
+            <div class="sc-detail-grid">
+              <div class="sc-detail-item">
+                <div class="label">Item Type</div>
+                <div class="value">{{ sale.item_type|default:'&mdash;' }}</div>
+              </div>
+              <div class="sc-detail-item">
+                <div class="label">Quantity</div>
+                <div class="value"><span class="fmt-text" data-value="{{ sale.quantity|default:0 }}">{{ sale.quantity|floatformat:2 }}</span></div>
+              </div>
+              <div class="sc-detail-item">
+                <div class="label">Unit Price</div>
+                <div class="value">{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.unit_price|default:0 }}">{{ sale.unit_price|floatformat:2 }}</span></div>
+              </div>
+              <div class="sc-detail-item">
+                <div class="label">Discount</div>
+                <div class="value discount">
+                  {% if sale.discount and sale.discount > 0 %}
+                    {% if sale.discount_type == 'fixed' %}{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.discount|default:0 }}">{{ sale.discount|floatformat:2 }}</span>{% else %}<span class="fmt-text" data-value="{{ sale.discount|default:0 }}">{{ sale.discount|floatformat:2 }}</span>%{% endif %}
+                  {% else %}&mdash;{% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="sc-payment-section">
+              <div class="sc-section-title"><i data-feather="credit-card"></i> Payment Details</div>
+              <div class="sc-amounts">
+                <div class="sc-amount total">
+                  <div class="label">Total</div>
+                  <div class="value"><span class="fmt-text fmt-currency" data-value="{{ sale.total_amount|default:0 }}">{{ sale.total_amount|floatformat:2 }}</span></div>
+                </div>
+                <div class="sc-amount paid">
+                  <div class="label">Paid</div>
+                  <div class="value"><span class="fmt-text fmt-currency" data-value="{{ sale.paid_amount|default:0 }}">{{ sale.paid_amount|floatformat:2 }}</span></div>
+                </div>
+                <div class="sc-amount balance {% if sale.balance <= 0 %}ok{% endif %}">
+                  <div class="label">Balance</div>
+                  <div class="value"><span class="fmt-text fmt-currency" data-value="{{ sale.balance|default:0 }}">{{ sale.balance|floatformat:2 }}</span></div>
+                </div>
+              </div>
+
+              <div class="sc-progress">
+                <div class="sc-progress-bar" style="width:{{ pct }}%; background:{% if pct >= 100 %}#22c55e{% elif pct >= 50 %}#3b82f6{% else %}#f59e0b{% endif %};"></div>
+              </div>
+
+              <div class="sc-detail-foot">
+                <div class="sc-agent">
+                  <i data-feather="user-check"></i>
+                  {% if is_manager %}
+                  <span>{{ sale.assigned_to.username|default:'&mdash;' }}</span>
+                  {% else %}
+                  <span><span class="fmt-text" data-value="{{ pct|default:0 }}">{{ pct|floatformat:2 }}</span>% collected</span>
+                  {% endif %}
+                </div>
+                <span class="sc-date">{{ sale.created_at|date:"Y-m-d" }}</span>
+              </div>
+            </div>
+
+            <a href="{% url 'sf_sale_detail' sale.id  %}" class="sc-open-sale">
+              <i data-feather="external-link"></i> Open Sale Details
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
     {% endfor %}
   </div>
 
@@ -453,6 +735,60 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', applyFinancialFormatting);
+  function closeSaleDetails(card, returnFocus) {
+    if (!card) return;
+    const button = card.querySelector('.sc-toggle');
+    const panel = card.querySelector('.sc-more-panel');
+    card.classList.remove('is-open');
+    if (button) button.setAttribute('aria-expanded', 'false');
+    if (panel) panel.setAttribute('aria-hidden', 'true');
+    if (returnFocus && button) button.focus();
+  }
+
+  function toggleSaleDetails(button) {
+    const card = button.closest('.sf-card');
+    const panel = card ? card.querySelector('.sc-more-panel') : null;
+    if (!card || !panel) return;
+
+    const shouldOpen = !card.classList.contains('is-open');
+    document.querySelectorAll('.sf-card.is-open').forEach(openCard => {
+      if (openCard !== card) closeSaleDetails(openCard, false);
+    });
+
+    card.classList.toggle('is-open', shouldOpen);
+    button.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    panel.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applyFinancialFormatting();
+
+    document.querySelectorAll('.sc-toggle').forEach(button => {
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleSaleDetails(button);
+      });
+    });
+
+    document.querySelectorAll('.sc-more-panel').forEach(panel => {
+      panel.addEventListener('click', function (event) {
+        event.stopPropagation();
+      });
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('.sf-card')) {
+      document.querySelectorAll('.sf-card.is-open').forEach(card => closeSaleDetails(card, false));
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      const openCard = document.querySelector('.sf-card.is-open');
+      if (openCard) closeSaleDetails(openCard, true);
+    }
+  });
 </script>
 {% endblock %}

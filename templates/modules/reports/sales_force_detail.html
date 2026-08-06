@@ -57,7 +57,7 @@
     </article>
   </div>
 
-  <div class="report-grid">
+  <div class="report-grid report-grid-sales-force">
     <article class="report-card span-full">
       <div class="report-card-header"><div class="report-card-title"><i data-feather="trending-up"></i><h4>Sales revenue over time</h4></div><span class="report-card-kicker">{{ trend_granularity }} performance</span></div>
       <div class="report-card-body">
@@ -72,45 +72,55 @@
       </div>
     </article>
 
-    <article class="report-card">
+    <article class="report-card sales-force-equal-card">
       <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Sales by status</h4></div><span class="report-card-kicker">Order count</span></div>
       <div class="report-card-body">
         {% if sales_by_status %}<div class="report-chart"><canvas id="salesStatusChart" aria-label="Sales by status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="pie-chart"></i><strong>No status distribution</strong><span>Sales status information will appear here.</span></div>{% endif %}
       </div>
     </article>
 
-    <article class="report-card">
+    <article class="report-card sales-force-equal-card">
       <div class="report-card-header"><div class="report-card-title"><i data-feather="repeat"></i><h4>Payments by method</h4></div><span class="report-card-kicker">Collection value</span></div>
       <div class="report-card-body">
         {% if payments_by_method %}<div class="report-chart"><canvas id="paymentMethodChart" aria-label="Payments by method chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="repeat"></i><strong>No payment method data</strong><span>Payment method totals will appear here.</span></div>{% endif %}
       </div>
     </article>
 
-    <article class="report-card span-full">
+    <article class="report-card sales-force-equal-card">
       <div class="report-card-header">
         <div class="report-card-title"><i data-feather="shopping-cart"></i><h4>Sales Orders</h4></div>
         {% if sales_orders %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search orders" data-report-search="salesOrdersTable" aria-label="Search sales orders"></div>{% endif %}
       </div>
       <div class="report-card-body p0">
         {% if sales_orders %}
-        <div class="report-table-wrap"><table id="salesOrdersTable" class="table report-table"><thead><tr><th>Order Ref</th><th>Customer</th><th>Status</th><th class="numeric">Amount</th><th>Date</th></tr></thead><tbody>
-          {% for order in sales_orders %}
-          <tr>
-            <td><span class="primary-cell">{{ order.sale_ref|default:"#"|add:order.id }}</span><span class="secondary-cell">{{ order.name|truncatechars:40 }}</span></td>
-            <td>{{ order.customer.name|default:"—" }}</td>
-            <td><span class="badge badge-blue">{{ order.status.name|default:"No status" }}</span></td>
-            <td class="numeric">LKR {{ order.total_amount|floatformat:0 }}</td>
-            <td>{{ order.created_at|date:"M d, Y" }}</td>
-          </tr>
-          {% endfor %}
-        </tbody></table></div>
-        {% else %}<div class="report-empty"><i data-feather="shopping-cart"></i><strong>No sales orders</strong><span>Sales orders will appear here.</span></div>{% endif %}
+        <div class="report-table-wrap">
+          <table id="salesOrdersTable" class="table report-table">
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Status</th><th class="numeric">Amount</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {% for sale in sales_orders %}
+              <tr>
+                <td class="primary-cell">
+                  <a href="/m/sales_force/sales/{{ sale.id }}/">{{ sale.sale_ref|default:sale.name }}</a>
+                  {% if sale.sale_ref %}<span class="cell-sub">{{ sale.name }}</span>{% endif %}
+                </td>
+                <td>{{ sale.customer.name|default:"—" }}</td>
+                <td><span class="report-status-dot"{% if sale.status and sale.status.color %} style="background:{{ sale.status.color }};box-shadow:0 0 0 3px {{ sale.status.color }}22;"{% endif %}></span>{{ sale.status.name|default:"No status" }}</td>
+                <td class="numeric">LKR {{ sale.total_amount|floatformat:0 }}</td>
+                <td>{{ sale.created_at|date:"M d, Y" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}<div class="report-empty"><i data-feather="shopping-cart"></i><strong>No sales orders</strong><span>Sales orders created in the selected date range will appear here.</span></div>{% endif %}
       </div>
     </article>
   </div>
 
-  <div class="report-note"><i data-feather="info"></i><span>Sales, orders, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
-  <noscript><div class="report-noscript">JavaScript is required to display charts. The sales orders table remains available.</div></noscript>
+  <div class="report-note"><i data-feather="info"></i><span>Sales orders, status, payment, chart, and total values are calculated from records dated {{ date_range_label }} (inclusive).</span></div>
+  <noscript><div class="report-noscript">JavaScript is required to display charts. The Sales Orders table remains available.</div></noscript>
 
     {{ sales_over_time|json_script:"sales-over-time-data" }}
 {{ payments_over_time|json_script:"payments-over-time-data" }}

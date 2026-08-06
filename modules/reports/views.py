@@ -20,14 +20,15 @@ from modules.sales_force.models import SfPayment, SfSale
 from modules.social_leads.models import SocialLeadsLead
 
 
-DEFAULT_REPORT_DAYS = 30
+DEFAULT_REPORT_DAYS = 90
 DAILY_TREND_MAX_DAYS = 120
 
 
 def _resolve_date_range(request):
     """Parse and validate an inclusive custom date range from the query string.
 
-    The default range is the last 30 days as per Reports Module requirements.
+    The previous Reports behaviour used the last 90 days by default. That remains
+    the reset/default range so existing report expectations are preserved.
     """
     today = timezone.localdate()
     default_end = today
@@ -47,7 +48,7 @@ def _resolve_date_range(request):
         end_date = default_end
         start_value = raw_start
         end_value = raw_end
-        error = "Select both a start date and an end date. The default 30-day range is shown."
+        error = "Select both a start date and an end date. The default 90-day range is shown."
     else:
         parsed_start = parse_date(raw_start)
         parsed_end = parse_date(raw_end)
@@ -56,13 +57,13 @@ def _resolve_date_range(request):
             end_date = default_end
             start_value = raw_start
             end_value = raw_end
-            error = "Enter valid dates. The default 30-day range is shown."
+            error = "Enter valid dates. The default 90-day range is shown."
         elif parsed_end < parsed_start:
             start_date = default_start
             end_date = default_end
             start_value = raw_start
             end_value = raw_end
-            error = "End Date cannot be earlier than Start Date. The default 30-day range is shown."
+            error = "End Date cannot be earlier than Start Date. The default 90-day range is shown."
         else:
             start_date = parsed_start
             end_date = parsed_end
@@ -291,8 +292,12 @@ def sales_force_report(request):
         count=Count("id"),
     ).order_by("period")
 
-    # Sales Orders table (replacing Top Customers)
-    sales_orders = sales.select_related("customer", "status").order_by("-created_at")[:50]
+    sales_by_customer = sales.filter(customer__isnull=False).values(
+        "customer__name"
+    ).annotate(
+        total_revenue=Sum("total_amount"),
+        count=Count("id"),
+    ).order_by("-total_revenue")[:10]
 
     sales_by_status = sales.values("status__name").annotate(
         count=Count("id"),
@@ -313,6 +318,12 @@ def sales_force_report(request):
         count=Count("id"),
     ).order_by("-total_amount")
 
+    # Individual sales rows for the Sales Orders card. This reuses the
+    # already-filtered queryset and does not change any report calculation.
+    sales_orders = sales.select_related(
+        "customer", "status", "assigned_to"
+    ).order_by("-created_at")[:10]
+
     sales_summary = sales.aggregate(
         total_revenue=Sum("total_amount"),
         total_sales=Count("id"),
@@ -327,10 +338,11 @@ def sales_force_report(request):
         "module_name": "Sales Force",
         "trend_granularity": trend_granularity,
         "sales_over_time": list(sales_over_time),
-        "sales_orders": list(sales_orders),
+        "sales_by_customer": list(sales_by_customer),
         "sales_by_status": list(sales_by_status),
         "payments_over_time": list(payments_over_time),
         "payments_by_method": list(payments_by_method),
+        "sales_orders": sales_orders,
         "sales_total_revenue": round(sales_summary["total_revenue"] or 0, 2),
         "sales_total_count": sales_summary["total_sales"] or 0,
         "payment_total_collected": round(payment_summary["total_collected"] or 0, 2),
@@ -473,28 +485,6 @@ def inventory_report(request):
         total_change=Sum("quantity_change"),
     ).order_by("period")
 
-    # Item usage table for consumable items
-    consumable_items = InvItem.objects.filter(item_type="consumable")
-    item_usage_data = []
-    for item in consumable_items:
-        usage_transactions = InvTransaction.objects.filter(
-            item=item,
-            transaction_type="usage",
-            created_at__gte=date_range["start_datetime"],
-            created_at__lt=date_range["end_datetime_exclusive"],
-        )
-        total_used = abs(usage_transactions.aggregate(total=Sum("quantity_change"))["total"] or 0)
-        if total_used > 0 or item.quantity > 0:
-            item_usage_data.append({
-                "item_id": item.item_id,
-                "name": item.name,
-                "category_name": item.category.name if item.category else "Uncategorised",
-                "initial_quantity": item.quantity + total_used,
-                "used_quantity": total_used,
-                "remaining_quantity": item.quantity,
-            })
-    item_usage_data.sort(key=lambda x: x["used_quantity"], reverse=True)
-
     low_stock_items = inventory_items.filter(item_type="consumable").filter(
         Q(quantity__lte=F("min_quantity")) | Q(quantity__lt=10)
     ).select_related("category").order_by("quantity")[:15]
@@ -529,7 +519,6 @@ def inventory_report(request):
         "items_by_condition": list(items_by_condition),
         "transactions_by_type": list(transactions_by_type),
         "transactions_over_time": list(transactions_over_time),
-        "item_usage_data": item_usage_data,
         "low_stock_items": low_stock_items,
         "active_checkouts": active_checkouts,
         "inventory_value_by_category": list(inventory_value_by_category),
