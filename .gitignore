@@ -25,6 +25,7 @@ db/
 media/
 staticfiles/
 static/production_images/*
+static/inter_com_attachments/*
 
 # Environment and local configuration
 .env

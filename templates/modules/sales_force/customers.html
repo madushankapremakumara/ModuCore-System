@@ -37,16 +37,13 @@
 </style>
 
 <div class="sf-wrap">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:var(--c-muted);">
-  <a href="{% url 'sf_index'  %}" style="text-decoration:none;color:inherit;">Sales Force</a>
-  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
-  <span>Customers</span>
-</div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-  <h2 style="margin:0;font-size:21px;font-weight:700;color:var(--c-text);">Customers</h2>
-  <a href="{% url 'sf_customer_add'  %}" class="btn-sf btn-primary">
-    <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add Customer
-  </a>
+<!-- Nav -->
+<div class="sf-nav">
+  <a href="{% url 'sf_index'  %}"><i data-feather="briefcase" style="width:13px;height:13px;"></i> Sales</a>
+  <a href="{% url 'sf_customers'  %}"><i data-feather="users" style="width:13px;height:13px;"></i> Customers</a>
+  <a href="{% url 'sf_finished'  %}"><i data-feather="check-circle" style="width:13px;height:13px;"></i> Finished</a>
+  <a href="{% url 'sf_leaderboard'  %}" class="active"><i data-feather="bar-chart-2" style="width:13px;height:13px;"></i> Leaderboard</a>
+  <a href="{% url 'sf_invoices'  %}"><i data-feather="file-text" style="width:13px;height:13px;"></i> Invoices</a>
 </div>
 
 <div class="sf-card">
@@ -61,6 +58,9 @@
       {% if search %}
       <a href="{% url 'sf_customers'  %}" class="btn-sf btn-secondary btn-sm">✕</a>
       {% endif %}
+      <a href="{% url 'sf_customer_add'  %}" class="btn-sf btn-primary">
+        <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add Customer
+      </a>
     </form>
   </div>
 
