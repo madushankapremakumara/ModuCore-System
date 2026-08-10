@@ -30,7 +30,7 @@
 
 /* ── Sale hero card ── */
 .sf-hero { background:var(--c-card); border:1px solid var(--c-border); border-radius:12px; padding:22px 24px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
-.sf-badge { display:inline-flex; align-items:center; justify-content:center; min-height:22px; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; letter-spacing:.2px; white-space:nowrap; }
+.sf-badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; letter-spacing:.2px; }
 
 /* ── Amount boxes ── */
 .sf-amounts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:20px; }
@@ -115,14 +115,8 @@
 
 <div class="sf-wrap">
 
-<!-- Nav -->
-<div style="display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid var(--c-border);flex-wrap:wrap;">
-  <a href="{% url 'sf_index' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="briefcase" style="width:12px;height:12px;"></i> Sales</a>
-  <a href="{% url 'sf_customers' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="users" style="width:12px;height:12px;"></i> Customers</a>
-  <a href="{% url 'sf_finished' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="check-circle" style="width:12px;height:12px;"></i> Finished</a>
-  <a href="{% url 'sf_leaderboard' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="bar-chart-2" style="width:12px;height:12px;"></i> Leaderboard</a>
-  <a href="{% url 'sf_invoices' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="file-text" style="width:12px;height:12px;"></i> Invoices{% if unread and unread > 0 %}<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;background:#dc2626;color:#fff;border-radius:8px;font-size:9px;font-weight:800;">{{ unread }}</span>{% endif %}</a>
-</div>
+<!-- Shared, fixed-size Sales Force navigation -->
+{% include "modules/sales_force/_module_nav.html" with active_tab="sales" %}
 
 <div class="sf-breadcrumb">
   <a href="{% url 'sf_index'  %}">Sales Force</a>
@@ -141,7 +135,7 @@
         {{ sale.name }}
       </h2>
       {% if sale.status.name %}
-      <span class="sf-badge" style="background:{{ sale.status.color|default:'#6c757d' }};">{{ sale.status.name }}</span>
+      <span class="sf-badge" style="background:{{ sale.status.color|default:'#e2e8f0' }};">{{ sale.status.name }}</span>
       {% endif %}
       {% if sale.description %}
       <p style="margin:12px 0 0;font-size:13px;color:var(--c-muted);line-height:1.6;max-width:580px;">

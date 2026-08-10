@@ -5,11 +5,6 @@
 <style>
 .sf-wrap{--c-card:#fff;--c-surf:#f8fafc;--c-text:#0f172a;--c-sub:#475569;--c-muted:#94a3b8;--c-border:#e2e8f0;--c-blue:#2563eb;--c-green:#16a34a;--c-red:#dc2626;--c-amber:#d97706;--c-purple:#7c3aed;}
 .sf-wrap{color:var(--c-text);}
-.sf-nav{display:flex;gap:4px;margin-bottom:22px;border-bottom:2px solid var(--c-border);}
-.sf-nav a{padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:var(--c-muted);border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;transition:.15s;display:flex;align-items:center;gap:6px;}
-.sf-nav a:hover{color:var(--c-text);background:var(--c-surf);}
-.sf-nav a.active{color:var(--c-blue);border-bottom-color:var(--c-blue);}
-.notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;background:#dc2626;color:#fff;border-radius:9px;font-size:10px;font-weight:800;margin-left:4px;}
 .sf-card{background:var(--c-card);border:1px solid var(--c-border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:16px;}
 .sf-card-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--c-border);flex-wrap:wrap;gap:10px;}
 .sf-card-hd h3{margin:0;font-size:14px;font-weight:700;color:var(--c-text);}
@@ -40,14 +35,7 @@
 </style>
 
 <div class="sf-wrap">
-<div class="sf-nav">
-  <a href="{% url 'sf_index'  %}"><i data-feather="briefcase" style="width:13px;height:13px;"></i> Sales</a>
-  <a href="{% url 'sf_customers'  %}"><i data-feather="users" style="width:13px;height:13px;"></i> Customers</a>
-  <a href="{% url 'sf_finished'  %}"><i data-feather="check-circle" style="width:13px;height:13px;"></i> Finished</a>
-  <a href="{% url 'sf_leaderboard'  %}"><i data-feather="bar-chart-2" style="width:13px;height:13px;"></i> Leaderboard</a>
-  <a href="{% url 'sf_invoices'  %}" class="active"><i data-feather="file-text" style="width:13px;height:13px;"></i> Invoices</a>
-</div>
-
+{% include "modules/sales_force/_module_nav.html" with active_tab="invoices" %}
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
   <div>
     <h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Invoices</h2>
