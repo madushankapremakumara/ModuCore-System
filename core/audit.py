@@ -22,16 +22,22 @@ from __future__ import annotations
 
 
 def log_action(
-    user_id: int | None,
-    username: str | None,
-    action: str,
+    user_id: int | None = None,
+    username: str | None = None,
+    action: str = "",
     target: str = "",
     detail: str = "",
     ip: str | None = None,
+    *,
+    user: object | int | None = None,
+    ip_address: str | None = None,
 ):
     """
     Insert one audit log entry.
     Safe to call before migrations are applied (catches DB errors silently).
+
+    Accept both the legacy `user_id, username` positional form and the newer
+    `user=` alias for convenience.
 
     action naming:  domain.verb
       auth.login  auth.logout  auth.login_fail
@@ -42,6 +48,17 @@ def log_action(
       permission.update
       node.register  node.approve  node.block  node.delete
     """
+    if user is not None:
+        if hasattr(user, "id"):
+            user_id = user.id
+        else:
+            user_id = int(user) if user is not None else None
+        if username is None and hasattr(user, "username"):
+            username = user.username
+
+    if ip_address is not None:
+        ip = ip_address
+
     try:
         from core.models import AuditLog
         AuditLog.objects.create(

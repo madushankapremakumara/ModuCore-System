@@ -2,15 +2,15 @@
 {% block title %}Users{% endblock %}
 {% block page_title %}Users{% endblock %}
 
-{% block topbar_actions %}
-<a href="/admin/users/new/" class="btn btn-primary btn-sm">
-  <i data-feather="user-plus"></i> New User
-</a>
-{% endblock %}
 
 {% block content %}
 <div class="card">
   <div class="card-header">
+    <div class="topbar-actions">
+      <a href="/admin/users/new/" class="btn btn-primary btn-sm">
+        <i data-feather="user-plus"></i> New User
+      </a>
+    </div>
     <form method="GET" class="search-form">
       <div class="input-icon" style="max-width:280px">
         <i data-feather="search"></i>
