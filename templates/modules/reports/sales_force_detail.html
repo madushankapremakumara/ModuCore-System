@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
 <div class="reports-shell reports-details-page">
+  {% include "modules/reports/_report_header.html" with active_report="sales_force" %}
+
+  {% include "modules/reports/_details_tabs.html" with active_report="sales_force" %}
+
   <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
     <div class="report-date-filter-card-header">
       <i data-feather="filter" aria-hidden="true"></i>
@@ -15,8 +19,6 @@
     </div>
     {% include "modules/reports/_date_range_filter.html" %}
   </section>
-
-  {% include "modules/reports/_details_tabs.html" with active_report="sales_force" %}
 
   <section
     id="reportTabPanel"
@@ -26,13 +28,6 @@
     aria-labelledby="report-tab-sales-force"
     tabindex="0"
   >
-  <section class="report-hero" aria-labelledby="sales-report-title">
-    <div class="report-hero-copy">
-      <span class="report-hero-icon"><i data-feather="briefcase"></i></span>
-      <div><h2 id="sales-report-title">Sales Force performance</h2><p>Review revenue movement, payment collection, customer contribution, and sales status distribution.</p></div>
-    </div>
-    <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
-  </section>
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -42,7 +37,7 @@
     </article>
     <article class="report-metric success">
       <div class="report-metric-top"><span class="report-metric-label">Sales revenue</span><span class="report-metric-icon"><i data-feather="trending-up"></i></span></div>
-      <div class="report-metric-value">LKR {{ sales_total_revenue|floatformat:0 }}</div>
+      <div class="report-metric-value">LKR {{ sales_total_revenue|floatformat:2 }}</div>
       <div class="report-metric-meta">Total value of filtered sales</div>
     </article>
     <article class="report-metric purple">
@@ -52,7 +47,7 @@
     </article>
     <article class="report-metric warning">
       <div class="report-metric-top"><span class="report-metric-label">Collected</span><span class="report-metric-icon"><i data-feather="dollar-sign"></i></span></div>
-      <div class="report-metric-value">LKR {{ payment_total_collected|floatformat:0 }}</div>
+      <div class="report-metric-value">LKR {{ payment_total_collected|floatformat:2 }}</div>
       <div class="report-metric-meta">Filtered payment total</div>
     </article>
   </div>
@@ -107,7 +102,7 @@
                 </td>
                 <td>{{ sale.customer.name|default:"—" }}</td>
                 <td><span class="report-status-dot"{% if sale.status and sale.status.color %} style="background:{{ sale.status.color }};box-shadow:0 0 0 3px {{ sale.status.color }}22;"{% endif %}></span>{{ sale.status.name|default:"No status" }}</td>
-                <td class="numeric">LKR {{ sale.total_amount|floatformat:0 }}</td>
+                <td class="numeric">LKR {{ sale.total_amount|floatformat:2 }}</td>
                 <td>{{ sale.created_at|date:"M d, Y" }}</td>
               </tr>
               {% endfor %}
@@ -132,5 +127,5 @@
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="{% static 'js/reports.js' %}"></script>
+<script src="{% static 'js/reports.js' %}?v=20260810-header-fix"></script>
 {% endblock %}

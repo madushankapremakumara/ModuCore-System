@@ -20,15 +20,15 @@ from modules.sales_force.models import SfPayment, SfSale
 from modules.social_leads.models import SocialLeadsLead
 
 
-DEFAULT_REPORT_DAYS = 90
+DEFAULT_REPORT_DAYS = 30
 DAILY_TREND_MAX_DAYS = 120
 
 
 def _resolve_date_range(request):
     """Parse and validate an inclusive custom date range from the query string.
 
-    The previous Reports behaviour used the last 90 days by default. That remains
-    the reset/default range so existing report expectations are preserved.
+    Reports default to the last 30 days when no date range is supplied.
+    Explicit Start Date / End Date query parameters continue to override this default.
     """
     today = timezone.localdate()
     default_end = today
@@ -48,7 +48,7 @@ def _resolve_date_range(request):
         end_date = default_end
         start_value = raw_start
         end_value = raw_end
-        error = "Select both a start date and an end date. The default 90-day range is shown."
+        error = "Select both a start date and an end date. The default 30-day range is shown."
     else:
         parsed_start = parse_date(raw_start)
         parsed_end = parse_date(raw_end)
@@ -57,13 +57,13 @@ def _resolve_date_range(request):
             end_date = default_end
             start_value = raw_start
             end_value = raw_end
-            error = "Enter valid dates. The default 90-day range is shown."
+            error = "Enter valid dates. The default 30-day range is shown."
         elif parsed_end < parsed_start:
             start_date = default_start
             end_date = default_end
             start_value = raw_start
             end_value = raw_end
-            error = "End Date cannot be earlier than Start Date. The default 90-day range is shown."
+            error = "End Date cannot be earlier than Start Date. The default 30-day range is shown."
         else:
             start_date = parsed_start
             end_date = parsed_end
