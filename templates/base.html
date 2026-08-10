@@ -110,12 +110,12 @@
 </div>
 
 <!-- Floating notification button — tracks updates from core and every module -->
-<button id="notifFab" class="notif-fab" title="Notifications" aria-label="Notifications">
+{% comment %} <button id="notifFab" class="notif-fab" title="Notifications" aria-label="Notifications">
   <i data-feather="bell"></i>
   <span id="notifFabBadge" class="notif-fab-badge{% if not unread_notifications_count %} hidden{% endif %}">{{ unread_notifications_count }}</span>
-</button>
+</button> {% endcomment %}
 
-<div id="notifPanel" class="notif-panel">
+{% comment %} <div id="notifPanel" class="notif-panel">
   <div class="notif-panel-header">
     <span class="notif-panel-title">Notifications</span>
     <button id="notifMarkAll" class="notif-panel-mark-all">Mark all read</button>
@@ -126,7 +126,7 @@
       <div>Loading…</div>
     </div>
   </div>
-</div>
+</div> {% endcomment %}
 {% endif %}
 
 <script>feather.replace();</script>
@@ -208,7 +208,7 @@
     $panel.removeClass('open');
   }
 
-  $fab.on('click', function (e) {
+ $fab.on('click', function (e) {
     e.stopPropagation();
     isOpen ? closePanel() : openPanel();
   });
