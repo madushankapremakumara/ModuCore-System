@@ -1,80 +1,69 @@
 <style>
-/* Reports-only true white theme.
-   Theme colours only: no dimensions, spacing, layout, typography, data, or behaviour are changed. */
-html:has(.reports-shell) {
-  --bg: #f8fafc;
+/* Reports-only white content theme.
+   The surrounding page background, layout, dimensions, typography and behaviour are unchanged. */
+.reports-shell.reports-details-page {
   --bg2: #ffffff;
   --bg3: #f8fafc;
   --surface: #f1f5f9;
   --border: #e2e8f0;
   --border-l: #cbd5e1;
   --text: #0f172a;
-  --text-muted: #475569;
+  --text-muted: #64748b;
   --text-dim: #94a3b8;
-  --accent: #4f8ef7;
-  --accent-h: #397ce9;
-  --accent-dim: #eef5ff;
-}
-
-/* Keep the shared sidebar and notification UI in their original dark theme. */
-html:has(.reports-shell) .sidebar,
-html:has(.reports-shell) .notif-panel,
-html:has(.reports-shell) .notif-fab {
-  --bg: #0f1117;
-  --bg2: #161b27;
-  --bg3: #1e2435;
-  --surface: #242a3a;
-  --border: #2e3650;
-  --border-l: #3d4a6b;
-  --text: #e2e8f8;
-  --text-muted: #7a8aad;
-  --text-dim: #4a5a7a;
-  --accent: #4f8ef7;
-  --accent-h: #6ba3ff;
-  --accent-dim: #1a2d5a;
-}
-
-html:has(.reports-shell) body,
-html:has(.reports-shell) .layout,
-html:has(.reports-shell) .content {
-  background: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-html:has(.reports-shell) .topbar {
-  background: #ffffff !important;
-  color: #0f172a !important;
-  border-bottom-color: #e2e8f0 !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-}
-
-html:has(.reports-shell) .page-title {
-  color: #0f172a !important;
-}
-
-/* Main report surfaces. */
-.reports-shell,
-.reports-shell .report-tab-panel {
+  --accent-dim: #eff6ff;
   color: #0f172a;
 }
 
-.reports-shell .report-date-filter-card,
-.reports-shell .report-date-range-form,
-.reports-shell .report-range-summary,
-.reports-shell .report-hero,
-.reports-shell .report-metric,
-.reports-shell .report-card {
+/* Tabs: white in every state; primary colour is used only as the active accent. */
+.reports-shell .report-quick-link,
+.reports-shell .report-quick-link:hover,
+.reports-shell .report-quick-link.active,
+.reports-shell .report-quick-link.is-loading-target {
   background: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, .06) !important;
 }
 
-.reports-shell .report-hero {
+.reports-shell .report-quick-link {
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+
+.reports-shell .report-quick-link:hover {
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09) !important;
+}
+
+.reports-shell .report-quick-link.active,
+.reports-shell .report-quick-link.is-loading-target {
+  color: var(--accent) !important;
+  border-color: rgba(79, 142, 247, 0.55) !important;
+  box-shadow:
+    inset 0 -3px 0 var(--accent),
+    0 3px 10px rgba(79, 142, 247, 0.13) !important;
+}
+
+.reports-shell .report-quick-link svg,
+.reports-shell .report-quick-link strong {
+  color: inherit !important;
+}
+
+/* Every Reports content surface is white. No background is applied to the page or shell. */
+.reports-shell .report-date-filter-card,
+.reports-shell .report-hero,
+.reports-shell .report-metric,
+.reports-shell .report-card,
+.reports-shell .report-range-summary {
+  background: #ffffff !important;
   background-image: none !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.07) !important;
 }
 
 .reports-shell .report-card-header,
-.reports-shell .report-card-body {
+.reports-shell .report-card-body,
+.reports-shell .report-table-wrap {
   background: #ffffff !important;
 }
 
@@ -85,22 +74,146 @@ html:has(.reports-shell) .page-title {
   border-color: #e2e8f0 !important;
 }
 
-/* All report text remains readable on white. */
-.reports-shell h2,
-.reports-shell h3,
-.reports-shell h4,
+/* Chart canvases remain the same size and position; only their surface is changed. */
+.reports-shell .report-chart {
+  background: #ffffff !important;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px #eef2f7 !important;
+}
+
+/* Tables retain their existing structure, dimensions and columns. */
+.reports-shell .report-table,
+.reports-shell .report-table tbody,
+.reports-shell .report-table tbody tr,
+.reports-shell .report-table td {
+  background: #ffffff !important;
+  color: #334155 !important;
+}
+
+.reports-shell .report-table thead,
+.reports-shell .report-table th {
+  background: #f8fafc !important;
+  color: #64748b !important;
+}
+
+.reports-shell .report-table tbody tr:hover,
+.reports-shell .report-table tr.is-alert:hover {
+  background: #f8fafc !important;
+}
+
+.reports-shell .report-table tbody tr:hover td,
+.reports-shell .report-table tr.is-alert:hover td {
+  background: #f8fafc !important;
+}
+
+.reports-shell .report-table tr.is-alert,
+.reports-shell .report-table tr.is-alert td {
+  background: #fffafa !important;
+}
+
+.reports-shell .report-table a {
+  color: var(--accent) !important;
+}
+
+/* Filters, search boxes, date pickers and dropdowns use white inputs. */
+.reports-shell .form-control,
+.reports-shell input.form-control,
+.reports-shell select.form-control,
+.reports-shell textarea.form-control {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  color-scheme: light !important;
+  box-shadow: none !important;
+}
+
+.reports-shell .form-control::placeholder {
+  color: #94a3b8 !important;
+}
+
+.reports-shell .form-control:hover {
+  border-color: #94a3b8 !important;
+}
+
+.reports-shell .form-control:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.13) !important;
+}
+
+.reports-shell select.form-control option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.reports-shell .report-date-input > svg,
+.reports-shell .report-search > svg {
+  color: #64748b !important;
+}
+
+.reports-shell .report-date-field label,
+.reports-shell .report-date-filter-card-header,
+.reports-shell .report-range-summary {
+  color: #64748b !important;
+}
+
+/* Quick-range controls remain functionally identical and match the white theme. */
+#report-date-range-form .report-quick-date-label {
+  color: #64748b !important;
+}
+
+#report-date-range-form .report-quick-date-btn,
+#report-date-range-form .report-quick-date-btn:hover {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+
+#report-date-range-form .report-quick-date-btn:hover {
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.08) !important;
+}
+
+#report-date-range-form .report-quick-date-btn.active,
+#report-date-range-form .report-quick-date-btn[aria-pressed="true"] {
+  background: #ffffff !important;
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: inset 0 -2px 0 var(--accent) !important;
+}
+
+/* Primary actions keep the application accent; secondary actions use a white surface. */
+.reports-shell .btn-primary,
+.reports-shell .btn-primary:hover {
+  color: #ffffff !important;
+}
+
+.reports-shell .btn-ghost {
+  background: #ffffff !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+}
+
+.reports-shell .btn-ghost:hover {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Text and icon contrast on white surfaces. */
+.reports-shell .report-hero h2,
+.reports-shell .report-section-title h3,
 .reports-shell .report-metric-value,
+.reports-shell .report-card-title h4,
 .reports-shell .report-list-value,
 .reports-shell .report-funnel-value,
 .reports-shell .report-table .primary-cell,
-.reports-shell .report-table td,
 .reports-shell .report-empty strong {
   color: #0f172a !important;
 }
 
-.reports-shell p,
-.reports-shell .report-date-filter-card-header,
-.reports-shell .report-date-field label,
+.reports-shell .report-hero p,
+.reports-shell .report-section-title p,
 .reports-shell .report-metric-label,
 .reports-shell .report-metric-meta,
 .reports-shell .report-card-kicker,
@@ -111,181 +224,50 @@ html:has(.reports-shell) .page-title {
   color: #64748b !important;
 }
 
-/* White tabs; selected tab uses the existing application blue. */
-.reports-shell .report-quick-link {
+.reports-shell .report-card-title svg,
+.reports-shell .report-metric-icon,
+.reports-shell .report-empty svg {
   color: #64748b !important;
-  background: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, .05) !important;
-}
-
-.reports-shell .report-quick-link:hover {
-  color: #0f172a !important;
-  background: #ffffff !important;
-  border-color: #b8c4d4 !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, .08) !important;
-}
-
-.reports-shell .report-quick-link.active,
-.reports-shell .report-quick-link.is-loading-target {
-  color: #ffffff !important;
-  background: #4f8ef7 !important;
-  border-color: #4f8ef7 !important;
-  box-shadow: 0 4px 12px rgba(79, 142, 247, .24) !important;
-}
-
-.reports-shell .report-quick-link.active svg,
-.reports-shell .report-quick-link.is-loading-target svg {
-  color: #ffffff !important;
-}
-
-/* Date fields, search fields, and buttons. */
-.reports-shell .form-control,
-.reports-shell .report-date-input .form-control,
-.reports-shell .report-search input {
-  color: #0f172a !important;
-  background: #ffffff !important;
-  border-color: #cbd5e1 !important;
-  color-scheme: light !important;
-}
-
-.reports-shell .form-control:focus,
-.reports-shell .report-date-input .form-control:focus,
-.reports-shell .report-search input:focus {
-  border-color: #4f8ef7 !important;
-  box-shadow: 0 0 0 3px rgba(79, 142, 247, .12) !important;
-}
-
-.reports-shell .form-control::placeholder,
-.reports-shell .report-search input::placeholder {
-  color: #94a3b8 !important;
-}
-
-.reports-shell .report-date-input > svg,
-.reports-shell .report-search svg {
-  color: #64748b !important;
-}
-
-.reports-shell .btn-primary {
-  color: #ffffff !important;
-  background: #4f8ef7 !important;
-  border-color: #4f8ef7 !important;
-}
-
-.reports-shell .btn-primary:hover {
-  color: #ffffff !important;
-  background: #397ce9 !important;
-  border-color: #397ce9 !important;
-}
-
-.reports-shell .btn-ghost {
-  color: #475569 !important;
-  background: #ffffff !important;
-  border-color: #cbd5e1 !important;
-}
-
-.reports-shell .btn-ghost:hover {
-  color: #0f172a !important;
-  background: #f8fafc !important;
-  border-color: #94a3b8 !important;
-}
-
-/* Quick date buttons from the enhanced date filter. */
-#report-date-range-form .report-quick-date-label {
-  color: #64748b !important;
-}
-
-#report-date-range-form .report-quick-date-btn {
-  color: #475569 !important;
-  background: #ffffff !important;
-  border-color: #cbd5e1 !important;
-}
-
-#report-date-range-form .report-quick-date-btn:hover {
-  color: #0f172a !important;
-  background: #f8fafc !important;
-  border-color: #94a3b8 !important;
-}
-
-#report-date-range-form .report-quick-date-btn.active,
-#report-date-range-form .report-quick-date-btn[aria-pressed="true"] {
-  color: #ffffff !important;
-  background: #4f8ef7 !important;
-  border-color: #4f8ef7 !important;
-  box-shadow: 0 2px 7px rgba(79, 142, 247, .22) !important;
-}
-
-/* Tables and supporting components. */
-.reports-shell .report-table,
-.reports-shell .report-table tbody,
-.reports-shell .report-table tr,
-.reports-shell .report-table td {
-  background-color: #ffffff;
-}
-
-.reports-shell .report-table th {
-  color: #475569 !important;
-  background: #f8fafc !important;
-}
-
-.reports-shell .report-table tbody tr:hover,
-.reports-shell .report-table tbody tr:hover td {
-  background: #f8fafc !important;
-}
-
-.reports-shell .report-table tr.is-alert,
-.reports-shell .report-table tr.is-alert td {
-  background: #fff7f7 !important;
-}
-
-.reports-shell .report-table tr.is-alert:hover,
-.reports-shell .report-table tr.is-alert:hover td {
-  background: #fef2f2 !important;
 }
 
 .reports-shell .report-hero-icon,
 .reports-shell .report-section-title > span:first-child {
-  color: #4f8ef7 !important;
-  background: #eef5ff !important;
-  border-color: #cfe1ff !important;
+  color: var(--accent) !important;
+  background: #eff6ff !important;
+  border-color: rgba(79, 142, 247, 0.25) !important;
 }
 
 .reports-shell .report-metric-icon,
 .reports-shell .report-funnel-track {
-  color: #64748b !important;
   background: #f1f5f9 !important;
 }
 
+/* Supporting information stays white while retaining its semantic accent. */
 .reports-shell .report-note {
+  background: #ffffff !important;
   color: #475569 !important;
-  background: #eef5ff !important;
-  border-color: #cfe1ff !important;
+  border-color: rgba(79, 142, 247, 0.28) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
 }
 
-.reports-shell .report-note svg,
-.reports-shell .report-detail-link,
-.reports-shell .report-back-link:hover {
-  color: #4f8ef7 !important;
-}
-
-.reports-shell .badge-blue {
-  color: #2563eb !important;
-  background: #eff6ff !important;
+.reports-shell .report-noscript {
+  background: #ffffff !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
 }
 
 .reports-shell .report-filter-error {
-  color: #dc2626 !important;
-  background: #fef2f2 !important;
-  border-color: #fecaca !important;
+  background: #ffffff !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
 }
 
+.reports-shell .badge-gray {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+}
+
+/* Preserve the loading behaviour while making its overlay suitable for white content. */
 .reports-shell .report-tab-panel.is-loading::before {
-  background: rgba(248, 250, 252, .82) !important;
-}
-
-.reports-shell .report-tab-panel.is-loading::after {
-  border-color: rgba(79, 142, 247, .22) !important;
-  border-top-color: #4f8ef7 !important;
+  background: rgba(255, 255, 255, 0.74) !important;
 }
 </style>
 

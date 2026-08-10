@@ -94,11 +94,65 @@
   color:inherit;
   text-decoration:none;
   border-radius:16px 16px 0 0;
+  cursor:pointer;
 }
 .sc-card-link:hover { color:inherit; text-decoration:none; }
 .sc-card-link:focus-visible {
   outline:3px solid rgba(37,99,235,.18);
   outline-offset:2px;
+}
+
+/* Compact edit action aligned with the existing status badge */
+.sc-head-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.sc-edit-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:2px 7px;
+  min-height:19px;
+  box-sizing:border-box;
+  border:1px solid rgba(37,99,235,.35);
+  border-radius:999px;
+  background:#ffffff;
+  color:var(--sf-blue);
+  font-size:9.5px;
+  line-height:1.4;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+  transition:background-color .15s ease, border-color .15s ease,
+             box-shadow .15s ease, transform .15s ease, color .15s ease;
+}
+.sc-edit-btn svg {
+  width:10px;
+  height:10px;
+  flex-shrink:0;
+}
+.sc-edit-btn:hover {
+  background:#eff6ff;
+  border-color:var(--sf-blue);
+  color:#1d4ed8;
+  box-shadow:0 2px 5px rgba(37,99,235,.14);
+  transform:translateY(-1px);
+  text-decoration:none;
+}
+.sc-edit-btn:focus-visible {
+  outline:3px solid rgba(37,99,235,.20);
+  outline-offset:2px;
+}
+.sc-edit-btn:active {
+  background:#dbeafe;
+  box-shadow:0 1px 2px rgba(37,99,235,.10);
+  transform:translateY(0) scale(.98);
 }
 
 /* Header: exact Location History spacing, constrained to one line */
@@ -425,6 +479,8 @@
 }
 @media(max-width:420px) {
   .sc-head, .sc-current, .sc-toggle, .sc-more-body { padding-left:14px; padding-right:14px; }
+  .sc-head-actions { gap:4px; }
+  .sc-edit-btn { padding-left:6px; padding-right:6px; }
   .sc-current-name { max-width:155px; }
   .sc-total-value { font-size:11px; }
   .sc-detail-grid { gap:9px; }
@@ -446,32 +502,7 @@
 
 <div class="sf-wrap">
 
-<!-- Nav tabs -->
-<div style="display:flex;gap:4px;margin-bottom:22px;border-bottom:2px solid #e2e8f0;flex-wrap:wrap;">
-  <a href="{% url 'sf_index'  %}"
-     style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#2563eb;border-bottom:2px solid #2563eb;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
-    <i data-feather="briefcase" style="width:13px;height:13px;"></i> Sales
-  </a>
-  <a href="{% url 'sf_customers'  %}"
-     style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
-    <i data-feather="users" style="width:13px;height:13px;"></i> Customers
-  </a>
-  <a href="{% url 'sf_finished'  %}"
-     style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
-    <i data-feather="check-circle" style="width:13px;height:13px;"></i> Finished
-  </a>
-  <a href="{% url 'sf_leaderboard'  %}"
-     style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
-    <i data-feather="bar-chart-2" style="width:13px;height:13px;"></i> Leaderboard
-  </a>
-  <a href="{% url 'sf_invoices'  %}"
-     style="padding:9px 18px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap;">
-    <i data-feather="file-text" style="width:13px;height:13px;"></i> Invoices
-    {% if unread and unread > 0 %}
-    <span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;background:#dc2626;color:#fff;border-radius:9px;font-size:10px;font-weight:800;">{{ unread }}</span>
-    {% endif %}
-  </a>
-</div>
+{% include "modules/sales_force/_module_nav.html" with active_tab="sales" %}
 
   <!-- Header -->
   <div class="sf-page-header">
@@ -565,7 +596,11 @@
     {% pct_of sale.paid_amount sale.total_amount as pct %}
 
     <article class="sf-card" id="sale-card-{{ sale.id }}">
-      <a href="{% url 'sf_sale_detail' sale.id  %}" class="sc-card-link" aria-label="Open sale {{ sale.sale_ref|default:sale.name }}">
+      <div class="sc-card-link"
+           role="link"
+           tabindex="0"
+           data-detail-url="{% url 'sf_sale_detail' sale.id  %}"
+           aria-label="Open sale {{ sale.sale_ref|default:sale.name }}">
         <!-- Same header structure as Inventory Location History -->
         <div class="sc-head">
           <div class="sc-head-main">
@@ -574,11 +609,21 @@
               <span class="sc-ref">{{ sale.sale_ref|default:'&mdash;' }}</span>
             </div>
           </div>
-          {% if sale.status.name %}
-          <span class="sc-badge" style="background:{{ sale.status.color|default:'#64748b' }};">{{ sale.status.name }}</span>
-          {% else %}
-          <span class="sc-badge-empty">No status</span>
-          {% endif %}
+
+          <!-- Edit stays on the left; status remains on the right -->
+          <div class="sc-head-actions">
+            <a href="{% url 'sf_sale_edit' sale.id  %}"
+               class="sc-edit-btn"
+               aria-label="Edit sale {{ sale.sale_ref|default:sale.name }}">
+              <i data-feather="edit-2"></i>
+              <span>Edit</span>
+            </a>
+            {% if sale.status.name %}
+            <span class="sc-badge" style="background:{{ sale.status.color|default:'#64748b' }};">{{ sale.status.name }}</span>
+            {% else %}
+            <span class="sc-badge-empty">No status</span>
+            {% endif %}
+          </div>
         </div>
 
         <!-- Most important information remains visible in the fixed-height card -->
@@ -595,7 +640,7 @@
             <div class="sc-total-value">{{ currency }} <span class="fmt-text fmt-currency" data-value="{{ sale.total_amount|default:0 }}">{{ sale.total_amount|floatformat:2 }}</span></div>
           </div>
         </div>
-      </a>
+      </div>
 
       <!-- Same toggle position and dimensions as Location History -->
       <button type="button"
@@ -762,6 +807,31 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     applyFinancialFormatting();
+
+    document.querySelectorAll('.sc-card-link[data-detail-url]').forEach(cardLink => {
+      const openSaleDetails = () => {
+        window.location.assign(cardLink.dataset.detailUrl);
+      };
+
+      cardLink.addEventListener('click', function (event) {
+        if (event.target.closest('a, button, input, select, textarea')) return;
+        openSaleDetails();
+      });
+
+      cardLink.addEventListener('keydown', function (event) {
+        if (event.target !== cardLink) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openSaleDetails();
+        }
+      });
+    });
+
+    document.querySelectorAll('.sc-edit-btn').forEach(editLink => {
+      editLink.addEventListener('click', function (event) {
+        event.stopPropagation();
+      });
+    });
 
     document.querySelectorAll('.sc-toggle').forEach(button => {
       button.addEventListener('click', function (event) {

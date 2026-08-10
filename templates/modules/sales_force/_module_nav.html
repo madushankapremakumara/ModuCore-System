@@ -1,0 +1,138 @@
+<style>
+/*
+ * Shared Sales Force module navigation.
+ * Fixed dimensions prevent movement when only the active tab changes.
+ */
+.sf-module-nav-shell {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  margin: 0 0 22px;
+  border-bottom: 2px solid #e2e8f0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.sf-module-nav-shell::-webkit-scrollbar {
+  display: none;
+}
+.sf-module-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
+  width: max-content;
+  min-width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+}
+.sf-module-nav-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition: color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.sf-module-nav-link:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  text-decoration: none;
+}
+.sf-module-nav-link:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .2);
+  outline-offset: -3px;
+}
+.sf-module-nav-link.is-active,
+.sf-module-nav-link.is-active:hover {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 #2563eb;
+  color: #2563eb;
+}
+.sf-module-nav-icon,
+.sf-module-nav-link svg {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  flex: 0 0 13px;
+  stroke-width: 2;
+}
+.sf-module-nav-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 18px;
+}
+@media (max-width: 640px) {
+  .sf-module-nav-link {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+</style>
+
+<div class="sf-module-nav-shell" aria-label="Sales Force navigation">
+  <nav class="sf-module-nav">
+    <a href="{% url 'sf_index' %}"
+       class="sf-module-nav-link{% if active_tab == 'sales' %} is-active{% endif %}"
+       {% if active_tab == 'sales' %}aria-current="page"{% endif %}>
+      <i data-feather="briefcase" class="sf-module-nav-icon"></i>
+      <span>Sales</span>
+    </a>
+    <a href="{% url 'sf_customers' %}"
+       class="sf-module-nav-link{% if active_tab == 'customers' %} is-active{% endif %}"
+       {% if active_tab == 'customers' %}aria-current="page"{% endif %}>
+      <i data-feather="users" class="sf-module-nav-icon"></i>
+      <span>Customers</span>
+    </a>
+    <a href="{% url 'sf_finished' %}"
+       class="sf-module-nav-link{% if active_tab == 'finished' %} is-active{% endif %}"
+       {% if active_tab == 'finished' %}aria-current="page"{% endif %}>
+      <i data-feather="check-circle" class="sf-module-nav-icon"></i>
+      <span>Finished</span>
+    </a>
+    <a href="{% url 'sf_leaderboard' %}"
+       class="sf-module-nav-link{% if active_tab == 'leaderboard' %} is-active{% endif %}"
+       {% if active_tab == 'leaderboard' %}aria-current="page"{% endif %}>
+      <i data-feather="bar-chart-2" class="sf-module-nav-icon"></i>
+      <span>Leaderboard</span>
+    </a>
+    <a href="{% url 'sf_invoices' %}"
+       class="sf-module-nav-link{% if active_tab == 'invoices' %} is-active{% endif %}"
+       {% if active_tab == 'invoices' %}aria-current="page"{% endif %}>
+      <i data-feather="file-text" class="sf-module-nav-icon"></i>
+      <span>Invoices</span>
+      {% if unread and unread > 0 %}
+      <span class="sf-module-nav-badge">{{ unread }}</span>
+      {% endif %}
+    </a>
+  </nav>
+</div>

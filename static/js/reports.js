@@ -4,7 +4,17 @@
   var tabRequestController = null;
 
   function cssVar(name, fallback) {
-    var value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    /* Read Reports-scoped theme tokens first so chart colours match the white
+       report surfaces without changing the application's page-level theme. */
+    var reportTheme = document.querySelector('.reports-shell.reports-details-page');
+    var value = reportTheme
+      ? getComputedStyle(reportTheme).getPropertyValue(name).trim()
+      : '';
+
+    if (!value) {
+      value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
     return value || fallback;
   }
 
