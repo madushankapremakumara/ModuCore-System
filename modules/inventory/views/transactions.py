@@ -76,7 +76,7 @@ def transaction_add(request):
 
     if not item_id or not qty or not tx_type:
         messages.error(request, "Item, quantity, and type are required.")
-        return redirect("inv_logs")
+        return redirect("inv_transactions")
 
     qty = int(qty)
     change = -abs(qty) if tx_type == "usage" else abs(qty)
@@ -84,12 +84,12 @@ def transaction_add(request):
     item = InvItem.objects.filter(pk=item_id).first()
     if not item:
         messages.error(request, "Item not found.")
-        return redirect("inv_logs")
+        return redirect("inv_transactions")
 
     new_qty = item.quantity + change
     if new_qty < 0:
         messages.error(request, "Insufficient stock.")
-        return redirect("inv_logs")
+        return redirect("inv_transactions")
 
     try:
         # Update the item's live quantity AND write an immutable history
@@ -117,4 +117,4 @@ def transaction_add(request):
         messages.success(request, "Transaction recorded.")
     except Exception as e:
         messages.error(request, f"Error: {e}")
-    return redirect("inv_logs")
+    return redirect("inv_transactions")
