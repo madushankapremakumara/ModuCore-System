@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}{{ sale.sale_ref }} — Sales Force{% endblock %}
+{% block title %}{{ sale.sale_ref }} &mdash; Sales Force{% endblock %}
 
 {% block content %}
 <style>
@@ -115,14 +115,8 @@
 
 <div class="sf-wrap">
 
-<!-- Nav -->
-<div style="display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid var(--c-border);flex-wrap:wrap;">
-  <a href="{% url 'sf_index' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="briefcase" style="width:12px;height:12px;"></i> Sales</a>
-  <a href="{% url 'sf_customers' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="users" style="width:12px;height:12px;"></i> Customers</a>
-  <a href="{% url 'sf_finished' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="check-circle" style="width:12px;height:12px;"></i> Finished</a>
-  <a href="{% url 'sf_leaderboard' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="bar-chart-2" style="width:12px;height:12px;"></i> Leaderboard</a>
-  <a href="{% url 'sf_invoices' %}" style="padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:5px;"><i data-feather="file-text" style="width:12px;height:12px;"></i> Invoices{% if unread and unread > 0 %}<span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;background:#dc2626;color:#fff;border-radius:8px;font-size:9px;font-weight:800;">{{ unread }}</span>{% endif %}</a>
-</div>
+<!-- Shared, fixed-size Sales Force navigation -->
+{% include "modules/sales_force/_module_nav.html" with active_tab="sales" %}
 
 <div class="sf-breadcrumb">
   <a href="{% url 'sf_index'  %}">Sales Force</a>
@@ -242,7 +236,7 @@
           <tbody>
             {% for c in charges %}
             <tr>
-              <td style="color:var(--c-text);">{{ c.description|default:'—' }}</td>
+              <td style="color:var(--c-text);">{{ c.description|default:'&mdash;' }}</td>
               <td style="text-align:right;font-family:monospace;color:var(--c-muted);">{{ c.unit_price|floatformat:2 }}</td>
               <td style="text-align:right;color:var(--c-muted);">{{ c.quantity|floatformat:"-2" }}</td>
               <td style="text-align:right;font-family:monospace;font-weight:700;color:var(--c-amber,#d97706);">
@@ -316,11 +310,11 @@
                   {% if p.cheque_no %}Cheque #{{ p.cheque_no }}<br>{% endif %}
                   {{ p.reference|default:"" }}
                 {% else %}
-                  {{ p.reference|default:"—" }}
+                  {{ p.reference|default:"&mdash;" }}
                 {% endif %}
               </td>
-              <td style="font-size:12px;max-width:140px;color:var(--c-muted);">{{ p.notes|default:'—' }}</td>
-              <td style="font-size:11px;color:var(--c-muted);">{{ p.recorded_by.username|default:'—' }}</td>
+              <td style="font-size:12px;max-width:140px;color:var(--c-muted);">{{ p.notes|default:'&mdash;' }}</td>
+              <td style="font-size:11px;color:var(--c-muted);">{{ p.recorded_by.username|default:'&mdash;' }}</td>
               {% if is_manager %}
               <td>
                 <form method="post" action="{% url 'sf_payment_delete' sale.id p.id  %}"
@@ -410,12 +404,12 @@
               <div class="sf-frow">
                 <label>Bank Account *</label>
                 <select name="bank_account_id" style="width:100%;padding:8px 11px;background:var(--c-input);color:var(--c-text);border:1px solid var(--c-border);border-radius:7px;font-size:13px;">
-                  <option value="">— Select bank account —</option>
+                  <option value="">&mdash; Select bank account &mdash;</option>
                   {% for ba in bank_accounts %}
-                  <option value="{{ ba.id }}">{{ ba.bank_name }}{% if ba.account_name %} — {{ ba.account_name }}{% endif %}{% if ba.account_no %} ({{ ba.account_no }}){% endif %}</option>
+                  <option value="{{ ba.id }}">{{ ba.bank_name }}{% if ba.account_name %} &mdash; {{ ba.account_name }}{% endif %}{% if ba.account_no %} ({{ ba.account_no }}){% endif %}</option>
                   {% endfor %}
                   {% if not bank_accounts %}
-                  <option disabled>No bank accounts configured — add in Admin</option>
+                  <option disabled>No bank accounts configured &mdash; add in Admin</option>
                   {% endif %}
                 </select>
               </div>
@@ -473,7 +467,7 @@
       {% else %}
       <div class="sf-paid-banner">
         <i data-feather="check-circle" style="width:16px;height:16px;"></i>
-        Fully Paid — no outstanding balance
+        Fully Paid &mdash; no outstanding balance
       </div>
       {% endif %}
     </div>
@@ -551,7 +545,7 @@
     </div>
     {% endif %}
 
-    <!-- Invoices card — multiple invoices per sale, each with unique number -->
+    <!-- Invoices card &mdash; multiple invoices per sale, each with unique number -->
     <div class="sf-card">
       <div class="sf-card-header">
         <h4><i data-feather="file-text" style="width:13px;height:13px;"></i> Invoices
@@ -643,7 +637,7 @@
         {# ── Request invoice buttons ── #}
         <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
 
-          {# Proforma / Deposit — user sets the % #}
+          {# Proforma / Deposit &mdash; user sets the % #}
           <form method="post" action="{% url 'sf_invoice_request' sale.id  %}">
         {% csrf_token %}
             <input type="hidden" name="invoice_type" value="proforma">
@@ -732,7 +726,7 @@
           <div class="sf-frow">
             <label>Current Status</label>
             <select name="status_id">
-              <option value="">— No Status —</option>
+              <option value="">&mdash; No Status &mdash;</option>
               {% for st in statuses %}
               <option value="{{ st.id }}" {% if sale.status_id == st.id %}selected{% endif %}>
                 {{ st.name }}
@@ -756,7 +750,7 @@
         <ul class="sf-info">
           <li>
             <span class="k">Name</span>
-            <span class="v">{{ sale.customer.name|default:'—' }}</span>
+            <span class="v">{{ sale.customer.name|default:'&mdash;' }}</span>
           </li>
           {% if sale.customer.company %}
           <li><span class="k">Company</span><span class="v">{{ sale.customer.company }}</span></li>
@@ -828,15 +822,15 @@
           {% endif %}
           <li>
             <span class="k">Agent</span>
-            <span class="v">{{ sale.assigned_to.username|default:'—' }}</span>
+            <span class="v">{{ sale.assigned_to.username|default:'&mdash;' }}</span>
           </li>
           <li>
             <span class="k">Created</span>
-            <span class="v" style="font-size:12px;">{{ sale.created_at|date:"Y-m-d H:i"|default:"—" }}</span>
+            <span class="v" style="font-size:12px;">{{ sale.created_at|date:"Y-m-d H:i"|default:"&mdash;" }}</span>
           </li>
           <li>
             <span class="k">Updated</span>
-            <span class="v" style="font-size:12px;">{{ sale.updated_at|date:"Y-m-d H:i"|default:"—" }}</span>
+            <span class="v" style="font-size:12px;">{{ sale.updated_at|date:"Y-m-d H:i"|default:"&mdash;" }}</span>
           </li>
         </ul>
       </div>

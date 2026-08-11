@@ -11,6 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
 from core.decorators import require_permission
+from core.audit import log_action
 from core.models import User
 from modules.inventory.location_service import change_item_location
 from modules.inventory.models import (
@@ -156,6 +157,15 @@ def item_add(request):
                     notes="Initial item location", changed_by=request.user, is_current=True,
                 )
             messages.success(request, f"Item '{new_item.item_id} — {new_item.name}' created.")
+            
+            # Log the item creation for audit purposes
+            log_action(
+                request.user.id, request.user.username, "inventory.item.create",
+                target=f"item:{new_item.item_id}",
+                detail=f"Created item '{new_item.name}' ({new_item.item_id}) in category '{category.name}'",
+                ip=getattr(request, "client_ip", None)
+            )
+            
             return redirect("inv_item_detail", item_id=new_item.id)
         except Exception as e:
             messages.error(request, f"Error creating item: {e}")
@@ -234,6 +244,15 @@ def item_edit(request, item_id):
                 item.save()
                 if old_location != data["location"]:
                     change_item_location(item, data["location"], request.user, "Changed from Items tab")
+
+                # Log the item edit for audit purposes
+                log_action(
+                    request.user.id, request.user.username, "inventory.item.edit",
+                    target=f"item:{item.item_id}",
+                    detail=f"Updated item '{item.name}' ({item.item_id})",
+                    ip=getattr(request, "client_ip", None)
+                )
+
                 messages.success(request, "Item updated successfully.")
                 return redirect("inv_item_detail", item_id=item.id)
             except Exception as e:
@@ -258,7 +277,17 @@ def item_delete(request, item_id):
     item = get_object_or_404(InvItem, pk=item_id)
     try:
         item_code = item.item_id
+        item_name = item.name
         item.delete()
+        
+        # Log the item deletion for audit purposes
+        log_action(
+            request.user.id, request.user.username, "inventory.item.delete",
+            target=f"item:{item_code}",
+            detail=f"Deleted item '{item_name}' ({item_code})",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         messages.success(request, f"Item '{item_code}' deleted.")
     except Exception as e:
         messages.error(request, f"Cannot delete item: {e}")

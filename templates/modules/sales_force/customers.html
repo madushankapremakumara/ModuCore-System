@@ -1,134 +1,1037 @@
 {% extends "base.html" %}
 {% load sf_tags %}
-{% block title %}Customers — Sales Force{% endblock %}
+{% block title %}Customers &mdash; Sales Force{% endblock %}
 
 {% block content %}
 <style>
-.sf-wrap {
-  --c-card:   var(--card-bg, #1e2532);
-  --c-surf:   var(--surface-alt, rgba(255,255,255,.04));
-  --c-text:   var(--text-primary, #e2e8f0);
-  --c-muted:  var(--text-muted, #94a3b8);
-  --c-border: var(--border-color, rgba(255,255,255,.1));
-  --c-input:  var(--input-bg, rgba(255,255,255,.07));
-  --c-hover:  var(--hover-bg, rgba(255,255,255,.05));
-  --c-blue:   #3b82f6; --c-green: #22c55e;
+/*
+ * Customers page styles are intentionally scoped to this page.
+ * This prevents the previous generic .btn-primary/.btn-secondary/.avatar
+ * selectors from overriding shared application and navigation styles.
+ */
+.sf-customers-page {
+  --sfc-card: #ffffff;
+  --sfc-surface: #f8fafc;
+  --sfc-text: #0f172a;
+  --sfc-subtext: #475569;
+  --sfc-muted: #64748b;
+  --sfc-border: #e2e8f0;
+  --sfc-border-strong: #cbd5e1;
+  --sfc-primary: #2563eb;
+  --sfc-primary-hover: #1d4ed8;
+  --sfc-primary-soft: #eff6ff;
+  --sfc-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04);
+  color: var(--sfc-text);
+  min-width: 0;
 }
-.sf-wrap { color: var(--c-text); }
-.sf-card { background: var(--c-card); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-.sf-card-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--c-border); flex-wrap:wrap; gap:10px; }
-.sf-card-header h3 { margin:0; font-size:14px; font-weight:600; color:var(--c-text); }
-.sf-table { width:100%; border-collapse:collapse; }
-.sf-table th { text-align:left; padding:10px 14px; font-size:10px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--c-muted); border-bottom:1px solid var(--c-border); white-space:nowrap; }
-.sf-table td { padding:12px 14px; border-bottom:1px solid var(--c-border); font-size:13px; vertical-align:middle; color:var(--c-text); }
-.sf-table tr:last-child td { border-bottom:none; }
-.sf-table tbody tr:hover td { background:var(--c-hover); }
-.btn-sf { display:inline-flex; align-items:center; gap:5px; padding:8px 16px; border-radius:7px; border:none; cursor:pointer; font-size:13px; font-weight:500; text-decoration:none; transition:.15s; white-space:nowrap; }
-.btn-primary   { background:var(--c-blue); color:#fff; } .btn-primary:hover { filter:brightness(1.1); color:#fff; }
-.btn-secondary { background:var(--c-surf); color:var(--c-text); border:1px solid var(--c-border); } .btn-secondary:hover { background:var(--c-hover); }
-.btn-sm { padding:5px 11px; font-size:12px; }
-.sf-search-input { flex:1; min-width:180px; max-width:280px; padding:7px 12px; background:var(--c-input); color:var(--c-text); border:1px solid var(--c-border); border-radius:7px; font-size:13px; }
-.sf-search-input:focus { outline:none; border-color:var(--c-blue); }
-.sf-search-input::placeholder { color:var(--c-muted); }
-.avatar { width:36px; height:36px; border-radius:50%; background:var(--c-blue); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
-.sale-count { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 8px; background:rgba(59,130,246,.15); color:var(--c-blue); border-radius:20px; font-size:12px; font-weight:700; border:1px solid rgba(59,130,246,.25); }
-.sf-empty { text-align:center; padding:52px 20px; color:var(--c-muted); }
-.sf-empty p:first-of-type { font-size:15px; font-weight:600; color:var(--c-text); }
+
+/* Page heading */
+.sf-customers-page .sfc-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.sf-customers-page .sfc-page-title {
+  margin: 0;
+  color: var(--sfc-text);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Buttons — page-specific names avoid collisions with global UI classes */
+.sf-customers-page .sfc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease,
+              color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.sf-customers-page .sfc-button svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+.sf-customers-page .sfc-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .22);
+  outline-offset: 2px;
+}
+.sf-customers-page .sfc-button:active {
+  transform: translateY(1px);
+}
+.sf-customers-page .sfc-button-primary {
+  background: var(--sfc-primary);
+  border-color: var(--sfc-primary);
+  color: #ffffff;
+}
+.sf-customers-page .sfc-button-primary:hover {
+  background: var(--sfc-primary-hover);
+  border-color: var(--sfc-primary-hover);
+  color: #ffffff;
+}
+.sf-customers-page .sfc-button-secondary {
+  background: #ffffff;
+  border-color: var(--sfc-border);
+  color: var(--sfc-subtext);
+}
+.sf-customers-page .sfc-button-secondary:hover {
+  background: var(--sfc-surface);
+  border-color: var(--sfc-border-strong);
+  color: var(--sfc-text);
+}
+.sf-customers-page .sfc-button-compact {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px 10px;
+}
+
+/* Main customer card */
+.sf-customers-page .sfc-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--sfc-card);
+  border: 1px solid var(--sfc-border);
+  border-radius: 12px;
+  box-shadow: var(--sfc-shadow);
+}
+.sf-customers-page .sfc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--sfc-border);
+  background: #ffffff;
+  flex-wrap: wrap;
+}
+.sf-customers-page .sfc-card-title {
+  margin: 0;
+  color: var(--sfc-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.sf-customers-page .sfc-card-count {
+  color: var(--sfc-muted);
+  font-weight: 400;
+}
+
+/* Search */
+.sf-customers-page .sfc-search-form {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.sf-customers-page .sfc-search-field {
+  width: min(280px, 44vw);
+  min-width: 180px;
+  height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--sfc-border);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--sfc-text);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.sf-customers-page .sfc-search-field::placeholder {
+  color: #94a3b8;
+}
+.sf-customers-page .sfc-search-field:focus {
+  outline: none;
+  border-color: var(--sfc-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+/* Table: horizontal overflow stays inside the card, never on the page */
+.sf-customers-page .sfc-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.sf-customers-page .sfc-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: #ffffff;
+}
+.sf-customers-page .sfc-table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sfc-border);
+  background: #f8fafc;
+  color: var(--sfc-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  line-height: 1.4;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sf-customers-page .sfc-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sfc-border);
+  color: var(--sfc-text);
+  font-size: 13px;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+.sf-customers-page .sfc-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.sf-customers-page .sfc-table tbody tr:hover td {
+  background: #f8fafc;
+}
+.sf-customers-page .sfc-customer-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 210px;
+}
+.sf-customers-page .sfc-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sfc-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.sf-customers-page .sfc-customer-copy {
+  min-width: 0;
+}
+.sf-customers-page .sfc-customer-name {
+  color: var(--sfc-text);
+  font-weight: 600;
+}
+.sf-customers-page .sfc-customer-address {
+  max-width: 280px;
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--sfc-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-customers-page .sfc-secondary-text {
+  color: var(--sfc-muted);
+  font-size: 12px;
+}
+.sf-customers-page .sfc-sale-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  background: var(--sfc-primary-soft);
+  color: var(--sfc-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sf-customers-page .sfc-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+.sf-customers-page .sfc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sf-customers-page .sfc-actions-column {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Empty state */
+.sf-customers-page .sfc-empty {
+  padding: 52px 20px;
+  color: var(--sfc-muted);
+  text-align: center;
+}
+.sf-customers-page .sfc-empty svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 14px;
+  opacity: .25;
+}
+.sf-customers-page .sfc-empty-title {
+  margin: 0;
+  color: var(--sfc-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.sf-customers-page .sfc-empty-copy {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.sf-customers-page .sfc-empty-action {
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+.sf-customers-page .sfc-card-header {
+    align-items: stretch;
+  }
+  .sf-customers-page .sfc-search-form {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .sf-customers-page .sfc-search-field {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .sf-customers-page .sfc-page-header {
+    align-items: stretch;
+  }
+  .sf-customers-page .sfc-page-header > .sfc-button {
+    width: 100%;
+  }
+  .sf-customers-page .sfc-card-header {
+    padding: 12px;
+  }
+  .sf-customers-page .sfc-search-form {
+    gap: 6px;
+  }
+  .sf-customers-page .sfc-search-field {
+    font-size: 12px;
+  }
+}
+
+
+/* Card/Table view selector */
+.sf-customers-page .sfc-header-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.sf-customers-page .sfc-view-toggle {
+  display:inline-flex;
+  align-items:center;
+  padding:3px;
+  border:1px solid var(--sfc-border);
+  border-radius:8px;
+  background:#f8fafc;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+.sf-customers-page .sfc-view-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:28px;
+  padding:5px 9px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--sfc-muted);
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.sf-customers-page .sfc-view-button svg {
+  width:12px;
+  height:12px;
+  flex:0 0 auto;
+}
+.sf-customers-page .sfc-view-button:hover {
+  color:var(--sfc-text);
+}
+.sf-customers-page .sfc-view-button.is-active {
+  background:#ffffff;
+  color:var(--sfc-primary);
+  box-shadow:0 1px 3px rgba(15,23,42,.10);
+}
+.sf-customers-page .sfc-view-button:focus-visible {
+  outline:3px solid rgba(37,99,235,.20);
+  outline-offset:1px;
+}
+.sf-customers-page .sfc-view-panel[hidden] { display:none !important; }
+
+/* Customer cards — mirrors the approved Sales Card proportions */
+.sf-customers-page .sfc-customer-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+  gap:14px;
+  align-items:start;
+}
+.sf-customers-page .sfc-customer-card {
+  position:relative;
+  z-index:1;
+  min-width:0;
+  background:#ffffff;
+  border:1px solid var(--sfc-border);
+  border-radius:16px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+  color:var(--sfc-text);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.sf-customers-page .sfc-customer-card:hover {
+  border-color:#cbd5e1;
+  box-shadow:0 4px 12px rgba(15,23,42,.09);
+}
+.sf-customers-page .sfc-customer-card.is-open {
+  z-index:30;
+  border-radius:16px 16px 0 0;
+  border-bottom-color:transparent;
+  box-shadow:0 8px 24px rgba(15,23,42,.14);
+}
+.sf-customers-page .sfc-customer-head {
+  height:59px;
+  box-sizing:border-box;
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--sfc-border);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px;
+  min-width:0;
+}
+.sf-customers-page .sfc-customer-head-main {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  flex:1;
+}
+.sf-customers-page .sfc-card-avatar {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:linear-gradient(135deg,#60a5fa 0%,#2563eb 100%);
+  box-shadow:0 0 0 3px rgba(37,99,235,.12);
+  color:#ffffff;
+  font-size:12px;
+  font-weight:800;
+  flex:0 0 auto;
+}
+.sf-customers-page .sfc-customer-head-copy { min-width:0; }
+.sf-customers-page .sfc-card-name {
+  color:var(--sfc-text);
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sf-customers-page .sfc-card-company {
+  margin-top:2px;
+  color:var(--sfc-muted);
+  font-size:10px;
+  line-height:1.45;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sf-customers-page .sfc-card-head-actions {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+.sf-customers-page .sfc-card-edit {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:19px;
+  padding:2px 7px;
+  box-sizing:border-box;
+  border:1px solid rgba(37,99,235,.35);
+  border-radius:999px;
+  background:#ffffff;
+  color:var(--sfc-primary);
+  font-size:9.5px;
+  line-height:1.4;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+  transition:background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.sf-customers-page .sfc-card-edit svg { width:10px; height:10px; }
+.sf-customers-page .sfc-card-edit:hover {
+  background:#eff6ff;
+  border-color:var(--sfc-primary);
+  color:#1d4ed8;
+  box-shadow:0 2px 5px rgba(37,99,235,.14);
+  transform:translateY(-1px);
+}
+.sf-customers-page .sfc-card-edit:focus-visible {
+  outline:3px solid rgba(37,99,235,.20);
+  outline-offset:2px;
+}
+.sf-customers-page .sfc-card-sale-badge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  max-width:90px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:#eff6ff;
+  color:var(--sfc-primary);
+  font-size:9.5px;
+  line-height:1.4;
+  font-weight:800;
+  white-space:nowrap;
+}
+.sf-customers-page .sfc-customer-primary {
+  height:54px;
+  box-sizing:border-box;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--sfc-surface);
+}
+.sf-customers-page .sfc-primary-contact {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  flex:1;
+}
+.sf-customers-page .sfc-contact-icon {
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  flex:0 0 auto;
+  background:#ffffff;
+  border:1px solid #dbeafe;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--sfc-primary);
+}
+.sf-customers-page .sfc-contact-icon svg { width:14px; height:14px; }
+.sf-customers-page .sfc-primary-copy { min-width:0; }
+.sf-customers-page .sfc-primary-label,
+.sf-customers-page .sfc-added-label {
+  color:var(--sfc-muted);
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+}
+.sf-customers-page .sfc-primary-value {
+  max-width:190px;
+  color:var(--sfc-text);
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sf-customers-page .sfc-added { text-align:right; flex:0 0 auto; }
+.sf-customers-page .sfc-added-value {
+  margin-top:1px;
+  color:var(--sfc-text);
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.sf-customers-page .sfc-more-toggle {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  width:100%;
+  height:38px;
+  box-sizing:border-box;
+  padding:10px 16px;
+  border:0;
+  border-top:1px solid var(--sfc-border);
+  border-bottom:1px solid var(--sfc-border);
+  border-radius:0 0 15px 15px;
+  background:#ffffff;
+  color:var(--sfc-subtext);
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  text-align:left;
+  cursor:pointer;
+}
+.sf-customers-page .sfc-more-toggle:hover { background:var(--sfc-surface); }
+.sf-customers-page .sfc-more-toggle:focus-visible {
+  outline:3px solid rgba(37,99,235,.18);
+  outline-offset:-3px;
+}
+.sf-customers-page .sfc-more-toggle svg { width:12px; height:12px; }
+.sf-customers-page .sfc-more-chevron {
+  margin-left:auto;
+  color:var(--sfc-muted);
+  transition:transform .2s ease;
+}
+.sf-customers-page .sfc-customer-card.is-open .sfc-more-toggle {
+  border-radius:0;
+  background:var(--sfc-surface);
+}
+.sf-customers-page .sfc-customer-card.is-open .sfc-more-chevron { transform:rotate(180deg); }
+.sf-customers-page .sfc-more-panel {
+  position:absolute;
+  top:calc(100% - 1px);
+  left:-1px;
+  right:-1px;
+  z-index:31;
+  max-height:0;
+  overflow:hidden;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(-5px);
+  background:#ffffff;
+  border:1px solid var(--sfc-border);
+  border-top:0;
+  border-radius:0 0 16px 16px;
+  box-shadow:0 14px 24px rgba(15,23,42,.15);
+  transition:max-height .28s ease, opacity .2s ease, transform .2s ease, visibility 0s linear .28s;
+}
+.sf-customers-page .sfc-customer-card.is-open .sfc-more-panel {
+  max-height:430px;
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+  transition:max-height .28s ease, opacity .2s ease, transform .2s ease, visibility 0s;
+}
+.sf-customers-page .sfc-more-scroll {
+  max-height:400px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.sf-customers-page .sfc-more-body { padding:14px 16px 12px; }
+.sf-customers-page .sfc-detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 12px;
+}
+.sf-customers-page .sfc-detail-item { min-width:0; }
+.sf-customers-page .sfc-detail-item.sfc-span-2 { grid-column:1 / -1; }
+.sf-customers-page .sfc-detail-label {
+  margin-bottom:3px;
+  color:var(--sfc-muted);
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+}
+.sf-customers-page .sfc-detail-value {
+  color:var(--sfc-text);
+  font-size:11.5px;
+  font-weight:600;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.sf-customers-page .sfc-detail-value.sfc-muted-value { color:var(--sfc-subtext); }
+.sf-customers-page .sfc-card-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+  margin-top:13px;
+  padding-top:12px;
+  border-top:1px solid var(--sfc-border);
+}
+
+@media (max-width:768px) {
+  .sf-customers-page .sfc-customer-grid { grid-template-columns:1fr; }
+}
+@media (max-width:480px) {
+  .sf-customers-page .sfc-header-actions { width:100%; }
+  .sf-customers-page .sfc-view-toggle { flex:1 1 auto; }
+  .sf-customers-page .sfc-view-button { flex:1 1 50%; }
+  .sf-customers-page .sfc-header-actions > .sfc-button { flex:1 1 100%; }
+  .sf-customers-page .sfc-customer-head,
+  .sf-customers-page .sfc-customer-primary,
+  .sf-customers-page .sfc-more-toggle,
+  .sf-customers-page .sfc-more-body { padding-left:14px; padding-right:14px; }
+  .sf-customers-page .sfc-card-head-actions { gap:4px; }
+  .sf-customers-page .sfc-primary-value { max-width:150px; }
+  .sf-customers-page .sfc-detail-grid { grid-template-columns:1fr; }
+  .sf-customers-page .sfc-detail-item.sfc-span-2 { grid-column:auto; }
+}
+
 </style>
 
-<div class="sf-wrap">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:var(--c-muted);">
-  <a href="{% url 'sf_index'  %}" style="text-decoration:none;color:inherit;">Sales Force</a>
-  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
-  <span>Customers</span>
-</div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-  <h2 style="margin:0;font-size:21px;font-weight:700;color:var(--c-text);">Customers</h2>
-  <a href="{% url 'sf_customer_add'  %}" class="btn-sf btn-primary">
-    <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add Customer
-  </a>
-</div>
+<div class="sf-customers-page">
+  {% include "modules/sales_force/_module_nav.html" with active_tab="customers" %}
 
-<div class="sf-card">
-  <div class="sf-card-header">
-    <h3>All Customers <span style="font-weight:400;color:var(--c-muted);">({{ customers|length }})</span></h3>
-    <form method="get" style="display:flex;gap:8px;align-items:center;">
-      <input class="sf-search-input" type="text" name="q" value="{{ search }}"
-             placeholder="Search name, phone, email, company…">
-      <button type="submit" class="btn-sf btn-secondary btn-sm">
-        <i data-feather="search" style="width:13px;height:13px;"></i>
-      </button>
-      {% if search %}
-      <a href="{% url 'sf_customers'  %}" class="btn-sf btn-secondary btn-sm">✕</a>
-      {% endif %}
-    </form>
-  </div>
+  <header class="sfc-page-header">
+    <h2 class="sfc-page-title">Customers</h2>
+    <div class="sfc-header-actions">
+      <div class="sfc-view-toggle" role="group" aria-label="Customer view">
+        <button type="button" class="sfc-view-button is-active" data-customer-view="card" aria-pressed="true">
+          <i data-feather="grid"></i> Card View
+        </button>
+        <button type="button" class="sfc-view-button" data-customer-view="table" aria-pressed="false">
+          <i data-feather="list"></i> Table View
+        </button>
+      </div>
+      <a href="{% url 'sf_customer_add' %}" class="sfc-button sfc-button-primary">
+        <i data-feather="user-plus"></i> Add Customer
+      </a>
+    </div>
+  </header>
 
-  {% if customers %}
-  <div style="overflow-x:auto;">
-    <table class="sf-table">
-      <thead>
-        <tr>
-          <th>Customer</th>
-          <th>Company</th>
-          <th>Phone</th>
-          <th>Email</th>
-          <th>Sales</th>
-          <th>Added</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for c in customers %}
-        <tr>
-          <td>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span class="avatar">{{ c.name|slice:':1'|upper }}</span>
-              <div>
-                <div style="font-weight:600;color:var(--c-text);">{{ c.name }}</div>
-                {% if c.address %}
-                <div style="font-size:11px;color:var(--c-muted);">{{ c.address|truncatechars:45 }}</div>
-                {% endif %}
+  <div id="customer-card-view" class="sfc-view-panel" data-view-panel="card">
+    <section class="sfc-card" aria-labelledby="customer-card-list-title" style="margin-bottom:14px;">
+      <div class="sfc-card-header">
+        <h3 id="customer-card-list-title" class="sfc-card-title">
+          All Customers <span class="sfc-card-count">({{ customers|length }})</span>
+        </h3>
+        <form method="get" class="sfc-search-form" role="search">
+          <input
+            class="sfc-search-field"
+            type="search"
+            name="q"
+            value="{{ search }}"
+            placeholder="Search name, phone, email, company&hellip;"
+            aria-label="Search customers"
+          >
+          <button type="submit" class="sfc-button sfc-button-secondary sfc-button-compact" aria-label="Search">
+            <i data-feather="search"></i>
+          </button>
+          {% if search %}
+          <a href="{% url 'sf_customers' %}" class="sfc-button sfc-button-secondary sfc-button-compact" aria-label="Clear search">
+            <i data-feather="x"></i>
+          </a>
+          {% endif %}
+        </form>
+      </div>
+    </section>
+
+    {% if customers %}
+    <div class="sfc-customer-grid">
+      {% for c in customers %}
+      <article class="sfc-customer-card" id="customer-card-{{ c.id }}">
+        <div class="sfc-customer-head">
+          <div class="sfc-customer-head-main">
+            <span class="sfc-card-avatar" aria-hidden="true">{{ c.name|slice:':1'|upper }}</span>
+            <div class="sfc-customer-head-copy">
+              <div class="sfc-card-name" title="{{ c.name }}">{{ c.name }}</div>
+              <div class="sfc-card-company" title="{{ c.company|default:'Customer' }}">{{ c.company|default:'Customer' }}</div>
+            </div>
+          </div>
+          <div class="sfc-card-head-actions">
+            <a href="{% url 'sf_customer_edit' c.id %}" class="sfc-card-edit" aria-label="Edit {{ c.name }}">
+              <i data-feather="edit-2"></i><span>Edit</span>
+            </a>
+            <span class="sfc-card-sale-badge">{{ c.sale_count }} Sale{{ c.sale_count|pluralize }}</span>
+          </div>
+        </div>
+
+        <div class="sfc-customer-primary">
+          <div class="sfc-primary-contact">
+            <div class="sfc-contact-icon"><i data-feather="phone"></i></div>
+            <div class="sfc-primary-copy">
+              <div class="sfc-primary-label">Contact Number</div>
+              <div class="sfc-primary-value">{{ c.phone|default:'&mdash;' }}</div>
+            </div>
+          </div>
+          <div class="sfc-added">
+            <div class="sfc-added-label">Added</div>
+            <div class="sfc-added-value">{{ c.created_at|date:"Y-m-d"|default:"&mdash;" }}</div>
+          </div>
+        </div>
+
+        <button type="button"
+                class="sfc-more-toggle"
+                aria-expanded="false"
+                aria-controls="customer-more-{{ c.id }}">
+          <i data-feather="info"></i>
+          <span>More Details</span>
+          <i data-feather="chevron-down" class="sfc-more-chevron"></i>
+        </button>
+
+        <div class="sfc-more-panel" id="customer-more-{{ c.id }}" aria-hidden="true">
+          <div class="sfc-more-scroll">
+            <div class="sfc-more-body">
+              <div class="sfc-detail-grid">
+                <div class="sfc-detail-item">
+                  <div class="sfc-detail-label">Email</div>
+                  <div class="sfc-detail-value">{{ c.email|default:'&mdash;' }}</div>
+                </div>
+                <div class="sfc-detail-item">
+                  <div class="sfc-detail-label">Company</div>
+                  <div class="sfc-detail-value">{{ c.company|default:'&mdash;' }}</div>
+                </div>
+                <div class="sfc-detail-item sfc-span-2">
+                  <div class="sfc-detail-label">Address</div>
+                  <div class="sfc-detail-value sfc-muted-value">{{ c.address|default:'&mdash;' }}</div>
+                </div>
+                <div class="sfc-detail-item sfc-span-2">
+                  <div class="sfc-detail-label">Notes</div>
+                  <div class="sfc-detail-value sfc-muted-value">{{ c.notes|default:'&mdash;' }}</div>
+                </div>
+                <div class="sfc-detail-item">
+                  <div class="sfc-detail-label">Added By</div>
+                  <div class="sfc-detail-value">{{ c.created_by.username|default:'&mdash;' }}</div>
+                </div>
+                <div class="sfc-detail-item">
+                  <div class="sfc-detail-label">Sales</div>
+                  <div class="sfc-detail-value">{{ c.sale_count }}</div>
+                </div>
+              </div>
+
+              <div class="sfc-card-actions">
+                <a href="{% url 'sf_sale_add' %}" class="sfc-button sfc-button-primary sfc-button-compact" title="Create a new sale">
+                  <i data-feather="plus"></i> Sale
+                </a>
+                <a href="{% url 'sf_customer_edit' c.id %}" class="sfc-button sfc-button-secondary sfc-button-compact" title="Edit customer">
+                  <i data-feather="edit-2"></i> Edit
+                </a>
               </div>
             </div>
-          </td>
-          <td style="color:var(--c-text);">{{ c.company|default:'—' }}</td>
-          <td style="color:var(--c-text);">{{ c.phone|default:'—' }}</td>
-          <td style="font-size:12px;color:var(--c-text);">{{ c.email|default:'—' }}</td>
-          <td>
-            {% if c.sale_count > 0 %}
-            <span class="sale-count">{{ c.sale_count }}</span>
-            {% else %}<span style="color:var(--c-muted);">0</span>{% endif %}
-          </td>
-          <td style="font-size:12px;color:var(--c-muted);">{{ c.created_at|date:"Y-m-d"|default:"—" }}</td>
-          <td>
-            <div style="display:flex;gap:6px;">
-              <a href="{% url 'sf_sale_add'  %}"
-                 class="btn-sf btn-primary btn-sm" title="New sale">
-                <i data-feather="plus" style="width:12px;height:12px;"></i> Sale
-              </a>
-              <a href="{% url 'sf_customer_edit' c.id  %}"
-                 class="btn-sf btn-secondary btn-sm">
-                <i data-feather="edit-2" style="width:12px;height:12px;"></i>
-              </a>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sfc-card">
+      <div class="sfc-empty">
+        <i data-feather="users"></i>
+        <p class="sfc-empty-title">No customers found</p>
+        <p class="sfc-empty-copy">
+          {% if search %}Try a different search term.{% else %}Add your first customer.{% endif %}
+        </p>
+        <a href="{% url 'sf_customer_add' %}" class="sfc-button sfc-button-primary sfc-empty-action">
+          <i data-feather="user-plus"></i> Add Customer
+        </a>
+      </div>
+    </div>
+    {% endif %}
   </div>
-  {% else %}
-  <div class="sf-empty">
-    <i data-feather="users" style="width:42px;height:42px;opacity:.25;display:block;margin:0 auto 14px;"></i>
-    <p>No customers found</p>
-    <p style="font-size:13px;margin-top:4px;">{% if search %}Try a different search term.{% else %}Add your first customer.{% endif %}</p>
-    <a href="{% url 'sf_customer_add'  %}" class="btn-sf btn-primary" style="margin-top:14px;">
-      <i data-feather="user-plus" style="width:14px;height:14px;"></i> Add Customer
-    </a>
+
+  <div id="customer-table-view" class="sfc-view-panel" data-view-panel="table" hidden>
+
+  <section class="sfc-card" aria-labelledby="customer-list-title">
+    <div class="sfc-card-header">
+      <h3 id="customer-list-title" class="sfc-card-title">
+        All Customers <span class="sfc-card-count">({{ customers|length }})</span>
+      </h3>
+
+      <form method="get" class="sfc-search-form" role="search">
+        <input
+          class="sfc-search-field"
+          type="search"
+          name="q"
+          value="{{ search }}"
+          placeholder="Search name, phone, email, company&hellip;"
+          aria-label="Search customers"
+        >
+        <button type="submit" class="sfc-button sfc-button-secondary sfc-button-compact" aria-label="Search">
+          <i data-feather="search"></i>
+        </button>
+        {% if search %}
+        <a href="{% url 'sf_customers' %}" class="sfc-button sfc-button-secondary sfc-button-compact" aria-label="Clear search">
+          <i data-feather="x"></i>
+        </a>
+        {% endif %}
+      </form>
+    </div>
+
+    {% if customers %}
+    <div class="sfc-table-scroll">
+      <table class="sfc-table">
+        <thead>
+          <tr>
+            <th scope="col">Customer</th>
+            <th scope="col">Company</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Email</th>
+            <th scope="col">Sales</th>
+            <th scope="col">Added</th>
+            <th scope="col" class="sfc-actions-column"><span class="sfc-visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td>
+              <div class="sfc-customer-cell">
+                <span class="sfc-avatar" aria-hidden="true">{{ c.name|slice:':1'|upper }}</span>
+                <div class="sfc-customer-copy">
+                  <div class="sfc-customer-name">{{ c.name }}</div>
+                  {% if c.address %}
+                  <div class="sfc-customer-address" title="{{ c.address }}">{{ c.address|truncatechars:45 }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td>{{ c.company|default:'&mdash;' }}</td>
+            <td>{{ c.phone|default:'&mdash;' }}</td>
+            <td class="sfc-secondary-text">{{ c.email|default:'&mdash;' }}</td>
+            <td>
+              {% if c.sale_count > 0 %}
+              <span class="sfc-sale-count">{{ c.sale_count }}</span>
+              {% else %}
+              <span class="sfc-secondary-text">0</span>
+              {% endif %}
+            </td>
+            <td class="sfc-secondary-text">{{ c.created_at|date:"Y-m-d"|default:"&mdash;" }}</td>
+            <td class="sfc-actions-column">
+              <div class="sfc-row-actions">
+                <a href="{% url 'sf_sale_add' %}" class="sfc-button sfc-button-primary sfc-button-compact" title="Create a new sale">
+                  <i data-feather="plus"></i> Sale
+                </a>
+                <a href="{% url 'sf_customer_edit' c.id %}" class="sfc-button sfc-button-secondary sfc-button-compact" title="Edit customer" aria-label="Edit {{ c.name }}">
+                  <i data-feather="edit-2"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="sfc-empty">
+      <i data-feather="users"></i>
+      <p class="sfc-empty-title">No customers found</p>
+      <p class="sfc-empty-copy">
+        {% if search %}Try a different search term.{% else %}Add your first customer.{% endif %}
+      </p>
+      <a href="{% url 'sf_customer_add' %}" class="sfc-button sfc-button-primary sfc-empty-action">
+        <i data-feather="user-plus"></i> Add Customer
+      </a>
+    </div>
+    {% endif %}
+  </section>
   </div>
-  {% endif %}
 </div>
-</div>
-<script>if (typeof feather !== 'undefined') feather.replace();</script>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'salesForceCustomersView';
+  const buttons = Array.from(document.querySelectorAll('[data-customer-view]'));
+  const panels = Array.from(document.querySelectorAll('[data-view-panel]'));
+
+  function setCustomerView(view, savePreference) {
+    const selected = view === 'table' ? 'table' : 'card';
+    buttons.forEach(button => {
+      const active = button.dataset.customerView === selected;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    panels.forEach(panel => {
+      panel.hidden = panel.dataset.viewPanel !== selected;
+    });
+    if (savePreference) {
+      try { localStorage.setItem(STORAGE_KEY, selected); } catch (error) {}
+    }
+  }
+
+  let initialView = 'card';
+  try {
+    const savedView = localStorage.getItem(STORAGE_KEY);
+    if (savedView === 'card' || savedView === 'table') initialView = savedView;
+  } catch (error) {}
+  setCustomerView(initialView, false);
+
+  buttons.forEach(button => {
+    button.addEventListener('click', function () {
+      setCustomerView(button.dataset.customerView, true);
+    });
+  });
+
+  function closeCustomerCard(card, returnFocus) {
+    if (!card) return;
+    const toggle = card.querySelector('.sfc-more-toggle');
+    const panel = card.querySelector('.sfc-more-panel');
+    card.classList.remove('is-open');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    if (panel) panel.setAttribute('aria-hidden', 'true');
+    if (returnFocus && toggle) toggle.focus();
+  }
+
+  document.querySelectorAll('.sfc-more-toggle').forEach(toggle => {
+    toggle.addEventListener('click', function () {
+      const card = toggle.closest('.sfc-customer-card');
+      const panel = card ? card.querySelector('.sfc-more-panel') : null;
+      if (!card || !panel) return;
+
+      const shouldOpen = !card.classList.contains('is-open');
+      document.querySelectorAll('.sfc-customer-card.is-open').forEach(openCard => {
+        if (openCard !== card) closeCustomerCard(openCard, false);
+      });
+
+      card.classList.toggle('is-open', shouldOpen);
+      toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      panel.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('.sfc-customer-card')) {
+      document.querySelectorAll('.sfc-customer-card.is-open').forEach(card => closeCustomerCard(card, false));
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      const openCard = document.querySelector('.sfc-customer-card.is-open');
+      if (openCard) closeCustomerCard(openCard, true);
+    }
+  });
+
+  if (typeof feather !== 'undefined') {
+    feather.replace();
+  }
+})();
+</script>
 {% endblock %}

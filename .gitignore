@@ -1,89 +1,65 @@
-```
-# Python
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
 *.pyo
 *.pyd
-
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-build/
-dist/
-downloads/
-eggs/
-.eggs/
-*.egg-info/
-.installed.cfg
-*.egg
-pip-wheel-metadata/
 
 # Virtual environments
 .venv/
 venv/
 env/
 ENV/
+env.bak/
+venv.bak/
 
-# Environment files
-.env
-.env.local
-.env.*
-.envrc
-
-# Django / project runtime files
+# Django runtime artifacts
 *.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
+*.pot
+*.pyc
 *.sqlite3
-*.sqlite
 *.db
+*.db-journal
+db/
 media/
 staticfiles/
-static/production_images/
+static/production_images/*
+static/inter_com_attachments/*
 
-# Local database files
-db/*.sqlite3
-db/*.sqlite
-db/*.db
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+local_settings.py
 
-# Test / analysis artifacts
+# Test, coverage, and tooling caches
 .pytest_cache/
-.mypy_cache/
-
-# Coverage reports
 .coverage
-coverage.xml
-htmlcov/
 .coverage.*
-.cache
-nosetests.xml
-*.cover
-.hypothesis/
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+pip-wheel-metadata/
 
-# Jupyter Notebook
-.ipynb_checkpoints/
+# Build and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
 
-# IDEs and editors
+# Editor and OS files
 .vscode/
 .idea/
 *.swp
 *.swo
-*.tmp
 *~
-*.sublime-project
-*.sublime-workspace
-
-# OS files
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# Logs and runtime files
-*.pid
-*.seed
-*.pid.lock
-```
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*.rej

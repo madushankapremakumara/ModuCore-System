@@ -215,11 +215,15 @@ textarea.form-control { resize: vertical; }
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
-    </a>    <a href="{% url 'inv_transactions' %}">
+    </a>
+    <a href="{% url 'inv_logs' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
   </div>
 
@@ -315,14 +319,8 @@ textarea.form-control { resize: vertical; }
 
           <div class="form-group">
             <label class="form-label">Location / Room</label>
-            <select name="location" class="form-control">
-              <option value="">Select location / room</option>
-              {% for loc in locations %}
-              <option value="{{ loc.name }}" {% if item.location == loc.name %}selected{% endif %}>{{ loc.name }}</option>
-              {% endfor %}
-              {% if item.location and not locations %}<option value="{{ item.location }}" selected>{{ item.location }}</option>{% endif %}
-            </select>
-            <small class="text-muted">Create new locations from the Items page.</small>
+            <input type="text" name="location" class="form-control"
+                   value="{{ item.location|default:'' }}" placeholder="e.g. Floor 2, Store Room">
           </div>
 
           <div class="form-group">
@@ -352,7 +350,7 @@ textarea.form-control { resize: vertical; }
           <div class="form-group">
             <label class="form-label">Purchase Price</label>
             <input type="number" name="purchase_price" class="form-control" step="0.01" min="0"
-                   value="{{ item.purchase_price|default:'' }}" placeholder="0.00">
+                   value="{% if item.purchase_price != None %}{{ item.purchase_price|floatformat:2 }}{% endif %}" placeholder="0.00">
           </div>
 
           <div class="inv-full form-group">

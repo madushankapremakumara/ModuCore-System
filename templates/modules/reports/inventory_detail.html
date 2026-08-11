@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load static %}
+{% load moducore_tags %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+<style>
+/* Inventory Reports only: these two cards inherit the exact rendered height
+   of Items by status via ReportsUI. Content is contained inside that height. */
+#inventoryConditionCard,
+#inventoryCategoryCard {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+#inventoryConditionCard > .report-card-header,
+#inventoryCategoryCard > .report-card-header {
+  flex: 0 0 auto;
+}
+#inventoryConditionCard > .report-card-body,
+#inventoryCategoryCard > .report-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#inventoryConditionCard > .report-card-body {
+  display: flex;
+  flex-direction: column;
+}
+#inventoryConditionCard .report-chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+#inventoryCategoryCard > .report-card-body {
+  overflow: hidden;
+}
+#inventoryCategoryCard .report-table-wrap {
+  height: 100%;
+  max-height: 100%;
+  overflow: auto;
+}
+</style>
+
+<div class="reports-shell reports-details-page">
+  {% include "modules/reports/_report_header.html" with active_report="inventory" %}
+
+  {% include "modules/reports/_details_tabs.html" with active_report="inventory" %}
+
+  <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
+    <div class="report-date-filter-card-header">
+      <i data-feather="filter" aria-hidden="true"></i>
+      <span id="report-date-filter-title">Filter Every Report Section</span>
+    </div>
+    {% include "modules/reports/_date_range_filter.html" %}
+  </section>
+
+  <section
+    id="reportTabPanel"
+    class="report-tab-panel"
+    data-report-kind="inventory"
+    role="tabpanel"
+    aria-labelledby="report-tab-inventory"
+    tabindex="0"
+  >
+
+  <div class="report-metrics">
+    <article class="report-metric">
+      <div class="report-metric-top"><span class="report-metric-label">Items added</span><span class="report-metric-icon"><i data-feather="package"></i></span></div>
+      <div class="report-metric-value">{{ inventory_item_count }}</div>
+      <div class="report-metric-meta">Items registered in selected range</div>
+    </article>
+    <article class="report-metric success">
+      <div class="report-metric-top"><span class="report-metric-label">Quantity</span><span class="report-metric-icon"><i data-feather="layers"></i></span></div>
+      <div class="report-metric-value">{{ inventory_total_quantity }}</div>
+      <div class="report-metric-meta">Current units for filtered items</div>
+    </article>
+    <article class="report-metric purple">
+      <div class="report-metric-top"><span class="report-metric-label">Estimated value</span><span class="report-metric-icon"><i data-feather="dollar-sign"></i></span></div>
+      <div class="report-metric-value">LKR {{ inventory_total_value|floatformat:2 }}</div>
+      <div class="report-metric-meta">Based on available purchase prices</div>
+    </article>
+    <article class="report-metric warning">
+      <div class="report-metric-top"><span class="report-metric-label">Transactions</span><span class="report-metric-icon"><i data-feather="refresh-cw"></i></span></div>
+      <div class="report-metric-value">{{ inventory_transaction_count }}</div>
+      <div class="report-metric-meta">Movements recorded in selected range</div>
+    </article>
+  </div>
+
+  <div class="report-grid">
+    <article class="report-card span-full">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="activity"></i><h4>Transactions over time</h4></div><span class="report-card-kicker">{{ trend_granularity }} movement count</span></div>
+      <div class="report-card-body">
+        {% if transactions_over_time %}<div class="report-chart tall"><canvas id="transactionsOverTimeChart" aria-label="Inventory transactions over time chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="activity"></i><strong>No transactions in this period</strong><span>Choose a wider period or record inventory movements to view the trend.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="dollar-sign"></i><h4>Inventory value by category</h4></div><span class="report-card-kicker">Estimated value</span></div>
+      <div class="report-card-body">
+        {% if inventory_value_by_category %}<div class="report-chart"><canvas id="inventoryValueChart" aria-label="Inventory value by category chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="dollar-sign"></i><strong>No valuation data</strong><span>Add purchase prices to inventory items to populate this chart.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="pie-chart"></i><h4>Items by type</h4></div><span class="report-card-kicker">Inventory composition</span></div>
+      <div class="report-card-body">
+        {% if items_by_type %}<div class="report-chart"><canvas id="itemsTypeChart" aria-label="Inventory items by type chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="package"></i><strong>No item type data</strong><span>Inventory composition will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card" id="inventoryItemsStatusCard" data-inventory-size-reference>
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="check-square"></i><h4>Items by status</h4></div><span class="report-card-kicker">Availability profile</span></div>
+      <div class="report-card-body">
+        {% if items_by_status %}<div class="report-chart"><canvas id="itemsStatusChart" aria-label="Inventory items by status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="check-square"></i><strong>No status data</strong><span>Item availability status will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card">
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="refresh-cw"></i><h4>Transaction types</h4></div><span class="report-card-kicker">Selected period</span></div>
+      <div class="report-card-body">
+        {% if transactions_by_type %}<div class="report-chart"><canvas id="transactionTypesChart" aria-label="Inventory transaction types chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="refresh-cw"></i><strong>No transaction type data</strong><span>Usage, restock, and adjustment activity will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card inventory-condition-card" id="inventoryConditionCard" data-inventory-size-target>
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="tool"></i><h4>Condition profile</h4></div><span class="report-card-kicker">Items registered in range</span></div>
+      <div class="report-card-body">
+        {% if items_by_condition %}<div class="report-chart"><canvas id="itemsConditionChart" aria-label="Inventory condition profile chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="tool"></i><strong>No condition data</strong><span>Item condition distribution will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card inventory-category-card" id="inventoryCategoryCard" data-inventory-size-target>
+      <div class="report-card-header"><div class="report-card-title"><i data-feather="folder"></i><h4>Items by category</h4></div><span class="report-card-kicker">Quantity and count</span></div>
+      <div class="report-card-body p0">
+        {% if items_by_category %}
+        <div class="report-table-wrap"><table class="table report-table"><thead><tr><th>Category</th><th class="numeric">Items</th><th class="numeric">Quantity</th></tr></thead><tbody>
+          {% for item in items_by_category %}<tr><td class="primary-cell">{{ item.category__name|default:"Uncategorised" }}</td><td class="numeric">{{ item.count }}</td><td class="numeric">{{ item.total_qty|default:0 }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="folder"></i><strong>No category data</strong><span>Inventory categories will appear here.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card span-full">
+      <div class="report-card-header">
+        <div class="report-card-title"><i data-feather="alert-triangle"></i><h4>Low-stock items</h4></div>
+        {% if low_stock_items %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search low stock" data-report-search="lowStockTable" aria-label="Search low-stock items"></div>{% endif %}
+      </div>
+      <div class="report-card-body p0">
+        {% if low_stock_items %}
+        <div class="report-table-wrap"><table id="lowStockTable" class="table report-table"><thead><tr><th>Item</th><th>Category</th><th class="numeric">Quantity</th><th class="numeric">Minimum</th><th>Status</th></tr></thead><tbody>
+          {% for item in low_stock_items %}
+          <tr class="{% if item.quantity <= item.min_quantity %}is-alert{% endif %}">
+            <td><span class="primary-cell">{{ item.item_id }}</span><span class="secondary-cell">{{ item.name|truncatechars:50 }}</span></td>
+            <td>{{ item.category.name }}</td>
+            <td class="numeric" style="color:{% if item.quantity <= item.min_quantity %}var(--danger){% else %}var(--warning){% endif %};">{{ item.quantity }}</td>
+            <td class="numeric">{{ item.min_quantity }}</td>
+            <td><span class="badge {% if item.quantity <= item.min_quantity %}badge-danger{% else %}badge-warning{% endif %}">{% if item.quantity <= item.min_quantity %}Reorder{% else %}Monitor{% endif %}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="check-circle"></i><strong>Stock levels are healthy</strong><span>No consumable items registered in the selected range are below the configured threshold.</span></div>{% endif %}
+      </div>
+    </article>
+
+    <article class="report-card span-full">
+      <div class="report-card-header">
+        <div class="report-card-title"><i data-feather="log-out"></i><h4>Active checkouts</h4></div>
+        {% if active_checkouts %}<div class="report-search"><i data-feather="search"></i><input type="search" class="form-control" placeholder="Search checkouts" data-report-search="activeCheckoutTable" aria-label="Search active checkouts"></div>{% endif %}
+      </div>
+      <div class="report-card-body p0">
+        {% if active_checkouts %}
+        <div class="report-table-wrap"><table id="activeCheckoutTable" class="table report-table"><thead><tr><th>Item</th><th>Checked out to</th><th class="numeric">Quantity</th><th>Purpose</th><th>Checked out</th><th>Expected return</th></tr></thead><tbody>
+          {% for checkout in active_checkouts %}
+          <tr>
+            <td><span class="primary-cell">{{ checkout.item.item_id }}</span><span class="secondary-cell">{{ checkout.item.name|truncatechars:42 }}</span></td>
+            <td>{{ checkout.checked_out_by.username }}</td>
+            <td class="numeric">{{ checkout.quantity }}</td>
+            <td>{{ checkout.purpose|default:"—"|truncatechars:45 }}</td>
+            <td>{{ checkout.checked_out_at|date:"M d, Y" }}</td>
+            <td>{% if checkout.expected_return %}{{ checkout.expected_return|date:"M d, Y" }}{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="report-empty"><i data-feather="check-circle"></i><strong>No active checkouts</strong><span>No checkout created in the selected range remains active.</span></div>{% endif %}
+      </div>
+    </article>
+  </div>
+
+  <div class="report-note"><i data-feather="info"></i><span>Transaction analytics use movements recorded from {{ date_range_label }}. Item composition, value, condition, and low-stock sections use items registered in that range; active checkouts use checkout dates in that range.</span></div>
+  <noscript><div class="report-noscript">JavaScript is required to display charts. Inventory tables remain available.</div></noscript>
+
+    {{ transactions_over_time|json_script:"transactions-over-time-data" }}
+{{ inventory_value_by_category|json_script:"inventory-value-data" }}
+{{ items_by_type|json_script:"items-type-data" }}
+{{ items_by_status|json_script:"items-status-data" }}
+{{ transactions_by_type|json_script:"transaction-types-data" }}
+{{ items_by_condition|json_script:"items-condition-data" }}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{% static 'js/reports.js' %}?v=20260810-inventory-size-fix"></script>
+{% endblock %}

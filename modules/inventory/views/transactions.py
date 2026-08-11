@@ -10,6 +10,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.inventory.models import InvItem, InvTransaction, InvLocation
 from modules.inventory.location_service import change_item_location
 
@@ -37,7 +38,7 @@ def transactions(request):
     # transactions, so fixed/portable items are excluded here.
     consumables = InvItem.objects.filter(item_type="consumable").order_by("item_id")
 
-    return render(request, "modules/inventory/transactions.html", {
+    return render(request, "modules/inventory/logs.html", {
         "transactions": qs,
         "consumables":  consumables,
         "item_filter":  int(item_filter) if item_filter else None,
@@ -75,7 +76,7 @@ def transaction_add(request):
 
     if not item_id or not qty or not tx_type:
         messages.error(request, "Item, quantity, and type are required.")
-        return redirect("inv_transactions")
+        return redirect("inv_logs")
 
     qty = int(qty)
     change = -abs(qty) if tx_type == "usage" else abs(qty)
@@ -83,12 +84,12 @@ def transaction_add(request):
     item = InvItem.objects.filter(pk=item_id).first()
     if not item:
         messages.error(request, "Item not found.")
-        return redirect("inv_transactions")
+        return redirect("inv_logs")
 
     new_qty = item.quantity + change
     if new_qty < 0:
         messages.error(request, "Insufficient stock.")
-        return redirect("inv_transactions")
+        return redirect("inv_logs")
 
     try:
         # Update the item's live quantity AND write an immutable history
@@ -104,7 +105,16 @@ def transaction_add(request):
             quantity_after=new_qty, reference=ref, notes=notes, location=location or item.location,
             performed_by=request.user,
         )
+        
+        # Log the transaction for audit purposes
+        log_action(
+            request.user.id, request.user.username, "inventory.transaction.add",
+            target=f"item:{item.item_id}",
+            detail=f"{tx_type.capitalize()} transaction: {abs(change)} units of '{item.name}' (new qty: {new_qty})",
+            ip=getattr(request, "client_ip", None)
+        )
+        
         messages.success(request, "Transaction recorded.")
     except Exception as e:
         messages.error(request, f"Error: {e}")
-    return redirect("inv_transactions")
+    return redirect("inv_logs")

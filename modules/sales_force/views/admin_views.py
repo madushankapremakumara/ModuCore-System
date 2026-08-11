@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.db.models import Max
 
 from core.decorators import require_permission
+from core.audit import log_action
 from modules.sales_force.models import SfStatus, SfBankAccount, SfPayment, CURRENCY
 from modules.sales_force.helpers import sf_unread
 
@@ -36,6 +37,15 @@ def bank_add(request):
             branch       = request.POST.get("branch", "").strip(),
             added_by     = request.user,
         )
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.bank_added",
+            target=f"bank:{bank_name}",
+            detail=f"Added bank account '{bank_name}'",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, f"Bank account '{bank_name}' added.")
     return redirect("/m/sales_force/admin/banks/")
 
@@ -44,9 +54,19 @@ def bank_add(request):
 def bank_toggle(request, bid):
     if request.method == "POST":
         bank = get_object_or_404(SfBankAccount, pk=bid)
+        old_status = "active" if bank.is_active else "inactive"
         bank.is_active = not bank.is_active
         bank.save(update_fields=["is_active"])
         verb = "activated" if bank.is_active else "deactivated"
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.bank_toggled",
+            target=f"bank:{bank.bank_name}",
+            detail=f"{verb.capitalize()} bank account '{bank.bank_name}' (was {old_status})",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, f"Bank account {verb}.")
     return redirect("/m/sales_force/admin/banks/")
 
@@ -55,9 +75,19 @@ def bank_toggle(request, bid):
 def bank_delete(request, bid):
     if request.method == "POST":
         bank = get_object_or_404(SfBankAccount, pk=bid)
+        bank_name = bank.bank_name
         if SfPayment.objects.filter(bank_account=bank).exists():
             messages.error(request, "Cannot delete: this account is linked to existing payments.")
         else:
+            # Log the action for audit trail before deletion
+            log_action(
+                request.user.id,
+                request.user.username,
+                "sales_force.bank_deleted",
+                target=f"bank:{bank_name}",
+                detail=f"Deleted bank account '{bank_name}'",
+                ip=request.META.get("REMOTE_ADDR"),
+            )
             bank.delete()
             messages.warning(request, "Bank account deleted.")
     return redirect("/m/sales_force/admin/banks/")
@@ -84,6 +114,15 @@ def status_add(request):
             return redirect("/m/sales_force/admin/statuses/")
         max_order = SfStatus.objects.aggregate(m=Max("order_index"))["m"] or 0
         SfStatus.objects.create(name=name, color=color, order_index=max_order + 1, is_system=False)
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.status_added",
+            target=f"status:{name}",
+            detail=f"Added status '{name}' with color {color}",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, f"Status '{name}' added.")
     return redirect("/m/sales_force/admin/statuses/")
 
@@ -92,6 +131,7 @@ def status_add(request):
 def status_edit(request, sid):
     if request.method == "POST":
         st    = get_object_or_404(SfStatus, pk=sid)
+        old_name = st.name
         name  = request.POST.get("name", "").strip()
         color = request.POST.get("color", "#6c757d").strip()
         if not name:
@@ -103,6 +143,15 @@ def status_edit(request, sid):
         st.name  = name
         st.color = color
         st.save(update_fields=["name", "color"])
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.status_edited",
+            target=f"status:{sid}",
+            detail=f"Updated status '{old_name}' to '{name}' with color {color}",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
         messages.success(request, f"Status updated to '{name}'.")
     return redirect("/m/sales_force/admin/statuses/")
 
@@ -126,11 +175,21 @@ def status_move(request, sid):
 def status_delete(request, sid):
     if request.method == "POST":
         st = get_object_or_404(SfStatus, pk=sid)
+        status_name = st.name
         if st.is_system:
             messages.error(request, "Built-in statuses cannot be deleted.")
         elif st.sales.exists():
             messages.error(request, "Cannot delete: status is in use.")
         else:
+            # Log the action for audit trail before deletion
+            log_action(
+                request.user.id,
+                request.user.username,
+                "sales_force.status_deleted",
+                target=f"status:{sid}",
+                detail=f"Deleted status '{status_name}'",
+                ip=request.META.get("REMOTE_ADDR"),
+            )
             st.delete()
             messages.warning(request, "Status deleted.")
     return redirect("/m/sales_force/admin/statuses/")
