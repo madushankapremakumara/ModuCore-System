@@ -42,7 +42,51 @@
 {% endif %}
 
 {# ── Filter Bar ────────────────────────────────────────────────────────── #}
-<div class="card" style="margin-bottom:16px;">
+<style>
+/* Social Leads filter panel only — white theme.
+   Layout, dimensions, controls and behaviour remain unchanged. */
+.sl-filter-card {
+  background:#ffffff !important;
+  border-color:#e2e8f0 !important;
+  box-shadow:0 1px 3px rgba(15,23,42,.06) !important;
+}
+.sl-filter-card .card-body {
+  background:#ffffff !important;
+}
+.sl-filter-card .form-control {
+  background:#ffffff !important;
+  color:#0f172a !important;
+  border-color:#d7dee8 !important;
+}
+.sl-filter-card .form-control::placeholder {
+  color:#94a3b8 !important;
+  opacity:1;
+}
+.sl-filter-card .form-control:hover {
+  border-color:#cbd5e1 !important;
+}
+.sl-filter-card .form-control:focus {
+  background:#ffffff !important;
+  color:#0f172a !important;
+  border-color:#3b82f6 !important;
+  box-shadow:0 0 0 3px rgba(59,130,246,.12) !important;
+  outline:none;
+}
+.sl-filter-card select.form-control option {
+  background:#ffffff;
+  color:#0f172a;
+}
+.sl-filter-card .btn-ghost {
+  background:#ffffff !important;
+  color:#475569 !important;
+  border-color:#cbd5e1 !important;
+}
+.sl-filter-card .btn-ghost:hover {
+  background:#f8fafc !important;
+  color:#334155 !important;
+}
+</style>
+<div class="card sl-filter-card" style="margin-bottom:16px;">
   <div class="card-body" style="padding:12px 16px;">
     <form method="GET" action="{% url 'sl_index' %}"
           style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
@@ -678,9 +722,71 @@
 
 
 
-{# ── Existing Social Leads Table View (unchanged) ────────────────────────── #}
+{# ── Existing Social Leads Table View — white theme only ─────────────────── #}
+<style>
+/* Social Leads Table View only — color/theme overrides.
+   No dimensions, spacing, structure, data, or behavior are changed. */
+#sl-table-view.sl-table-white .card {
+  background:#ffffff !important;
+  border-color:#e2e8f0 !important;
+  box-shadow:0 1px 4px rgba(15,23,42,.06) !important;
+  color:#0f172a !important;
+}
+#sl-table-view.sl-table-white .card-body {
+  background:#ffffff !important;
+  color:#0f172a !important;
+}
+#sl-table-view.sl-table-white .table {
+  background:#ffffff !important;
+  color:#0f172a !important;
+}
+#sl-table-view.sl-table-white .table thead,
+#sl-table-view.sl-table-white .table thead tr,
+#sl-table-view.sl-table-white .table thead th {
+  background:#f8fafc !important;
+  color:#334155 !important;
+  border-color:#e2e8f0 !important;
+}
+#sl-table-view.sl-table-white .table tbody,
+#sl-table-view.sl-table-white .table tbody tr,
+#sl-table-view.sl-table-white .table tbody td {
+  background:#ffffff !important;
+  color:#0f172a;
+  border-color:#e2e8f0 !important;
+}
+#sl-table-view.sl-table-white .table tbody tr:hover,
+#sl-table-view.sl-table-white .table tbody tr:hover td {
+  background:#f8fafc !important;
+}
+#sl-table-view.sl-table-white .text-muted {
+  color:#64748b !important;
+}
+/* Keep source/status badge classes and their existing brand/status colours intact. */
+#sl-table-view.sl-table-white .badge {
+  border-color:transparent;
+}
+/* Existing eye action remains the same size/position, only tuned for the light surface. */
+#sl-table-view.sl-table-white .btn.btn-ghost {
+  background:#ffffff !important;
+  color:#475569 !important;
+  border-color:#dbe3ee !important;
+}
+#sl-table-view.sl-table-white .btn.btn-ghost:hover {
+  background:#f8fafc !important;
+  color:#2563eb !important;
+  border-color:#bfdbfe !important;
+}
+#sl-table-view.sl-table-white .btn.btn-ghost:focus-visible {
+  outline:3px solid rgba(37,99,235,.16);
+  outline-offset:1px;
+}
+#sl-table-view.sl-table-white .empty-state {
+  background:#ffffff !important;
+  color:#64748b !important;
+}
+</style>
 <section id="sl-table-view"
-         class="sl-view-panel"
+         class="sl-view-panel sl-table-white"
          aria-labelledby="sl-table-view-button"
          hidden>
   <div class="card">

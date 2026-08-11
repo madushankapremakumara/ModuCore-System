@@ -129,6 +129,14 @@
     root.querySelectorAll('canvas').forEach(destroyCanvasChart);
   }
 
+  function resizeChartsWithin(root) {
+    if (!root || !root.querySelectorAll || typeof window.Chart === 'undefined' || typeof Chart.getChart !== 'function') return;
+    root.querySelectorAll('canvas').forEach(function (canvas) {
+      var chart = Chart.getChart(canvas);
+      if (chart) chart.resize();
+    });
+  }
+
   function commonScales(options) {
     var colors = palette();
     var currency = Boolean(options && options.currency);
@@ -398,7 +406,30 @@
     }
   }
 
+  function updateProductionSummary(root, statuses) {
+    var scope = root || document;
+    var totalNode = scope.querySelector('[data-production-total-count]');
+    var completedNode = scope.querySelector('[data-production-completed-count]');
+    if (!totalNode && !completedNode) return;
+
+    var total = 0;
+    var completed = 0;
+    (statuses || []).forEach(function (item) {
+      var count = number(item.count);
+      total += count;
+      if (String(item.status__name || '').trim().toLowerCase() === 'completed') {
+        completed += count;
+      }
+    });
+
+    if (totalNode) totalNode.textContent = String(total);
+    if (completedNode) completedNode.textContent = String(completed);
+  }
+
   function initializeProductionCharts(root) {
+    var statuses = readJSON('production-status-data', [], root);
+    updateProductionSummary(root, statuses);
+
     var production = readJSON('production-over-time-data', [], root);
     if (production.length) {
       lineChart('productionOverTimeChart', production.map(function (item) { return formatDate(item.period); }), [{
@@ -407,7 +438,6 @@
       }], { integer: true });
     }
 
-    var statuses = readJSON('production-status-data', [], root);
     if (statuses.length) {
       doughnutChart(
         'productionStatusChart',
@@ -750,6 +780,10 @@
       card.style.setProperty('min-height', exactHeight, 'important');
       card.style.setProperty('max-height', exactHeight, 'important');
     });
+
+    /* If the cards were resized after charts already existed (for example after
+       a viewport change), synchronize Chart.js with the final card dimensions. */
+    resizeChartsWithin(panel);
   }
 
   var inventorySizeResizeTimer = null;
@@ -810,10 +844,12 @@
         setActiveTab(tabList, targetUrl.pathname);
         updateFilterDestination(targetUrl);
         bindTableSearch(replacement);
+
+        /* Inventory's equal-height cards must be resolved before Chart.js reads
+           the Condition Profile canvas size. Initializing the chart first caused
+           it to retain the pre-resize grid-row height until a full refresh. */
+        matchInventoryCardHeights(replacement);
         initializeReportCharts(replacement);
-        window.requestAnimationFrame(function () {
-          matchInventoryCardHeights(replacement);
-        });
 
         if (typeof window.feather !== 'undefined') window.feather.replace();
         if (settings.updateHistory !== false) {
@@ -886,11 +922,16 @@
     bindDateRangeForms(document);
     bindTableSearch(document);
     bindReportTabs();
-    document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
     bindInventoryCardSizing();
-    window.requestAnimationFrame(function () {
-      matchInventoryCardHeights(document);
-    });
+
+    var tabList = document.querySelector('[data-report-tabs]');
+    if (tabList) setActiveTab(tabList, window.location.pathname);
+
+    /* Establish responsive card dimensions before charts are created so direct
+       loads and AJAX tab navigation follow the same deterministic lifecycle. */
+    matchInventoryCardHeights(document);
+    document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
+
     if (typeof window.feather !== 'undefined') window.feather.replace();
   }
 
@@ -909,6 +950,7 @@
     doughnutChart: doughnutChart,
     initializeReportCharts: initializeReportCharts,
     matchInventoryCardHeights: matchInventoryCardHeights,
+    resizeChartsWithin: resizeChartsWithin,
     loadReportTab: loadReportTab
   };
 
