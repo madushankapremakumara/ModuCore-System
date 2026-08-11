@@ -643,13 +643,20 @@ textarea.form-control { resize: vertical; }
 
 <div class="inv-wrap">
   <div class="inv-nav">
+    <a href="{% url 'inv_index' %}">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Summary
+    </a>
     <a href="{% url 'inv_items' %}">
       <i data-feather="package" style="width:13px;height:13px;"></i> Items
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
-    </a>    <a href="{% url 'inv_transactions' %}" class="active">
+    </a>
+    <a href="{% url 'inv_transactions' %}" class="active">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
@@ -672,7 +679,7 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-status-tabs">
     <a href="{% url 'inv_transactions' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
-      All ({{ total_tx_count|default:transactions|length }})
+      All ({{ transactions.paginator.count }})
     </a>
     <a href="{% url 'inv_transactions' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
       Usage ({{ usage_count|default:0 }})
@@ -789,8 +796,9 @@ textarea.form-control { resize: vertical; }
         </table>
       </div>
       <div class="inv-footer-count">
-        Showing {{ transactions|length }} most recent records
+        {{ transactions.paginator.count }} record{{ transactions.paginator.count|pluralize }}
       </div>
+      {% include "_pagination.html" with page_obj=transactions %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -972,7 +980,7 @@ function setLocationSelectValue(id, value) {
 // LOCATION HISTORY (built from the transaction log already on this page)
 // ============================================================
 var txLocationLog = [
-  {% for tx in transactions %}
+  {% for tx in location_log %}
   { item_id: {{ tx.item.id }}, location: "{{ tx.location|default:''|escapejs }}", date: "{{ tx.created_at|date:'Y-m-d H:i' }}", type: "{{ tx.transaction_type|escapejs }}" }{% if not forloop.last %},{% endif %}
   {% endfor %}
 ];

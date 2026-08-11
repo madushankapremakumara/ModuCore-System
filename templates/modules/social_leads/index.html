@@ -143,6 +143,22 @@
 
 {# ── Card / Table View Switch ───────────────────────────────────────────── #}
 <div class="sl-view-toolbar">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    {% if is_admin %}
+      <a href="{% url 'sl_dashboard' %}" class="btn btn-ghost">
+        <i data-feather="bar-chart-2"></i> Dashboard
+      </a>
+    {% endif %}
+    <a href="{% url 'sl_my_stats' %}" class="btn btn-ghost">
+      <i data-feather="trending-up"></i> My Stats
+    </a>
+    {% if permissions.social_leads and 'create' in permissions.social_leads %}
+    <button onclick="document.getElementById('create-modal').style.display='flex'" class="btn btn-primary">
+      <i data-feather="plus"></i> New Lead
+    </button>
+    {% endif %}
+  </div>
+  <div style="flex:1"></div>
   <div class="sl-view-switch" role="group" aria-label="Social Leads view">
     <button type="button"
             id="sl-card-view-button"
@@ -711,6 +727,7 @@
     </article>
     {% endfor %}
   </div>
+  {% include "_pagination.html" with page_obj=leads %}
   {% else %}
   <div class="sl-empty">
     <i data-feather="users"></i>
@@ -843,6 +860,7 @@
           {% endfor %}
         </tbody>
       </table>
+      {% include "_pagination.html" with page_obj=leads %}
       {% else %}
       <div class="empty-state">
         <i data-feather="users"></i>

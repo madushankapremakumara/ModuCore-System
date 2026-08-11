@@ -139,14 +139,20 @@ def recent_48h_for_user(user, limit: int = 20):
         return []
 
 
-def last_7days_for_user(user, limit: int = 100):
-    """Notifications from the past 7 days for the dedicated notifications page."""
+def last_7days_for_user(user, limit: int | None = 100):
+    """
+    Notifications from the past 7 days for the dedicated notifications page.
+
+    Pass limit=None to get the queryset back uncapped — the page paginates it,
+    so only one page of rows is ever pulled out of the database.
+    """
     if not user or not getattr(user, "is_authenticated", False):
         return []
     try:
         from core.models import Notification
         cutoff = timezone.now() - timedelta(days=7)
-        return list(Notification.objects.filter(user=user, created_at__gte=cutoff)[:limit])
+        qs = Notification.objects.filter(user=user, created_at__gte=cutoff)
+        return qs if limit is None else list(qs[:limit])
     except Exception:
         return []
 

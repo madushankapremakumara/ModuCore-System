@@ -5,7 +5,7 @@ secret_key = "change-me-in-production-please"
 debug = true
 allowed_hosts = ["*"]
 installed_modules = ["reports", "sales_force", "production", "inter_com", "social_leads", "inventory"]
-page_size = 20
+page_size = 15
 system_roles = ["super_admin", "admin"]
 
 [default.database]

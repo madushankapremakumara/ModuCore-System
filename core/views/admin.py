@@ -4,12 +4,12 @@ Replaces routes/admin_routes.py.
 """
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Count, Q
-from django.conf import settings
 
 from core.decorators import login_required, admin_required, super_admin_required
 from core.models import User, Role, Module, RolePermission, AuditLog
 from core.audit import log_action
 from core.notifications import notify_user, notify_admins, notify_role
+from core.pagination import paginate
 
 ALL_ACTIONS = ["view", "create", "edit", "delete", "admin"]
 
@@ -18,23 +18,15 @@ ALL_ACTIONS = ["view", "create", "edit", "delete", "admin"]
 
 @admin_required
 def users(request):
-    page_size = getattr(settings, "PAGE_SIZE", 20)
-    search    = request.GET.get("q", "").strip()
-    page      = int(request.GET.get("page", 1))
+    search = request.GET.get("q", "").strip()
 
     qs = User.objects.select_related("role").order_by("-created_at")
     if search:
         qs = qs.filter(Q(username__icontains=search) | Q(email__icontains=search))
 
-    total = qs.count()
-    users_page = qs[(page - 1) * page_size : page * page_size]
-    roles = Role.objects.all()
-
     return render(request, "admin/users.html", {
-        "users":  users_page,
-        "total":  total,
-        "page":   page,
-        "roles":  roles,
+        "users":  paginate(request, qs),
+        "roles":  Role.objects.all(),
         "search": search,
     })
 
@@ -200,7 +192,7 @@ def toggle_active(request, user_id):
 @admin_required
 def roles(request):
     all_roles = Role.objects.annotate(user_count=Count("users")).order_by("-is_system", "name")
-    return render(request, "admin/roles.html", {"roles": all_roles})
+    return render(request, "admin/roles.html", {"roles": paginate(request, all_roles)})
 
 
 @admin_required
@@ -364,23 +356,7 @@ def toggle_module(request, module_id):
 
 @admin_required
 def audit_log(request):
-    limit  = 50
-    page   = int(request.GET.get("page", 1))
-    offset = (page - 1) * limit
-
-    entries = (
-        AuditLog.objects
-        .select_related("user")
-        .order_by("-timestamp")[offset : offset + limit]
-    )
-    total = AuditLog.objects.count()
-
-    has_next_page = (page*limit) < total
-
+    entries = AuditLog.objects.select_related("user").order_by("-timestamp")
     return render(request, "admin/audit_log.html", {
-        "entries": entries,
-        "total":   total,
-        "page":    page,
-        "limit":   limit,
-        "has_next_page": has_next_page,
+        "entries": paginate(request, entries),
     })

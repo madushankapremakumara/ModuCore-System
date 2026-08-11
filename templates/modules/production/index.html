@@ -553,7 +553,7 @@
   <div class="pd-stats">
     <div class="pd-stat sp">
       <div class="sl">Total Orders</div>
-      <div class="sv">{{ orders|length }}</div>
+      <div class="sv">{{ total_count|default:0 }}</div>
       <div class="sc">production orders</div>
     </div>
     <div class="pd-stat sr">
@@ -596,7 +596,7 @@
        style="background:{% if not current_status %}#2563eb{% else %}#ffffff{% endif %};
               color:{% if not current_status %}#ffffff{% else %}#64748b{% endif %};
               border-color:{% if not current_status %}#2563eb{% else %}#e2e8f0{% endif %};">
-      All ({{ orders|length }})
+      All ({{ orders.paginator.count }})
     </a>
     {% for status in statuses %}
     <a href="{% url 'production:index' %}?status={{ status.name }}"
@@ -746,6 +746,7 @@
     </article>
     {% endfor %}
   </div>
+  {% include "_pagination.html" with page_obj=orders %}
   {% else %}
   <div class="pd-empty">
     <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24"

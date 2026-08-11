@@ -11,6 +11,7 @@ from core.decorators import admin_required
 from core.models import NetworkNode
 from core.audit import log_action
 from core.notifications import notify_user
+from core.pagination import paginate
 
 
 def _get_local_ip() -> str:
@@ -40,7 +41,7 @@ def index(request):
     if status_filter in ("active", "blocked", "pending"):
         qs = qs.filter(status=status_filter)
     return render(request, "admin/network.html", {
-        "nodes":         qs,
+        "nodes":         paginate(request, qs),
         "stats":         _node_stats(),
         "server_ip":     _get_local_ip(),
         "status_filter": status_filter,

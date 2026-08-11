@@ -731,7 +731,7 @@
     <section class="sfc-card" aria-labelledby="customer-card-list-title" style="margin-bottom:14px;">
       <div class="sfc-card-header">
         <h3 id="customer-card-list-title" class="sfc-card-title">
-          All Customers <span class="sfc-card-count">({{ customers|length }})</span>
+          All Customers <span class="sfc-card-count">({{ customers.paginator.count }})</span>
         </h3>
         <form method="get" class="sfc-search-form" role="search">
           <input

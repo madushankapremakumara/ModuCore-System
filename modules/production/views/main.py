@@ -13,6 +13,7 @@ from django.http import FileResponse, Http404
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.production.models import ProdOrder, ProdStatus, ProdFormField, ProdOrderData, ProdTimeline
 from modules.production.helpers import (
     is_production_manager,
@@ -41,14 +42,15 @@ def index(request):
     statuses = get_all_statuses()
     status_counts = get_status_counts()
     
-    # Calculate stats
+    # Calculate stats — counted across the whole filtered set, not just the
+    # current page, so the cards keep showing totals once paginated.
     total_count = orders.count()
     pending_count = status_counts.get("Received", 0)
     in_production_count = status_counts.get("In Progress", 0) + status_counts.get("Quality Check", 0)
     completed_count = status_counts.get("Completed", 0)
-    
+
     return render(request, "modules/production/index.html", {
-        "orders": orders,
+        "orders": paginate(request, orders),
         "statuses": statuses,
         "status_counts": status_counts,
         "current_status": status_filter,
@@ -66,7 +68,7 @@ def pending(request):
     """Show sales waiting for production confirmation."""
     pending_orders = get_pending_production_orders()
     return render(request, "modules/production/pending.html", {
-        "orders": pending_orders,
+        "orders": paginate(request, pending_orders),
     })
 
 

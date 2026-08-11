@@ -10,6 +10,7 @@ from core.notifications import (
     recent_for_user, unread_count, mark_read, mark_all_read,
     recent_48h_for_user, last_7days_for_user, unread_count_48h,
 )
+from core.pagination import paginate
 
 
 def _serialize(n):
@@ -66,7 +67,7 @@ def go(request, notification_id):
 @login_required
 def notifications_page(request):
     """Dedicated notifications page showing all notifications from the past 7 days."""
-    notifications = last_7days_for_user(request.user, limit=100)
+    notifications = last_7days_for_user(request.user, limit=None)
     return render(request, "notifications/index.html", {
-        "notifications": notifications,
+        "notifications": paginate(request, notifications),
     })

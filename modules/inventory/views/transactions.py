@@ -11,18 +11,24 @@ from django.contrib import messages
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.inventory.models import InvItem, InvTransaction, InvLocation
 from modules.inventory.location_service import change_item_location
+
+# How many recent rows feed the client-side "location history" modal on this
+# page. That modal filters the array in JS per item, so it needs more than the
+# current page's rows — but it doesn't need the entire table either.
+LOCATION_LOG_ROWS = 200
 
 
 @require_permission("inventory", "view")
 def transactions(request):
     """
     Transaction history, optionally filtered to one item and/or one
-    transaction type via query string. Capped at the 200 most recent rows
-    (qs[:200]) — this page is meant as a recent-activity log, not a full
-    export; for anything beyond that, querying the DB directly is more
-    appropriate than paginating this view.
+    transaction type via query string. The table itself is paginated
+    (see core/pagination.py); `location_log` is a separate, larger slice
+    that backs the JS-driven location-history modal, which needs rows
+    beyond the page currently on screen.
     """
     item_filter = request.GET.get("item")
     type_filter = request.GET.get("type")
@@ -32,14 +38,14 @@ def transactions(request):
         qs = qs.filter(item_id=item_filter)
     if type_filter:
         qs = qs.filter(transaction_type=type_filter)
-    qs = qs[:200]
 
     # Populates the "Item" filter dropdown — only consumables have
     # transactions, so fixed/portable items are excluded here.
     consumables = InvItem.objects.filter(item_type="consumable").order_by("item_id")
 
     return render(request, "modules/inventory/logs.html", {
-        "transactions": qs,
+        "transactions": paginate(request, qs),
+        "location_log": qs[:LOCATION_LOG_ROWS],
         "consumables":  consumables,
         "item_filter":  int(item_filter) if item_filter else None,
         "type_filter":  type_filter,
