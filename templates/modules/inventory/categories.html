@@ -483,7 +483,7 @@
 
   <div class="inv-status-tabs">
     <a href="{% url 'inv_categories' %}" class="inv-status-tab inv-status-tab-all {% if not cat_type %}active{% endif %}">
-      All ({{ categories|length }})
+      All ({{ categories.paginator.count }})
     </a>
     <a href="{% url 'inv_categories' %}?type=fixed" class="inv-status-tab inv-status-tab-fixed {% if cat_type == 'fixed' %}active{% endif %}">
       Fixed ({{ fixed_cat_count|default:0 }})
@@ -533,8 +533,9 @@
         </table>
       </div>
       <div class="inv-footer-count">
-        {{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}
+        {{ categories.paginator.count }} categor{{ categories.paginator.count|pluralize:"y,ies" }}
       </div>
+      {% include "_pagination.html" with page_obj=categories %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

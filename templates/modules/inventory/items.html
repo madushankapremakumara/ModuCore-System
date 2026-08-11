@@ -685,7 +685,7 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-status-tabs">
     <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not cat_filter and not stat_filter %}active{% endif %}">
-      All ({{ items|length }})
+      All ({{ items.paginator.count }})
     </a>
     <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if stat_filter == 'available' %}active{% endif %}">
       Available ({{ available_count|default:0 }})
@@ -803,8 +803,9 @@ textarea.form-control { resize: vertical; }
         </table>
       </div>
       <div class="inv-footer-count">
-        {{ items|length }} item{{ items|length|pluralize }}
+        {{ items.paginator.count }} item{{ items.paginator.count|pluralize }}
       </div>
+      {% include "_pagination.html" with page_obj=items %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

@@ -602,8 +602,9 @@ select.form-control option {
         </table>
       </div>
       <div class="inv-footer-count">
-        {{ checkouts|length }} record{{ checkouts|length|pluralize }}
+        {{ checkouts.paginator.count }} record{{ checkouts.paginator.count|pluralize }}
       </div>
+      {% include "_pagination.html" with page_obj=checkouts %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

@@ -727,6 +727,7 @@
     </article>
     {% endfor %}
   </div>
+  {% include "_pagination.html" with page_obj=leads %}
   {% else %}
   <div class="sl-empty">
     <i data-feather="users"></i>
@@ -859,6 +860,7 @@
           {% endfor %}
         </tbody>
       </table>
+      {% include "_pagination.html" with page_obj=leads %}
       {% else %}
       <div class="empty-state">
         <i data-feather="users"></i>

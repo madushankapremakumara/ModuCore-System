@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.inventory.models import InvItem, InvCheckout
 from modules.inventory.helpers import get_overdue_checkouts
 
@@ -39,15 +40,15 @@ def checkouts(request):
 
     # Overdue = active AND expected_return already passed (see helpers.py).
     # We fetch just the matching IDs into a set, then tag each checkout
-    # object in `qs` — cheaper than re-running the overdue filter logic
-    # once per row while looping in the template.
+    # object on the current page — cheaper than re-running the overdue
+    # filter logic once per row while looping in the template.
+    page_obj = paginate(request, qs)
     overdue_ids = set(get_overdue_checkouts().values_list("id", flat=True))
-    checkout_list = list(qs)
-    for co in checkout_list:
+    for co in page_obj:
         co.is_overdue = co.id in overdue_ids
 
     return render(request, "modules/inventory/checkouts.html", {
-        "checkouts": checkout_list,
+        "checkouts": page_obj,
         "view":      view,
     })
 

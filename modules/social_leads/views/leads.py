@@ -18,6 +18,7 @@ from datetime import date as _date
 from django.shortcuts import render, redirect
 
 from core.decorators import require_permission
+from core.pagination import paginate
 from core.audit import log_action
 from core.notifications import notify_user
 from modules.social_leads.models import SocialLeadsLead, SocialLeadsNote
@@ -91,7 +92,7 @@ def index(request):
     source_list = [s[0] for s in SocialLeadsLead.SOURCE_CHOICES]
 
     return render(request, "modules/social_leads/index.html", {
-        "leads":           leads,
+        "leads":           paginate(request, leads),
         "team":            team,
         "follow_ups":      follow_ups,
         "is_admin":        is_admin_user,

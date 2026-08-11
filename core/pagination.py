@@ -3,7 +3,7 @@ core/pagination.py
 
 Shared server-side pagination helper for list views. Wraps Django's
 Paginator so every module paginates the same way: PAGE_SIZE rows per page
-(20 by default, see moducore/settings.py), with graceful handling of bad or
+(15 by default, see settings.toml), with graceful handling of bad or
 out-of-range ?page= values.
 
 Usage in a view:
