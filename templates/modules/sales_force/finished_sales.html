@@ -59,9 +59,9 @@
         <div class="sc-cust">{{ sale.customer.name|default:'No customer' }}{% if sale.customer.company %} · {{ sale.customer.company }}{% endif %}</div>
         <div class="sc-div"></div>
         <div class="sc-amts">
-          <div class="sc-a tot"><div class="al">Total</div><div class="av">{{ sale.total_amount|currency_fmt }}</div></div>
-          <div class="sc-a pad"><div class="al">Paid</div><div class="av">{{ sale.paid_amount|currency_fmt }}</div></div>
-          <div class="sc-a"><div class="al">Balance</div><div class="av">{{ sale.balance|currency_fmt }}</div></div>
+          <div class="sc-a tot"><div class="al">Total</div><div class="av">{{ sale.total_amount|currency_fmt2 }}</div></div>
+          <div class="sc-a pad"><div class="al">Paid</div><div class="av">{{ sale.paid_amount|currency_fmt2 }}</div></div>
+          <div class="sc-a"><div class="al">Balance</div><div class="av">{{ sale.balance|currency_fmt2 }}</div></div>
         </div>
         <div class="sc-foot">
           <span style="font-size:10px;color:var(--c-muted);">{% if is_manager %}{{ sale.assigned_to.username|default:'&mdash;' }}{% else %}{{ pct|floatformat:0 }}% collected{% endif %}</span>

@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
 
 <div class="reports-shell reports-details-page">
+  {% include "modules/reports/_report_header.html" with active_report="social_leads" %}
+
+  {% include "modules/reports/_details_tabs.html" with active_report="social_leads" %}
+
   <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
     <div class="report-date-filter-card-header">
       <i data-feather="filter" aria-hidden="true"></i>
@@ -15,8 +19,6 @@
     </div>
     {% include "modules/reports/_date_range_filter.html" %}
   </section>
-
-  {% include "modules/reports/_details_tabs.html" with active_report="social_leads" %}
 
   <section
     id="reportTabPanel"
@@ -26,13 +28,6 @@
     aria-labelledby="report-tab-social-leads"
     tabindex="0"
   >
-  <section class="report-hero" aria-labelledby="leads-report-title">
-    <div class="report-hero-copy">
-      <span class="report-hero-icon"><i data-feather="user-plus"></i></span>
-      <div><h2 id="leads-report-title">Social lead performance</h2><p>Analyze acquisition trends, source effectiveness, pipeline status, conversion stages, and assigned-user results.</p></div>
-    </div>
-    <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
-  </section>
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -117,5 +112,5 @@
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="{% static 'js/reports.js' %}"></script>
+<script src="{% static 'js/reports.js' %}?v=20260810-header-fix"></script>
 {% endblock %}

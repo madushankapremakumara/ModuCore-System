@@ -74,7 +74,7 @@ textarea.form-control-pd { background:#fff; border:1px solid var(--pd-border); b
             <tr><th>Customer:</th><td>{{ order.sale.customer.name|default:'N/A' }}</td></tr>
             <tr><th>Phone:</th><td>{{ order.sale.customer.phone|default:'N/A' }}</td></tr>
             <tr><th>Email:</th><td>{{ order.sale.customer.email|default:'N/A' }}</td></tr>
-            <tr><th>Total Amount:</th><td style="color:var(--pd-green); font-weight:700;">{{ order.sale.total_amount|default:'N/A' }}</td></tr>
+            <tr><th>Total Amount:</th><td style="color:var(--pd-green); font-weight:700;">{% if order.sale.total_amount != None %}{{ order.sale.total_amount|floatformat:2 }}{% else %}N/A{% endif %}</td></tr>
             <tr><th>Sales Agent:</th><td>{{ order.sale.assigned_to.username|default:'Unassigned' }}</td></tr>
             <tr><th>Sale Status:</th><td><span class="pd-badge" style="background:{{ order.sale.status.color|default:'#6c757d' }}20; color:{{ order.sale.status.color|default:'#6c757d' }}; border:1px solid {{ order.sale.status.color|default:'#6c757d' }}40;">{{ order.sale.status.name|default:'No Status' }}</span></td></tr>
           </table>

@@ -72,7 +72,8 @@
   var lkrNumber = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'LKR',
-    maximumFractionDigits: 0
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
   });
 
   function formatNumber(value, compact) {
@@ -706,6 +707,63 @@
     if (reset) reset.setAttribute('href', url.pathname);
   }
 
+  function syncReportTopSection(parsedDocument, tabList) {
+    var selector = '[data-report-top-section]';
+    var incomingTopSection = parsedDocument.querySelector(selector);
+    if (!incomingTopSection || !tabList) return;
+
+    var reportsShell = tabList.closest('.reports-shell');
+    var tabsWrapper = tabList.closest('.report-category-tabs-wrap');
+    if (!reportsShell || !tabsWrapper) return;
+
+    var currentTopSection = reportsShell.querySelector(selector);
+    if (currentTopSection) currentTopSection.remove();
+
+    var replacementTopSection = document.importNode(incomingTopSection, true);
+    reportsShell.insertBefore(replacementTopSection, tabsWrapper);
+  }
+
+  function matchInventoryCardHeights(root) {
+    var scope = root || document;
+    var panel = scope.matches && scope.matches('[data-report-kind="inventory"]')
+      ? scope
+      : scope.querySelector && scope.querySelector('[data-report-kind="inventory"]');
+    if (!panel) return;
+
+    var reference = panel.querySelector('[data-inventory-size-reference]');
+    var targets = panel.querySelectorAll('[data-inventory-size-target]');
+    if (!reference || !targets.length) return;
+
+    // Clear previous inline dimensions before measuring the real reference card.
+    targets.forEach(function (card) {
+      card.style.removeProperty('height');
+      card.style.removeProperty('min-height');
+      card.style.removeProperty('max-height');
+    });
+
+    var referenceHeight = Math.ceil(reference.getBoundingClientRect().height);
+    if (!referenceHeight) return;
+
+    targets.forEach(function (card) {
+      var exactHeight = referenceHeight + 'px';
+      card.style.setProperty('height', exactHeight, 'important');
+      card.style.setProperty('min-height', exactHeight, 'important');
+      card.style.setProperty('max-height', exactHeight, 'important');
+    });
+  }
+
+  var inventorySizeResizeTimer = null;
+  function bindInventoryCardSizing() {
+    if (window.__inventoryReportSizeBound) return;
+    window.__inventoryReportSizeBound = true;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(inventorySizeResizeTimer);
+      inventorySizeResizeTimer = window.setTimeout(function () {
+        matchInventoryCardHeights(document);
+      }, 80);
+    });
+  }
+
   function loadReportTab(url, options) {
     var settings = options || {};
     var tabList = document.querySelector('[data-report-tabs]');
@@ -744,6 +802,7 @@
         var incomingPanel = parsed.getElementById('reportTabPanel');
         if (!incomingPanel) throw new Error('The selected report did not return a tab panel.');
 
+        syncReportTopSection(parsed, tabList);
         destroyChartsWithin(currentPanel);
         var replacement = document.importNode(incomingPanel, true);
         currentPanel.replaceWith(replacement);
@@ -752,6 +811,9 @@
         updateFilterDestination(targetUrl);
         bindTableSearch(replacement);
         initializeReportCharts(replacement);
+        window.requestAnimationFrame(function () {
+          matchInventoryCardHeights(replacement);
+        });
 
         if (typeof window.feather !== 'undefined') window.feather.replace();
         if (settings.updateHistory !== false) {
@@ -825,6 +887,10 @@
     bindTableSearch(document);
     bindReportTabs();
     document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
+    bindInventoryCardSizing();
+    window.requestAnimationFrame(function () {
+      matchInventoryCardHeights(document);
+    });
     if (typeof window.feather !== 'undefined') window.feather.replace();
   }
 
@@ -842,6 +908,7 @@
     barChart: barChart,
     doughnutChart: doughnutChart,
     initializeReportCharts: initializeReportCharts,
+    matchInventoryCardHeights: matchInventoryCardHeights,
     loadReportTab: loadReportTab
   };
 

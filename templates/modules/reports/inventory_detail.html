@@ -6,8 +6,50 @@
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/reports.css' %}">
+<style>
+/* Inventory Reports only: these two cards inherit the exact rendered height
+   of Items by status via ReportsUI. Content is contained inside that height. */
+#inventoryConditionCard,
+#inventoryCategoryCard {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+#inventoryConditionCard > .report-card-header,
+#inventoryCategoryCard > .report-card-header {
+  flex: 0 0 auto;
+}
+#inventoryConditionCard > .report-card-body,
+#inventoryCategoryCard > .report-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#inventoryConditionCard > .report-card-body {
+  display: flex;
+  flex-direction: column;
+}
+#inventoryConditionCard .report-chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+#inventoryCategoryCard > .report-card-body {
+  overflow: hidden;
+}
+#inventoryCategoryCard .report-table-wrap {
+  height: 100%;
+  max-height: 100%;
+  overflow: auto;
+}
+</style>
 
 <div class="reports-shell reports-details-page">
+  {% include "modules/reports/_report_header.html" with active_report="inventory" %}
+
+  {% include "modules/reports/_details_tabs.html" with active_report="inventory" %}
+
   <section class="report-date-filter-card" aria-labelledby="report-date-filter-title">
     <div class="report-date-filter-card-header">
       <i data-feather="filter" aria-hidden="true"></i>
@@ -15,8 +57,6 @@
     </div>
     {% include "modules/reports/_date_range_filter.html" %}
   </section>
-
-  {% include "modules/reports/_details_tabs.html" with active_report="inventory" %}
 
   <section
     id="reportTabPanel"
@@ -26,13 +66,6 @@
     aria-labelledby="report-tab-inventory"
     tabindex="0"
   >
-  <section class="report-hero" aria-labelledby="inventory-report-title">
-    <div class="report-hero-copy">
-      <span class="report-hero-icon"><i data-feather="package"></i></span>
-      <div><h2 id="inventory-report-title">Inventory control</h2><p>Review stock movement, inventory composition, asset condition, low-stock exposure, and items currently issued.</p></div>
-    </div>
-    <div class="report-hero-actions"><span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span></div>
-  </section>
 
   <div class="report-metrics">
     <article class="report-metric">
@@ -47,7 +80,7 @@
     </article>
     <article class="report-metric purple">
       <div class="report-metric-top"><span class="report-metric-label">Estimated value</span><span class="report-metric-icon"><i data-feather="dollar-sign"></i></span></div>
-      <div class="report-metric-value">LKR {{ inventory_total_value|floatformat:0 }}</div>
+      <div class="report-metric-value">LKR {{ inventory_total_value|floatformat:2 }}</div>
       <div class="report-metric-meta">Based on available purchase prices</div>
     </article>
     <article class="report-metric warning">
@@ -79,7 +112,7 @@
       </div>
     </article>
 
-    <article class="report-card">
+    <article class="report-card" id="inventoryItemsStatusCard" data-inventory-size-reference>
       <div class="report-card-header"><div class="report-card-title"><i data-feather="check-square"></i><h4>Items by status</h4></div><span class="report-card-kicker">Availability profile</span></div>
       <div class="report-card-body">
         {% if items_by_status %}<div class="report-chart"><canvas id="itemsStatusChart" aria-label="Inventory items by status chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="check-square"></i><strong>No status data</strong><span>Item availability status will appear here.</span></div>{% endif %}
@@ -93,14 +126,14 @@
       </div>
     </article>
 
-    <article class="report-card">
+    <article class="report-card inventory-condition-card" id="inventoryConditionCard" data-inventory-size-target>
       <div class="report-card-header"><div class="report-card-title"><i data-feather="tool"></i><h4>Condition profile</h4></div><span class="report-card-kicker">Items registered in range</span></div>
       <div class="report-card-body">
         {% if items_by_condition %}<div class="report-chart"><canvas id="itemsConditionChart" aria-label="Inventory condition profile chart"></canvas></div>{% else %}<div class="report-empty"><i data-feather="tool"></i><strong>No condition data</strong><span>Item condition distribution will appear here.</span></div>{% endif %}
       </div>
     </article>
 
-    <article class="report-card">
+    <article class="report-card inventory-category-card" id="inventoryCategoryCard" data-inventory-size-target>
       <div class="report-card-header"><div class="report-card-title"><i data-feather="folder"></i><h4>Items by category</h4></div><span class="report-card-kicker">Quantity and count</span></div>
       <div class="report-card-body p0">
         {% if items_by_category %}
@@ -172,5 +205,5 @@
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="{% static 'js/reports.js' %}"></script>
+<script src="{% static 'js/reports.js' %}?v=20260810-inventory-size-fix"></script>
 {% endblock %}

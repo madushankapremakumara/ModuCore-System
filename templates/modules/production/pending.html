@@ -107,7 +107,7 @@
             {% endif %}
           </td>
           <td>{{ order.name|default:'—' }}</td>
-          <td style="color:var(--pd-green); font-weight:700;">{{ order.total_amount|default:'N/A' }}</td>
+          <td style="color:var(--pd-green); font-weight:700;">{% if order.total_amount != None %}{{ order.total_amount|floatformat:2 }}{% else %}N/A{% endif %}</td>
           <td>{{ order.assigned_to.username|default:'Unassigned' }}</td>
           <td style="color:var(--pd-muted);">{{ order.created_at|date:"Y-m-d H:i"|default:'—' }}</td>
           <td>
