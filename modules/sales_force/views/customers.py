@@ -8,6 +8,7 @@ from django.http import JsonResponse
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.sales_force.models import SfCustomer, CURRENCY
 
 
@@ -28,7 +29,7 @@ def customers(request):
             Q(company__icontains=search)
         )
     return render(request, "modules/sales_force/customers.html", {
-        "customers": qs,
+        "customers": paginate(request, qs),
         "search":    search,
     })
 

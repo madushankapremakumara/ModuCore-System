@@ -1,0 +1,43 @@
+{% comment %}
+  Shared pagination control — numbered pages with Prev/Next.
+
+  Include from any list template:
+      {% include "_pagination.html" with page_obj=records %}
+
+  For a second, independent list on the same page, pass its own page_param so
+  the two controls don't clash:
+      {% include "_pagination.html" with page_obj=public_channels page_param="page_pub" %}
+
+  Params:
+    page_obj    (required) a Django Page (returned by core.pagination.paginate)
+    page_param  (optional) query-string key for this control; default "page"
+
+  Renders nothing when there is only one page.
+{% endcomment %}
+{% load moducore_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if page_obj.has_previous %}
+  <a class="page-link" href="{% querystring page_param|default:'page' page_obj.previous_page_number %}" rel="prev" aria-label="Previous page">&larr; Prev</a>
+  {% else %}
+  <span class="page-link disabled" aria-disabled="true">&larr; Prev</span>
+  {% endif %}
+
+  {% elided_pages page_obj as pages %}
+  {% for num in pages %}
+    {% if num == page_obj.paginator.ELLIPSIS %}
+    <span class="page-ellipsis">{{ num }}</span>
+    {% elif num == page_obj.number %}
+    <span class="page-link active" aria-current="page">{{ num }}</span>
+    {% else %}
+    <a class="page-link" href="{% querystring page_param|default:'page' num %}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+  <a class="page-link" href="{% querystring page_param|default:'page' page_obj.next_page_number %}" rel="next" aria-label="Next page">Next &rarr;</a>
+  {% else %}
+  <span class="page-link disabled" aria-disabled="true">Next &rarr;</span>
+  {% endif %}
+</nav>
+{% endif %}

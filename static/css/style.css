@@ -387,6 +387,36 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .btn-block    { width: 100%; justify-content: center; }
 .btn-sm       { padding: 5px 10px; font-size: 12px; }
 
+/* ── Pagination ────────────────────────────── */
+.pagination {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 16px 0 4px;
+}
+.pagination .page-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 34px; height: 34px; padding: 0 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px; font-weight: 500;
+  transition: all 0.15s;
+}
+.pagination a.page-link:hover {
+  color: var(--text); border-color: var(--border-l);
+}
+.pagination .page-link.active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  cursor: default;
+}
+.pagination .page-link.disabled {
+  opacity: 0.4; cursor: not-allowed;
+}
+.pagination .page-ellipsis {
+  min-width: 24px; text-align: center; color: var(--text-dim);
+  user-select: none;
+}
+
 /* ── Badges ────────────────────────────────── */
 .badge {
   display: inline-flex; align-items: center;

@@ -156,11 +156,33 @@ def edit_order(request, prod_order_id):
         return redirect("production:index")
     
     if request.method == "POST":
+        # --- Permanent sale-backed fields (Module Number & Module Image) ---
+        # These live on the linked sale, not on ProdOrderData, and are always
+        # present regardless of the configurable form fields.
+        sale = order.sale
+        if sale:
+            sale_update_fields = []
+
+            new_module_no = request.POST.get("production_module_no", "").strip()
+            if new_module_no != sale.production_module_no:
+                sale.production_module_no = new_module_no
+                sale_update_fields.append("production_module_no")
+
+            module_img = request.FILES.get("production_image")
+            if module_img and module_img.name:
+                img_name = save_prod_image(module_img, prod_order_id)
+                if img_name:
+                    sale.production_image = img_name
+                    sale_update_fields.append("production_image")
+
+            if sale_update_fields:
+                sale.save(update_fields=sale_update_fields)
+
         # Save form field values
         for field in order.form_fields:
             field_name = field.field_name
             value = request.POST.get(field_name, "")
-            
+
             # Handle image upload
             if field.field_type == "image":
                 file = request.FILES.get(field_name)
@@ -168,7 +190,7 @@ def edit_order(request, prod_order_id):
                     filename = save_prod_image(file, prod_order_id)
                     if filename:
                         value = filename
-            
+
             # Save or update field value
             ProdOrderData.objects.update_or_create(
                 prod_order=order,
@@ -178,7 +200,7 @@ def edit_order(request, prod_order_id):
                     "updated_by": request.user,
                 }
             )
-        
+
         # Log the action for audit trail
         log_action(
             request.user.id,
@@ -188,12 +210,13 @@ def edit_order(request, prod_order_id):
             detail=f"Updated production order {prod_order_id} details",
             ip=request.META.get("REMOTE_ADDR"),
         )
-        
+
         messages.success(request, "Production details updated successfully!")
         return redirect("production:view_order", prod_order_id=prod_order_id)
-    
+
     return render(request, "modules/production/edit.html", {
         "order": order,
+        "statuses": get_all_statuses(),
     })
 
 

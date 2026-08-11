@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from core.decorators import require_permission, login_required
 from core.audit import log_action
+from core.pagination import paginate
 from modules.sales_force.models import SfSale, SfStatus, SfCustomer, SfAdditionalCharge, CURRENCY
 from modules.sales_force.helpers import (
     is_manager, access_filter, get_sale_with_amounts,
@@ -58,7 +59,7 @@ def index(request):
     }
 
     return render(request, "modules/sales_force/index.html", {
-        "sales":         sales,
+        "sales":         paginate(request, sales),
         "statuses":      statuses,
         "status_filter": status_filter,
         "search":        search,
@@ -88,14 +89,13 @@ def finished_sales(request):
             Q(customer__name__icontains=search)
         )
 
-    sales = []
-    for s in qs:
+    page_obj = paginate(request, qs)
+    for s in page_obj:
         s.paid_amount = s.paid or 0.0
         s.balance     = s.total_amount - s.paid_amount
-        sales.append(s)
 
     return render(request, "modules/sales_force/finished_sales.html", {
-        "sales":      sales,
+        "sales":      page_obj,
         "search":     search,
         "is_manager": is_manager(user),
         "currency":   CURRENCY,

@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.sales_force.models import SfInvoice, SfAdditionalCharge, SfPayment, CURRENCY
 from modules.sales_force.helpers import (
     is_manager, sf_unread, make_invoice,
@@ -56,7 +57,7 @@ def invoices(request):
     ).update(is_read=True)
 
     return render(request, "modules/sales_force/invoices.html", {
-        "invoices":   list(qs),
+        "invoices":   paginate(request, qs),
         "is_manager": is_manager(user),
         "q":          q,
         "from_date":  from_date,

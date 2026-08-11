@@ -57,7 +57,7 @@
 <!-- Bank account list -->
 <div class="sf-card">
   <div class="sf-card-hd">
-    <h3>Accounts <span style="font-weight:400;color:var(--c-muted);">({{ banks|length }})</span></h3>
+    <h3>Accounts <span style="font-weight:400;color:var(--c-muted);">({{ banks.paginator.count }})</span></h3>
   </div>
   {% if banks %}
   <div style="overflow-x:auto;">

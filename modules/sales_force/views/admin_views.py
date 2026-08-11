@@ -8,6 +8,7 @@ from django.db.models import Max
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.sales_force.models import SfStatus, SfBankAccount, SfPayment, CURRENCY
 from modules.sales_force.helpers import sf_unread
 
@@ -18,7 +19,7 @@ from modules.sales_force.helpers import sf_unread
 def admin_banks(request):
     banks = SfBankAccount.objects.order_by("bank_name")
     return render(request, "modules/sales_force/admin_banks.html", {
-        "banks":  banks,
+        "banks":  paginate(request, banks),
         "unread": sf_unread(request.user.id),
     })
 
@@ -98,7 +99,7 @@ def bank_delete(request, bid):
 @require_permission("sales_force", "admin")
 def admin_statuses(request):
     statuses = SfStatus.objects.order_by("order_index")
-    return render(request, "modules/sales_force/admin_statuses.html", {"statuses": statuses})
+    return render(request, "modules/sales_force/admin_statuses.html", {"statuses": paginate(request, statuses)})
 
 
 @require_permission("sales_force", "admin")

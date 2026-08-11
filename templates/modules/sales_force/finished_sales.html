@@ -41,7 +41,7 @@
 </div>
 <div class="sf-card">
   <div class="sf-card-hd">
-    <h3>{{ sales|length }} sale{{ sales|length|pluralize }}</h3>
+    <h3>{{ sales.paginator.count }} sale{{ sales.paginator.count|pluralize }}</h3>
     <form method="get" style="display:flex;gap:8px;align-items:center;position:relative;">
       <input class="sf-search-inp" type="text" name="q" value="{{ search }}" placeholder="Search…">
       <button type="submit" class="btn-sf bs" style="padding:7px 10px;"><i data-feather="search" style="width:13px;height:13px;"></i></button>
@@ -70,6 +70,7 @@
       </a>
       {% endfor %}
     </div>
+    {% include "_pagination.html" with page_obj=sales %}
     {% else %}
     <div class="sf-empty">
       <i data-feather="check-circle" style="width:44px;height:44px;opacity:.15;display:block;margin:0 auto;"></i>

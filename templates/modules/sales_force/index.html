@@ -507,7 +507,7 @@
   <!-- Header -->
   <div class="sf-page-header">
     <div>
-      <h2>Sales Pipeline</h2>
+      <h2 style="color:var(--sf-card);">Sales Pipeline</h2>
       <p>{% if is_manager %}All agents' sales{% else %}Your sales{% endif %}</p>
     </div>
     <div class="sf-header-acts">
@@ -570,7 +570,7 @@
   <div class="sf-tabs">
     <a href="{% url 'sf_index' %}?q={{ search }}"
        class="sf-tab sf-tab-all {% if not status_filter %}on{% endif %}">
-      All ({{ sales|length }})
+      All ({{ stats.count }})
     </a>
     {% for st in statuses %}
     <a href="{% url 'sf_index' %}?status={{ st.id }}&q={{ search }}"
@@ -584,7 +584,7 @@
   <!-- Results meta -->
   {% if search or status_filter %}
   <p class="sf-meta">
-    <strong>{{ sales|length }}</strong> result{{ sales|length|pluralize }}
+    <strong>{{ stats.count }}</strong> result{{ stats.count|pluralize }}
     {% if search %} for "<strong>{{ search }}</strong>"{% endif %}
   </p>
   {% endif %}
@@ -731,6 +731,8 @@
     </article>
     {% endfor %}
   </div>
+
+  {% include "_pagination.html" with page_obj=sales %}
 
   {% else %}
   <div class="sf-empty">
