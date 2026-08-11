@@ -431,6 +431,9 @@
 
 <div class="inv-wrap">
   <div class="inv-nav">
+    <a href="{% url 'inv_index' %}">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Summary
+    </a>
     <a href="{% url 'inv_items' %}">
       <i data-feather="package" style="width:13px;height:13px;"></i> Items
     </a>
@@ -439,6 +442,9 @@
     </a>
     <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_location_history' %}" class="active">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
