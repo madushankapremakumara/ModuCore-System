@@ -28,10 +28,12 @@
     {% if sidebar_modules %}
     <div class="nav-section-label">Modules</div>
     {% for mod in sidebar_modules %}
+    {% with module_path='/m/'|add:mod.slug|add:'/' %}
     <a href="{% if mod.slug == 'reports' %}{% url 'reports_sales_force' %}{% else %}/m/{{ mod.slug }}/{% endif %}"
-       class="nav-item {% if request.path|slice:':3' == '/m/' and mod.slug in request.path %}active{% endif %}">
+       class="nav-item{% if module_path in request.path %} active{% endif %}">
       <i data-feather="{{ mod.icon }}"></i><span>{{ mod.name }}</span>
     </a>
+    {% endwith %}
     {% endfor %}
     {% endif %}
 
@@ -84,13 +86,13 @@
 </aside>
 
 <div class="layout">
-  <!-- <header class="topbar">
+  <header class="topbar">
     <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
       <i data-feather="menu"></i>
     </button>
     <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
     <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
-  </header> -->
+  </header>
 
   <main class="content">
     {% if messages %}
@@ -110,12 +112,12 @@
 </div>
 
 <!-- Floating notification button — tracks updates from core and every module -->
-{% comment %} <button id="notifFab" class="notif-fab" title="Notifications" aria-label="Notifications">
+<button id="notifFab" class="notif-fab" title="Notifications" aria-label="Notifications">
   <i data-feather="bell"></i>
   <span id="notifFabBadge" class="notif-fab-badge{% if not unread_notifications_count %} hidden{% endif %}">{{ unread_notifications_count }}</span>
-</button> {% endcomment %}
+</button>
 
-{% comment %} <div id="notifPanel" class="notif-panel">
+<div id="notifPanel" class="notif-panel">
   <div class="notif-panel-header">
     <span class="notif-panel-title">Notifications</span>
     <button id="notifMarkAll" class="notif-panel-mark-all">Mark all read</button>
@@ -126,7 +128,7 @@
       <div>Loading…</div>
     </div>
   </div>
-</div> {% endcomment %}
+</div>
 {% endif %}
 
 <script>feather.replace();</script>
@@ -208,7 +210,7 @@
     $panel.removeClass('open');
   }
 
- $fab.on('click', function (e) {
+  $fab.on('click', function (e) {
     e.stopPropagation();
     isOpen ? closePanel() : openPanel();
   });
