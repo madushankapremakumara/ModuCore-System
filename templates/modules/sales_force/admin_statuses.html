@@ -132,7 +132,7 @@
 <!-- Status table -->
 <div class="sf-card">
   <div class="sf-card-header">
-    <h3>All Statuses <span style="font-weight:400;color:var(--c-muted);">({{ statuses|length }})</span></h3>
+    <h3>All Statuses <span style="font-weight:400;color:var(--c-muted);">({{ statuses.paginator.count }})</span></h3>
   </div>
   <table class="sf-table">
     <thead>
@@ -154,12 +154,12 @@
             <form method="post" action="{% url 'sf_status_move' st.id  %}">
         {% csrf_token %}
               <input type="hidden" name="direction" value="up">
-              <button type="submit" {% if forloop.first %}disabled{% endif %} title="Move up">▲</button>
+              <button type="submit" {% if forloop.first and not statuses.has_previous %}disabled{% endif %} title="Move up">▲</button>
             </form>
             <form method="post" action="{% url 'sf_status_move' st.id  %}">
         {% csrf_token %}
               <input type="hidden" name="direction" value="down">
-              <button type="submit" {% if forloop.last %}disabled{% endif %} title="Move down">▼</button>
+              <button type="submit" {% if forloop.last and not statuses.has_next %}disabled{% endif %} title="Move down">▼</button>
             </form>
           </div>
         </td>
@@ -235,6 +235,7 @@
       {% endfor %}
     </tbody>
   </table>
+  {% include "_pagination.html" with page_obj=statuses %}
 </div>
 
 <!-- Add new status -->

@@ -2,61 +2,35 @@
 modules/inter_com/views/direct.py
 Direct messaging (1-to-1) views.
 """
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
 
 from core.decorators import require_permission
 from core.models import User
 from modules.inter_com.helpers import (
-    get_or_create_conversation, send_message,
-    mark_messages_read, save_attachment,
+    get_or_create_conversation, send_message, save_attachment,
 )
-from modules.inter_com.models import IcMessage, IcReadReceipt
+from modules.inter_com.views.inbox import render_shell
 
 
 @require_permission("inter_com", "view")
 def user_list(request):
-    """List all active users available for direct messaging."""
-    users = (
-        User.objects
-        .filter(is_active=True)
-        .exclude(id=request.user.id)
-        .order_by("username")
-    )
-    return render(request, "modules/inter_com/users.html", {"users": users})
+    """Chats tab with no conversation selected."""
+    return render_shell(request, active_tab="chats")
 
 
 @require_permission("inter_com", "view")
 def chat_with_user(request, user_id):
-    """Direct chat view with another user."""
+    """Chats tab with a direct conversation open."""
     if user_id == request.user.id:
         messages.warning(request, "Cannot chat with yourself.")
         return redirect("ic_index")
 
-    target_user  = get_object_or_404(User, pk=user_id, is_active=True)
-    conversation, _ = get_or_create_conversation(request.user, target_user)
+    target_user = get_object_or_404(User, pk=user_id, is_active=True)
+    get_or_create_conversation(request.user, target_user)
 
-    msgs = (
-        IcMessage.objects
-        .filter(conversation=conversation, is_deleted=False)
-        .select_related("sender")
-        .order_by("created_at")
-    )
-    mark_messages_read(request.user, msgs)
-
-    read_message_ids = set(
-        IcReadReceipt.objects
-        .filter(user=request.user, message__in=msgs)
-        .values_list("message_id", flat=True)
-    )
-
-    return render(request, "modules/inter_com/chat.html", {
-        "target_user":      target_user,
-        "conversation":     conversation,
-        "messages":         msgs,
-        "read_message_ids": read_message_ids,
-    })
+    return render_shell(request, active_tab="chats", selected_user_id=target_user.id)
 
 
 @require_permission("inter_com", "create")
@@ -70,8 +44,11 @@ def send_direct_message(request, user_id):
 
     target_user    = get_object_or_404(User, pk=user_id, is_active=True)
     content        = request.POST.get("content", "").strip()
+    is_xhr         = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if not content:
+        if is_xhr:
+            return JsonResponse({"error": "Message cannot be empty"}, status=400)
         messages.warning(request, "Message cannot be empty.")
         return redirect("ic_chat_with_user", user_id=user_id)
 
@@ -107,7 +84,15 @@ def send_direct_message(request, user_id):
     if "attachment" in request.FILES:
         save_attachment(request, request.FILES["attachment"], msg)
 
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        return JsonResponse({"success": True, "message_id": msg.id})
+    if is_xhr:
+        from modules.inter_com.helpers import serialize_messages
+        from modules.inter_com.models import IcMessage
+        payload = serialize_messages(IcMessage.objects.filter(pk=msg.id), request.user)
+        return JsonResponse({
+            "success":         True,
+            "message_id":      msg.id,
+            "message":         payload[0] if payload else None,
+            "conversation_id": conversation.id,
+        })
 
     return redirect("ic_chat_with_user", user_id=user_id)

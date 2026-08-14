@@ -841,6 +841,7 @@
       </article>
       {% endfor %}
     </div>
+    {% include "_pagination.html" with page_obj=customers %}
     {% else %}
     <div class="sfc-card">
       <div class="sfc-empty">
