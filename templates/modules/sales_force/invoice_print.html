@@ -74,6 +74,7 @@ body {
   letter-spacing: -.3px; margin-bottom: 4px;
 }
 .company-block p { font-size: 12px; color: var(--sub); line-height: 1.7; }
+.company-block img { display: block; margin-bottom: 8px; }
 .invoice-meta { text-align: right; }
 .invoice-meta .inv-title {
   font-size: 28px; font-weight: 800; color: var(--brand);
@@ -161,15 +162,23 @@ body {
 <!-- Invoice paper -->
 <div class="paper">
 
-  <!-- ══ CUSTOMIZE: Replace company details below ══ -->
+  <!-- ══ CUSTOMIZE: Company details from settings ══ -->
   <div class="inv-header">
     <div class="company-block">
-      <h1>Your Company Name</h1>  {# ← CHANGE THIS #}
+      {% if settings.logo %}
+      <img src="{{ settings.logo.url }}" alt="Company Logo" style="max-height: 80px; max-width: 200px; margin-bottom: 12px; object-fit: contain;">
+      {% endif %}
+      {% if settings.company_name %}
+      <h1>{{ settings.company_name }}</h1>
+      {% else %}
+      <h1>Your Company Name</h1>
+      {% endif %}
       <p>
-        123 Business Street, Colombo 03<br>  {# ← CHANGE THIS #}
-        Sri Lanka<br>
-        Tel: +94 11 234 5678<br>            {# ← CHANGE THIS #}
-        info@yourcompany.com                {# ← CHANGE THIS #}
+        {% if settings.address %}{{ settings.address|linebreaksbr }}<br>{% endif %}
+        {% if settings.contact_number %}Tel: {{ settings.contact_number }}<br>{% endif %}
+        {% if settings.email %}Email: {{ settings.email }}{% endif %}
+        {% if settings.whatsapp_number %}<br>WhatsApp: {{ settings.whatsapp_number }}{% endif %}
+        {% if settings.website_url %}<br>Web: {{ settings.website_url }}{% endif %}
       </p>
     </div>
     <div class="invoice-meta">
@@ -354,7 +363,7 @@ body {
       {% else %}
       Thank you for your business. Payment is due within 30 days of invoice date.
       {% endif %}<br>
-      For queries, contact us at info@yourcompany.com.  {# ← CHANGE THIS #}
+      {% if settings.email %}For queries, contact us at {{ settings.email }}.{% else %}For queries, contact us at info@yourcompany.com.{% endif %}
     </div>
     <div class="stamp">
       <div class="sl">Invoice Status</div>

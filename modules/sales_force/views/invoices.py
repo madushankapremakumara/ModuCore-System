@@ -8,7 +8,7 @@ from django.utils import timezone
 from core.decorators import require_permission
 from core.audit import log_action
 from core.pagination import paginate
-from modules.sales_force.models import SfInvoice, SfAdditionalCharge, SfPayment, CURRENCY
+from modules.sales_force.models import SfInvoice, SfAdditionalCharge, SfPayment, SfInvoiceSettings, CURRENCY
 from modules.sales_force.helpers import (
     is_manager, sf_unread, make_invoice,
     get_sale_unrestricted, notify,
@@ -123,6 +123,9 @@ def invoice_view(request, inv_id):
         else:
             discount_amount = sale.discount
 
+    # Get invoice settings for company details
+    settings = SfInvoiceSettings.get_settings()
+
     return render(request, "modules/sales_force/invoice_print.html", {
         "invoice":  inv,
         "sale":     sale,
@@ -132,6 +135,7 @@ def invoice_view(request, inv_id):
         "subtotal": subtotal,
         "charges_total": charges_total,
         "discount_amount": discount_amount,
+        "settings": settings,
     })
 
 
