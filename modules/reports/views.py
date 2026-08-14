@@ -421,6 +421,13 @@ def social_leads_report(request):
     interested = leads.filter(status__in=["interested", "follow_up", "converted"]).count()
     converted = leads.filter(status="converted").count()
 
+    # Reuse the Social Leads module's existing due/overdue follow-up rule,
+    # scoped to the same leads already filtered by the selected report period.
+    need_follow_up_count = leads.filter(
+        follow_up_date__isnull=False,
+        follow_up_date__lte=timezone.localdate(),
+    ).exclude(status__in=["converted", "lost"]).count()
+
     leads_by_user = leads.filter(assigned_to__isnull=False).values(
         "assigned_to__username"
     ).annotate(
@@ -443,6 +450,7 @@ def social_leads_report(request):
         },
         "leads_by_user": list(leads_by_user),
         "lead_conversion_rate": round((converted / total * 100) if total else 0, 1),
+        "need_follow_up_count": need_follow_up_count,
     }
 
     return render(request, "modules/reports/social_leads_detail.html", context)

@@ -46,7 +46,7 @@
 <div class="sf-card">
   <div class="sf-card-hd" style="flex-direction:column;align-items:stretch;gap:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <h3>{{ invoices|length }} invoice{{ invoices|length|pluralize }}</h3>
+      <h3>{{ invoices.paginator.count }} invoice{{ invoices.paginator.count|pluralize }}</h3>
       
       {% if pending_count > 0 and is_manager %}
       <span style="font-size:12px;font-weight:700;color:var(--c-amber);">{{ pending_count }} awaiting approval</span>
@@ -172,6 +172,7 @@
       </tbody>
     </table>
   </div>
+  {% include "_pagination.html" with page_obj=invoices %}
   {% else %}
   <div class="sf-empty">
     <i data-feather="file-text" style="width:44px;height:44px;opacity:.15;display:block;margin:0 auto;"></i>

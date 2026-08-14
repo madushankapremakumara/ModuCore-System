@@ -19,7 +19,7 @@
       <button type="submit" class="btn btn-ghost btn-sm">Search</button>
       {% if search %}<a href="/admin/users/" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
     </form>
-    <span class="text-muted" style="font-size:13px">{{ total }} user{{ total|pluralize }}</span>
+    <span class="text-muted" style="font-size:13px">{{ users.paginator.count }} user{{ users.paginator.count|pluralize }}</span>
   </div>
   <div class="card-body p0">
     <table class="table">
@@ -64,5 +64,6 @@
       </tbody>
     </table>
   </div>
+  {% include "_pagination.html" with page_obj=users %}
 </div>
 {% endblock %}

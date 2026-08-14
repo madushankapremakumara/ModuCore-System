@@ -5,7 +5,7 @@ All paths mounted under /m/inter_com/ by the core router.
 """
 from django.urls import path
 from modules.inter_com.views import (
-    inbox, direct, channels, announcements, message_mgmt,
+    inbox, direct, channels, announcements, message_mgmt, attachments,
 )
 
 urlpatterns = [
@@ -33,9 +33,14 @@ urlpatterns = [
     path("message/<int:message_id>/edit/",      message_mgmt.edit_message,          name="ic_edit_message"),
     path("message/<int:message_id>/delete/",    message_mgmt.delete_message,        name="ic_delete_message"),
 
+    # ── Attachments ────────────────────────────────────────────────────────────
+    path("attachment/<int:attachment_id>/",     attachments.download_attachment,    name="ic_download_attachment"),
+
     # ── JSON API ───────────────────────────────────────────────────────────────
     path("api/unread-count/",                   message_mgmt.api_unread_count,      name="ic_api_unread_count"),
     path("api/conversations/",                  message_mgmt.api_conversations,     name="ic_api_conversations"),
+    path("api/overview/",                       message_mgmt.api_overview,          name="ic_api_overview"),
     path("api/messages/<int:conversation_id>/", message_mgmt.api_messages,          name="ic_api_messages"),
+    path("api/channel-messages/<int:channel_id>/", message_mgmt.api_channel_messages, name="ic_api_channel_messages"),
     path("api/users/search/",                   message_mgmt.api_search_users,      name="ic_api_search_users"),
 ]

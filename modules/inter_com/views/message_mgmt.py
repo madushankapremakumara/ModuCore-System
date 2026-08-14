@@ -8,7 +8,10 @@ from django.http import JsonResponse
 
 from core.decorators import require_permission
 from core.audit import log_action
-from modules.inter_com.helpers import mark_as_read, get_unread_count, get_recent_conversations
+from modules.inter_com.helpers import (
+    mark_as_read, mark_messages_read, get_unread_count, get_recent_conversations,
+    serialize_messages, shell_bootstrap,
+)
 from modules.inter_com.models import IcMessage, IcConversation
 from core.models import User
 
@@ -30,22 +33,26 @@ def mark_message_read(request, message_id):
 @require_permission("inter_com", "edit")
 def edit_message(request, message_id):
     """GET/POST: edit own message."""
-    msg = get_object_or_404(IcMessage, pk=message_id)
+    msg    = get_object_or_404(IcMessage, pk=message_id)
+    is_xhr = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if msg.sender_id != request.user.id:
+        if is_xhr:
+            return JsonResponse({"error": "Cannot edit another user's message"}, status=403)
         messages.error(request, "Cannot edit another user's message.")
         return redirect("ic_index")
 
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
         if not content:
+            if is_xhr:
+                return JsonResponse({"error": "Message cannot be empty"}, status=400)
             messages.warning(request, "Message cannot be empty.")
         else:
             old_content = msg.content
             msg.content   = content
             msg.is_edited = True
             msg.save(update_fields=["content", "is_edited", "updated_at"])
-            messages.success(request, "Message updated!")
             # Log the action for audit trail
             log_action(
                 request.user.id,
@@ -55,6 +62,13 @@ def edit_message(request, message_id):
                 detail=f"Edited message {msg.id}: '{old_content[:30]}...' -> '{content[:30]}...'",
                 ip=request.META.get("REMOTE_ADDR"),
             )
+            if is_xhr:
+                return JsonResponse({
+                    "success":   True,
+                    "content":   msg.content,
+                    "is_edited": True,
+                })
+            messages.success(request, "Message updated!")
 
         # Redirect back to conversation / channel
         return _redirect_from_message(msg, request.user)
@@ -144,35 +158,84 @@ def api_conversations(request):
 @require_permission("inter_com", "view")
 def api_messages(request, conversation_id):
     """GET /api/messages/<id>/ — messages in a direct conversation."""
-    from modules.inter_com.models import IcConversation
     conv = get_object_or_404(IcConversation, pk=conversation_id)
-    limit = int(request.GET.get("limit", 50))
 
-    msgs = (
-        IcMessage.objects
-        .filter(conversation=conv, is_deleted=False)
-        .select_related("sender")
-        .order_by("created_at")
-    )[:limit]
+    # Only the two participants may read a DM.
+    if request.user.id not in (conv.participant_1_id, conv.participant_2_id):
+        return JsonResponse({"error": "Access denied"}, status=403)
 
-    from modules.inter_com.models import IcReadReceipt
-    read_ids = set(
-        IcReadReceipt.objects.filter(user=request.user, message__in=msgs)
-        .values_list("message_id", flat=True)
+    return _messages_payload(request, IcMessage.objects.filter(conversation=conv))
+
+
+@require_permission("inter_com", "view")
+def api_channel_messages(request, channel_id):
+    """GET /api/channel-messages/<id>/ — messages in a channel."""
+    from modules.inter_com.models import IcChannel, IcChannelMember
+
+    channel   = get_object_or_404(IcChannel, pk=channel_id)
+    is_member = IcChannelMember.objects.filter(channel=channel, user=request.user).exists()
+
+    # Same membership rule the channel page enforces.
+    if channel.channel_type in ("private", "restricted") and not is_member:
+        return JsonResponse({"error": "Access denied"}, status=403)
+
+    return _messages_payload(
+        request, IcMessage.objects.filter(channel=channel), mark_read=is_member,
     )
-    data = [
-        {
-            "id":          m.id,
-            "sender_id":   m.sender_id,
-            "sender_name": m.sender.username,
-            "content":     m.content,
-            "is_edited":   m.is_edited,
-            "is_read":     m.id in read_ids,
-            "created_at":  m.created_at.strftime("%Y-%m-%d %H:%M"),
-        }
-        for m in msgs
-    ]
-    return JsonResponse({"messages": data})
+
+
+@require_permission("inter_com", "view")
+def api_overview(request):
+    """
+    GET /api/overview/ — contacts, channels, announcements and unread counts.
+
+    One call feeds the Overview tab, both sidebars and the tab badges, so the
+    shell only needs a single background poll.
+    """
+    return JsonResponse(shell_bootstrap(request))
+
+
+def _messages_payload(request, base_qs, mark_read=True):
+    """
+    Shared body for the two message APIs.
+
+    Without `since` it returns the newest page oldest-first. With `since` it
+    returns everything touched at or after that moment — which covers new
+    messages, edits and deletions alike, so the client can upsert by id instead
+    of rebuilding the pane.
+    """
+    from django.utils import timezone
+    from django.utils.dateparse import parse_datetime
+    from modules.inter_com.models import IcReadReceipt
+
+    user  = request.user
+    now   = timezone.now()
+    since = parse_datetime(request.GET.get("since", "") or "")
+
+    if since:
+        qs = base_qs.filter(updated_at__gte=since).order_by("created_at")
+    else:
+        try:
+            limit = max(1, min(int(request.GET.get("limit") or 60), 200))
+        except (TypeError, ValueError):
+            limit = 60
+        recent_ids = list(base_qs.order_by("-created_at").values_list("id", flat=True)[:limit])
+        qs = base_qs.filter(id__in=recent_ids).order_by("created_at")
+
+    if mark_read:
+        unread_ids = list(
+            qs.exclude(sender=user).filter(is_deleted=False).values_list("id", flat=True)
+        )
+        if unread_ids:
+            IcReadReceipt.objects.bulk_create(
+                [IcReadReceipt(message_id=i, user=user) for i in unread_ids],
+                ignore_conflicts=True,
+            )
+
+    return JsonResponse({
+        "messages":    serialize_messages(qs, user),
+        "server_time": now.isoformat(),
+    })
 
 
 @require_permission("inter_com", "view")

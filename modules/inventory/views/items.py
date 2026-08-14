@@ -13,6 +13,7 @@ from django.contrib import messages
 from core.decorators import require_permission
 from core.audit import log_action
 from core.models import User
+from core.pagination import paginate
 from modules.inventory.location_service import change_item_location
 from modules.inventory.models import (
     InvItem, InvCategory, InvLocation, ITEM_TYPE_CHOICES, CONDITION_CHOICES, STATUS_CHOICES,
@@ -48,7 +49,7 @@ def items(request):
 
     cats = InvCategory.objects.order_by("name")
     return render(request, "modules/inventory/items.html", {
-        "items":       qs,
+        "items":       paginate(request, qs),
         "categories":  cats,
         # cast back to int so the template can compare against category.id
         # for the "selected" state on the filter dropdown

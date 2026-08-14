@@ -5,45 +5,8 @@
 {% block page_title %}Reports{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'css/reports.css' %}">
-<style>
-/* Inventory Reports only: these two cards inherit the exact rendered height
-   of Items by status via ReportsUI. Content is contained inside that height. */
-#inventoryConditionCard,
-#inventoryCategoryCard {
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  overflow: hidden;
-}
-#inventoryConditionCard > .report-card-header,
-#inventoryCategoryCard > .report-card-header {
-  flex: 0 0 auto;
-}
-#inventoryConditionCard > .report-card-body,
-#inventoryCategoryCard > .report-card-body {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-#inventoryConditionCard > .report-card-body {
-  display: flex;
-  flex-direction: column;
-}
-#inventoryConditionCard .report-chart {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-}
-#inventoryCategoryCard > .report-card-body {
-  overflow: hidden;
-}
-#inventoryCategoryCard .report-table-wrap {
-  height: 100%;
-  max-height: 100%;
-  overflow: auto;
-}
-</style>
+<link rel="stylesheet" href="{% static 'css/reports.css' %}?v=20260811-reports-responsive-fix">
+
 
 <div class="reports-shell reports-details-page">
   {% include "modules/reports/_report_header.html" with active_report="inventory" %}
@@ -205,5 +168,5 @@
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="{% static 'js/reports.js' %}?v=20260810-inventory-size-fix"></script>
+<script src="{% static 'js/reports.js' %}?v=20260811-reports-state-fix"></script>
 {% endblock %}

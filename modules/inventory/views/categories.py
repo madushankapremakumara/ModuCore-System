@@ -14,6 +14,7 @@ from django.db.models import Count
 
 from core.decorators import require_permission
 from core.audit import log_action
+from core.pagination import paginate
 from modules.inventory.models import InvCategory
 
 
@@ -22,7 +23,7 @@ def categories(request):
     """List all categories with a live count of how many items use each one."""
     cats = InvCategory.objects.annotate(item_count=Count("items")).order_by("name")
     return render(request, "modules/inventory/categories.html", {
-        "categories": cats,
+        "categories": paginate(request, cats),
     })
 
 
