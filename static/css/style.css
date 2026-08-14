@@ -402,6 +402,8 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .btn svg { width: 14px; height: 14px; }
 .btn-primary  { background: var(--accent); color: #fff; }
 .btn-primary:hover { background: var(--accent-h); color: #fff; }
+.btn-accent   { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--accent-h); color: #fff; }
 .btn-ghost    { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
 .btn-ghost:hover { color: var(--text); border-color: var(--border-l); }
 .btn-danger-ghost { background: rgba(248,113,113,0.08); color: var(--danger);
