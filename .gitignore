@@ -1,1 +1,5 @@
-(static/js/reports.js is a source file, and there are no build artifacts, dependencies, or temporary files in the changes)
+```
+__pycache__/
+*.pyc
+db/app.db
+```

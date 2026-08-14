@@ -9,7 +9,7 @@ from django.db.models import Max
 from core.decorators import require_permission
 from core.audit import log_action
 from core.pagination import paginate
-from modules.sales_force.models import SfStatus, SfBankAccount, SfPayment, CURRENCY
+from modules.sales_force.models import SfStatus, SfBankAccount, SfPayment, SfInvoiceSettings, CURRENCY
 from modules.sales_force.helpers import sf_unread
 
 
@@ -194,3 +194,45 @@ def status_delete(request, sid):
             st.delete()
             messages.warning(request, "Status deleted.")
     return redirect("/m/sales_force/admin/statuses/")
+
+
+# ── Invoice Settings ──────────────────────────────────────────────────────────
+
+@require_permission("sales_force", "admin")
+def invoice_settings(request):
+    settings = SfInvoiceSettings.get_settings()
+    if request.method == "POST":
+        settings.company_name   = request.POST.get("company_name", "").strip()
+        settings.address        = request.POST.get("address", "").strip()
+        settings.contact_number = request.POST.get("contact_number", "").strip()
+        settings.email          = request.POST.get("email", "").strip()
+        settings.whatsapp_number = request.POST.get("whatsapp_number", "").strip()
+        settings.website_url    = request.POST.get("website_url", "").strip()
+        
+        logo = request.FILES.get("logo")
+        if logo:
+            settings.logo = logo
+        
+        # If clear_logo is checked, remove the logo
+        if request.POST.get("clear_logo"):
+            settings.logo.delete(save=False)
+            settings.logo = None
+        
+        settings.save()
+        
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.invoice_settings_updated",
+            target="invoice_settings",
+            detail="Updated invoice template settings",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
+        messages.success(request, "Invoice settings updated successfully.")
+        return redirect("/m/sales_force/admin/invoice-settings/")
+    
+    return render(request, "modules/sales_force/invoice_settings.html", {
+        "settings": settings,
+        "unread": sf_unread(request.user.id),
+    })
