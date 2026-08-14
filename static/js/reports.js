@@ -852,6 +852,13 @@
         initializeReportCharts(replacement);
 
         if (typeof window.feather !== 'undefined') window.feather.replace();
+        
+        var newExportBtn = replacement.ownerDocument.getElementById('exportReportBtn') || document.getElementById('exportReportBtn');
+        if (newExportBtn) {
+          newExportBtn.removeEventListener('click', exportReportToPDF);
+          newExportBtn.addEventListener('click', exportReportToPDF);
+        }
+        
         if (settings.updateHistory !== false) {
           window.history.pushState({ reportTab: true }, '', targetUrl.href);
         }
