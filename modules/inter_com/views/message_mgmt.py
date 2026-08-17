@@ -40,7 +40,7 @@ def edit_message(request, message_id):
         if is_xhr:
             return JsonResponse({"error": "Cannot edit another user's message"}, status=403)
         messages.error(request, "Cannot edit another user's message.")
-        return redirect("ic_index")
+        return redirect("ic_chats_page")
 
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
@@ -127,7 +127,7 @@ def _redirect_from_message(msg, user):
     elif msg.message_type == "channel" and msg.channel_id:
         return redirect("ic_view_channel", channel_id=msg.channel_id)
 
-    return redirect("ic_index")
+    return redirect("ic_chats_page")
 
 
 # ─── JSON API endpoints ───────────────────────────────────────────────────────

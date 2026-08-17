@@ -17,7 +17,7 @@ from modules.inter_com.views.inbox import render_shell
 @require_permission("inter_com", "view")
 def user_list(request):
     """Chats tab with no conversation selected."""
-    return render_shell(request, active_tab="chats")
+    return redirect("ic_chats_page")
 
 
 @require_permission("inter_com", "view")
@@ -25,12 +25,12 @@ def chat_with_user(request, user_id):
     """Chats tab with a direct conversation open."""
     if user_id == request.user.id:
         messages.warning(request, "Cannot chat with yourself.")
-        return redirect("ic_index")
+        return redirect("ic_chats_page")
 
     target_user = get_object_or_404(User, pk=user_id, is_active=True)
     get_or_create_conversation(request.user, target_user)
 
-    return render_shell(request, active_tab="chats", selected_user_id=target_user.id)
+    return render_shell(request, active_tab="chats", selected_user_id=target_user.id, template="modules/inter_com/chats.html")
 
 
 @require_permission("inter_com", "create")

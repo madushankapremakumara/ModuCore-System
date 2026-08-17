@@ -11,6 +11,8 @@ from modules.inter_com.views import (
 urlpatterns = [
     # ── Inbox ──────────────────────────────────────────────────────────────────
     path("",                                    inbox.index,                        name="ic_index"),
+    path("chats/",                              inbox.chats_page,                   name="ic_chats_page"),
+    path("channels-page/",                      inbox.channels_page,                name="ic_channels_page"),
 
     # ── Direct messaging ───────────────────────────────────────────────────────
     path("users/",                              direct.user_list,                   name="ic_user_list"),
@@ -18,7 +20,6 @@ urlpatterns = [
     path("chat/<int:user_id>/send/",            direct.send_direct_message,         name="ic_send_direct_message"),
 
     # ── Channels ───────────────────────────────────────────────────────────────
-    path("channels/",                           channels.channel_list,              name="ic_channel_list"),
     path("channel/create/",                     channels.create_channel,            name="ic_create_channel"),
     path("channel/<int:channel_id>/",           channels.view_channel,              name="ic_view_channel"),
     path("channel/<int:channel_id>/send/",      channels.send_channel_message,      name="ic_send_channel_message"),

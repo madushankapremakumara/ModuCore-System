@@ -13,8 +13,20 @@ def index(request):
     return render_shell(request, active_tab="overview")
 
 
+@require_permission("inter_com", "view")
+def chats_page(request):
+    """Dedicated Chats page."""
+    return render_shell(request, active_tab="chats", template="modules/inter_com/chats.html")
+
+
+@require_permission("inter_com", "view")
+def channels_page(request):
+    """Dedicated Channels page."""
+    return render_shell(request, active_tab="channels", template="modules/inter_com/channels.html")
+
+
 def render_shell(request, active_tab="overview", selected_user_id=None,
-                 selected_channel_id=None, open_modal=""):
+                 selected_channel_id=None, open_modal="", template="modules/inter_com/app.html"):
     """
     Render the single chat shell.
 
@@ -27,7 +39,7 @@ def render_shell(request, active_tab="overview", selected_user_id=None,
         selected_user_id=selected_user_id,
         selected_channel_id=selected_channel_id,
     )
-    return render(request, "modules/inter_com/app.html", {
+    return render(request, template, {
         "bootstrap":  bootstrap,
         "active_tab": active_tab,
         "open_modal": open_modal or request.GET.get("new", ""),
