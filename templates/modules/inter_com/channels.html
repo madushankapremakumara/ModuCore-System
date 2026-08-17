@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Channels - Inter-Com{% endblock %}
+{% block content_class %}ic-full-bleed{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/inter_com.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ic-app"
+     id="icApp"
+     data-active-tab="channels"
+     data-open-modal="{{ open_modal }}"
+     data-url-index="{% url 'ic_index' %}"
+     data-url-channels-list="{% url 'ic_channels_page' %}"
+     data-url-channel="{% url 'ic_view_channel' 0 %}"
+     data-url-send-channel="{% url 'ic_send_channel_message' 0 %}"
+     data-url-join-channel="{% url 'ic_join_channel' 0 %}"
+     data-url-api-channel-messages="{% url 'ic_api_channel_messages' 0 %}"
+     data-url-api-overview="{% url 'ic_api_overview' %}"
+     data-url-edit="{% url 'ic_edit_message' 0 %}"
+     data-url-delete="{% url 'ic_delete_message' 0 %}">
+
+  <form id="icCsrf" hidden>{% csrf_token %}</form>
+
+  <!-- ── Top bar ─────────────────────────────────────────────────────────── -->
+  <header class="ic-topbar">
+    <div class="ic-brand">
+      <span class="ic-brand-icon"><i data-feather="message-circle"></i></span>
+      <span class="ic-brand-name">Inter-Com</span>
+    </div>
+
+    <div class="ic-topbar-actions">
+      {% if can_create or can_admin %}
+      <div class="ic-new" id="icNew">
+        <button type="button" class="ic-btn ic-btn-primary" id="icNewBtn">
+          <i data-feather="plus"></i><span>New</span>
+        </button>
+        <div class="ic-menu" id="icNewMenu">
+          {% if can_create %}
+          <button type="button" class="ic-menu-item" data-action="new-chat">
+            <i data-feather="user-plus"></i><span>New chat</span>
+          </button>
+          <button type="button" class="ic-menu-item" data-action="new-channel">
+            <i data-feather="hash"></i><span>New channel</span>
+          </button>
+          {% endif %}
+          {% if can_admin %}
+          <button type="button" class="ic-menu-item" data-action="new-announcement">
+            <i data-feather="volume-2"></i><span>New announcement</span>
+          </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- ── Tabs ────────────────────────────────────────────────────────────── -->
+  <nav class="ic-tabs" role="tablist">
+    <a href="{% url 'ic_index' %}" class="ic-tab" role="tab">
+      <i data-feather="activity"></i><span>Overview</span>
+    </a>
+    <a href="{% url 'ic_chats_page' %}" class="ic-tab" role="tab">
+      <i data-feather="message-square"></i><span>Chats</span>
+      <span class="ic-tab-badge hidden" data-badge="chats">0</span>
+    </a>
+    <button type="button" class="ic-tab active" data-tab="channels" role="tab">
+      <i data-feather="hash"></i><span>Channels</span>
+      <span class="ic-tab-badge hidden" data-badge="channels">0</span>
+    </button>
+  </nav>
+
+  <!-- ── Channels Panel ──────────────────────────────────────────────────── -->
+  <div class="ic-body">
+    <section class="ic-panel ic-panel-split active" data-panel="channels" role="tabpanel">
+      <aside class="ic-side">
+        <div class="ic-side-search">
+          <i data-feather="search"></i>
+          <input type="text" id="icSearchChannels" placeholder="Search channels…" autocomplete="off">
+        </div>
+        <div class="ic-side-list" id="icChannelList"></div>
+      </aside>
+
+      <main class="ic-pane" id="icChannelPane" data-scope="channel">
+        <div class="ic-empty" data-role="empty">
+          <i data-feather="hash"></i>
+          <h3>Select a channel</h3>
+          <p>Pick a channel from the list to see the conversation.</p>
+        </div>
+
+        <div class="ic-conv" data-role="conv" hidden>
+          <header class="ic-pane-head">
+            <button type="button" class="ic-back" data-role="back"><i data-feather="arrow-left"></i></button>
+            <div class="ic-avatar" data-role="avatar">#</div>
+            <div class="ic-pane-title">
+              <div class="ic-pane-name" data-role="title"></div>
+              <div class="ic-pane-sub" data-role="subtitle"></div>
+            </div>
+          </header>
+
+          <div class="ic-scroll" data-role="scroll">
+            <div class="ic-messages" data-role="messages"></div>
+          </div>
+
+          <button type="button" class="ic-jump hidden" data-role="jump">
+            <i data-feather="arrow-down"></i><span data-role="jump-count"></span>
+          </button>
+
+          <div class="ic-join hidden" data-role="join">
+            <span>You're not a member of this channel.</span>
+            <button type="button" class="ic-btn ic-btn-primary" data-role="join-btn">Join channel</button>
+          </div>
+
+          {% if can_create %}
+          <form class="ic-composer" data-role="composer" method="post" enctype="multipart/form-data">
+            <div class="ic-file-chip hidden" data-role="file-chip">
+              <i data-feather="paperclip"></i>
+              <span data-role="file-name"></span>
+              <button type="button" data-role="file-clear">&times;</button>
+            </div>
+            <div class="ic-composer-row">
+              <label class="ic-icon-btn" title="Attach a file">
+                <i data-feather="paperclip"></i>
+                <input type="file" name="attachment" data-role="file" hidden>
+              </label>
+              <textarea name="content" rows="1" placeholder="Message the channel" data-role="input"></textarea>
+              <button type="submit" class="ic-send" title="Send"><i data-feather="send"></i></button>
+            </div>
+          </form>
+          {% endif %}
+        </div>
+      </main>
+    </section>
+  </div>
+</div>
+
+<!-- ── Modals ────────────────────────────────────────────────────────────── -->
+{% if can_create %}
+<div class="ic-modal" id="icModalChat" hidden>
+  <div class="ic-modal-card">
+    <div class="ic-modal-head">
+      <h3>Start a chat</h3>
+      <button type="button" class="ic-modal-close">&times;</button>
+    </div>
+    <div class="ic-modal-body">
+      <div class="ic-side-search ic-search-inline">
+        <i data-feather="search"></i>
+        <input type="text" id="icPickerSearch" placeholder="Search colleagues…" autocomplete="off">
+      </div>
+      <div class="ic-picker-list" id="icPickerList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ic-modal" id="icModalChannel" hidden>
+  <div class="ic-modal-card">
+    <div class="ic-modal-head">
+      <h3>Create a channel</h3>
+      <button type="button" class="ic-modal-close">&times;</button>
+    </div>
+    <form method="post" action="{% url 'ic_create_channel' %}">
+      {% csrf_token %}
+      <div class="ic-modal-body">
+        <label class="ic-field">
+          <span>Name</span>
+          <input type="text" name="name" required maxlength="100" placeholder="e.g. production-floor">
+        </label>
+        <label class="ic-field">
+          <span>Description</span>
+          <textarea name="description" rows="2" placeholder="What is this channel for?"></textarea>
+        </label>
+        <label class="ic-field">
+          <span>Visibility</span>
+          <select name="channel_type">
+            <option value="public">Public — anyone can join</option>
+            <option value="private">Private — invite only</option>
+            <option value="restricted">Restricted — members only</option>
+          </select>
+        </label>
+      </div>
+      <div class="ic-modal-foot">
+        <button type="button" class="ic-btn ic-modal-close">Cancel</button>
+        <button type="submit" class="ic-btn ic-btn-primary">Create channel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if can_admin %}
+<div class="ic-modal" id="icModalAnnouncement" hidden>
+  <div class="ic-modal-card">
+    <div class="ic-modal-head">
+      <h3>Post an announcement</h3>
+      <button type="button" class="ic-modal-close">&times;</button>
+    </div>
+    <form method="post" action="{% url 'ic_create_announcement' %}">
+      {% csrf_token %}
+      <div class="ic-modal-body">
+        <label class="ic-field">
+          <span>Message</span>
+          <textarea name="content" rows="5" required placeholder="This goes to everyone…"></textarea>
+        </label>
+      </div>
+      <div class="ic-modal-foot">
+        <button type="button" class="ic-btn ic-modal-close">Cancel</button>
+        <button type="submit" class="ic-btn ic-btn-primary">Post announcement</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{{ bootstrap|json_script:"ic-bootstrap" }}
+<script src="{% static 'js/inter_com.js' %}"></script>
+{% endblock %}

@@ -17,7 +17,7 @@ from modules.inter_com.views.inbox import render_shell
 @require_permission("inter_com", "view")
 def channel_list(request):
     """Channels tab with no channel selected."""
-    return render_shell(request, active_tab="channels")
+    return redirect("ic_channels_page")
 
 
 @require_permission("inter_com", "view")
@@ -29,9 +29,9 @@ def view_channel(request, channel_id):
     if channel.channel_type in ("private", "restricted"):
         if not IcChannelMember.objects.filter(channel=channel, user=request.user).exists():
             messages.error(request, "You don't have access to this channel.")
-            return redirect("ic_channel_list")
+            return redirect("ic_channels_page")
 
-    return render_shell(request, active_tab="channels", selected_channel_id=channel.id)
+    return render_shell(request, active_tab="channels", selected_channel_id=channel.id, template="modules/inter_com/channels.html")
 
 
 @require_permission("inter_com", "create")
@@ -77,7 +77,7 @@ def create_channel(request):
         return redirect("ic_view_channel", channel_id=channel.id)
 
     # GET — open the shell on the Channels tab with the create modal showing.
-    return redirect(f"{reverse('ic_channel_list')}?new=channel")
+    return redirect(f"{reverse('ic_channels_page')}?new=channel")
 
 
 @require_permission("inter_com", "create")
@@ -133,7 +133,7 @@ def send_channel_message(request, channel_id):
 def join_channel(request, channel_id):
     """POST: join a public channel."""
     if request.method != "POST":
-        return redirect("ic_channel_list")
+        return redirect("ic_channels_page")
 
     channel = get_object_or_404(IcChannel, pk=channel_id)
     is_xhr  = request.headers.get("X-Requested-With") == "XMLHttpRequest"
@@ -142,7 +142,7 @@ def join_channel(request, channel_id):
         if is_xhr:
             return JsonResponse({"error": "Cannot join this channel directly"}, status=403)
         messages.warning(request, "Cannot join this channel directly.")
-        return redirect("ic_channel_list")
+        return redirect("ic_channels_page")
 
     membership, created = IcChannelMember.objects.get_or_create(
         channel=channel, user=request.user,
