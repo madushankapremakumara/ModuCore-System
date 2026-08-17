@@ -631,7 +631,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .notif-fab {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: 80px;
   width: 52px; height: 52px;
   border-radius: 50%;
   background: var(--accent);
@@ -664,7 +664,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .notif-panel {
   position: fixed;
   right: 24px;
-  bottom: 88px;
+  bottom: 144px;
   width: 380px;
   max-width: calc(100vw - 48px);
   max-height: 70vh;
