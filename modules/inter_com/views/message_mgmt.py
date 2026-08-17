@@ -143,7 +143,10 @@ def forward_message(request, message_id):
 
 def _copy_attachment(original_att, new_message):
     """Copy an attachment to a new message."""
+    import os
     import shutil
+    from django.conf import settings
+    from django.utils import timezone
     from modules.inter_com.models import IcAttachment
     
     # Copy file on disk
@@ -337,26 +340,61 @@ def _messages_payload(request, base_qs, mark_read=True):
     """
     Shared body for the two message APIs.
 
-    Without `since` it returns the newest page oldest-first. With `since` it
-    returns everything touched at or after that moment — which covers new
-    messages, edits and deletions alike, so the client can upsert by id instead
-    of rebuilding the pane.
+    Supports cursor-based pagination for efficient message history loading:
+    - `since`: returns messages updated at or after timestamp (for polling)
+    - `cursor`: ID of the oldest loaded message; returns older messages before this point
+    - `limit`: max messages to return (default 60, max 200)
+
+    Without `since` or `cursor` it returns the newest page oldest-first.
+    With `since` it returns everything touched at or after that moment — which
+    covers new messages, edits and deletions alike, so the client can upsert by
+    id instead of rebuilding the pane.
     """
     from django.utils import timezone
     from django.utils.dateparse import parse_datetime
     from modules.inter_com.models import IcReadReceipt
+    from django.conf import settings as django_settings
+
+    # Configurable message limit with sensible default
+    DEFAULT_MESSAGE_LIMIT = getattr(django_settings, 'INTER_COM_MESSAGE_LIMIT', 60)
+    MAX_MESSAGE_LIMIT = getattr(django_settings, 'INTER_COM_MAX_MESSAGE_LIMIT', 200)
 
     user  = request.user
     now   = timezone.now()
     since = parse_datetime(request.GET.get("since", "") or "")
+    cursor = request.GET.get("cursor", "")
 
     if since:
+        # Polling mode: get all changes since timestamp
         qs = base_qs.filter(updated_at__gte=since).order_by("created_at")
-    else:
+    elif cursor:
+        # Pagination mode: get older messages before cursor
         try:
-            limit = max(1, min(int(request.GET.get("limit") or 60), 200))
+            cursor_id = int(cursor)
+            limit = max(1, min(int(request.GET.get("limit") or DEFAULT_MESSAGE_LIMIT), MAX_MESSAGE_LIMIT))
         except (TypeError, ValueError):
-            limit = 60
+            cursor_id = None
+            limit = DEFAULT_MESSAGE_LIMIT
+        
+        if cursor_id:
+            # Get messages older than cursor, ordered newest first, then reverse for display
+            older_ids = list(
+                base_qs.filter(id__lt=cursor_id)
+                .order_by("-created_at")
+                .values_list("id", flat=True)[:limit]
+            )
+            # Reverse to get chronological order
+            older_ids.reverse()
+            qs = base_qs.filter(id__in=older_ids).order_by("created_at")
+        else:
+            recent_ids = list(base_qs.order_by("-created_at").values_list("id", flat=True)[:limit])
+            qs = base_qs.filter(id__in=recent_ids).order_by("created_at")
+    else:
+        # Initial load: get most recent messages
+        try:
+            limit = max(1, min(int(request.GET.get("limit") or DEFAULT_MESSAGE_LIMIT), MAX_MESSAGE_LIMIT))
+        except (TypeError, ValueError):
+            limit = DEFAULT_MESSAGE_LIMIT
         recent_ids = list(base_qs.order_by("-created_at").values_list("id", flat=True)[:limit])
         qs = base_qs.filter(id__in=recent_ids).order_by("created_at")
 
@@ -370,10 +408,21 @@ def _messages_payload(request, base_qs, mark_read=True):
                 ignore_conflicts=True,
             )
 
-    return JsonResponse({
-        "messages":    serialize_messages(qs, user),
+    # Build response with pagination cursor
+    messages_data = serialize_messages(qs, user)
+    response_data = {
+        "messages": messages_data,
         "server_time": now.isoformat(),
-    })
+    }
+    
+    # Add cursor for pagination if there are more messages
+    if messages_data and not since:
+        oldest_msg_id = messages_data[0].get("id") if messages_data else None
+        has_older = base_qs.filter(id__lt=oldest_msg_id).exists() if oldest_msg_id else False
+        response_data["has_older"] = has_older
+        response_data["oldest_cursor"] = oldest_msg_id
+    
+    return JsonResponse(response_data)
 
 
 @require_permission("inter_com", "view")
