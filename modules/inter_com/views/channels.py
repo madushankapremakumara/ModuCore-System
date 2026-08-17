@@ -82,7 +82,7 @@ def create_channel(request):
 
 @require_permission("inter_com", "create")
 def send_channel_message(request, channel_id):
-    """POST: send a message to a channel."""
+    """POST: send a message to a channel. Supports reply to parent message."""
     if request.method != "POST":
         return redirect("ic_view_channel", channel_id=channel_id)
 
@@ -95,13 +95,23 @@ def send_channel_message(request, channel_id):
             return JsonResponse({"error": "Access denied"}, status=403)
 
     content = request.POST.get("content", "").strip()
+    parent_id = request.POST.get("parent_id", "").strip()
     if not content:
         if is_xhr:
             return JsonResponse({"error": "Message cannot be empty"}, status=400)
         messages.warning(request, "Message cannot be empty.")
         return redirect("ic_view_channel", channel_id=channel_id)
 
-    msg = send_message(request, content=content, message_type="channel", channel=channel)
+    # Get parent message if replying
+    parent_msg = None
+    if parent_id:
+        from modules.inter_com.models import IcMessage
+        parent_msg = get_object_or_404(IcMessage, pk=parent_id)
+        # Ensure parent belongs to same channel
+        if parent_msg.channel_id != channel.id:
+            parent_msg = None
+
+    msg = send_message(request, content=content, message_type="channel", channel=channel, parent=parent_msg)
 
     # Log the action for audit trail
     log_action(
