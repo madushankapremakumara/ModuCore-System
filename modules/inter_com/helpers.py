@@ -39,12 +39,46 @@ def has_perm(request, action):
 
 # ─── File helpers ─────────────────────────────────────────────────────────────
 
+# MIME type validation for enhanced security
+ALLOWED_MIME_TYPES = {
+    # Documents
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    # Images
+    'image/png',
+    'image/jpeg',
+    'image/gif',
+    # Text
+    'text/plain',
+    'text/csv',
+    # Archives
+    'application/zip',
+    'application/x-zip-compressed',
+}
+
 def allowed_file(filename):
     """Return True if the filename extension is permitted."""
     if "." not in filename:
         return False
     ext = filename.rsplit(".", 1)[1].lower()
     return ext in ALLOWED_EXTENSIONS
+
+
+def validate_mime_type(file_obj):
+    """
+    Validate the MIME type of an uploaded file.
+    
+    Returns True if the MIME type is safe, False otherwise.
+    This provides defense-in-depth beyond extension checking.
+    """
+    content_type = getattr(file_obj, 'content_type', '')
+    if not content_type:
+        # If no content type provided, rely on extension check only
+        return True
+    return content_type in ALLOWED_MIME_TYPES
 
 
 def file_extension(filename):
@@ -115,12 +149,17 @@ def save_attachment(request, file_obj, message):
     """
     Save an uploaded file, create an IcAttachment record,
     and return the record or None on failure.
+    
+    Validates both file extension and MIME type for security.
     """
     from modules.inter_com.models import IcAttachment
 
     if not file_obj or not file_obj.name:
         return None
     if not allowed_file(file_obj.name):
+        return None
+    # Enhanced security: validate MIME type
+    if not validate_mime_type(file_obj):
         return None
 
     original_name = file_obj.name
@@ -176,9 +215,41 @@ def get_or_create_conversation(user1, user2):
 
 def send_message(request, content, message_type="direct",
                  conversation=None, channel=None, parent=None):
-    """Create and return a new IcMessage; update related timestamps."""
+    """
+    Create and return a new IcMessage; update related timestamps.
+    
+    Implements rate limiting to prevent spam:
+    - Configurable via Django settings (defaults: 10 messages/minute for DMs, 30/minute for channels)
+    - Returns None if rate limit exceeded
+    """
+    from django.conf import settings as django_settings
     from modules.inter_com.models import IcMessage
-
+    
+    # Rate limiting configuration
+    DM_RATE_LIMIT = getattr(django_settings, 'INTER_COM_DM_RATE_LIMIT', 10)  # per minute
+    CHANNEL_RATE_LIMIT = getattr(django_settings, 'INTER_COM_CHANNEL_RATE_LIMIT', 30)  # per minute
+    ANNOUNCEMENT_RATE_LIMIT = getattr(django_settings, 'INTER_COM_ANNOUNCEMENT_RATE_LIMIT', 5)  # per minute
+    
+    # Check rate limit
+    now = timezone.now()
+    one_minute_ago = now - timezone.timedelta(minutes=1)
+    
+    rate_limit = {
+        'direct': DM_RATE_LIMIT,
+        'channel': CHANNEL_RATE_LIMIT,
+        'announcement': ANNOUNCEMENT_RATE_LIMIT,
+    }.get(message_type, DM_RATE_LIMIT)
+    
+    recent_count = IcMessage.objects.filter(
+        sender=request.user,
+        message_type=message_type,
+        created_at__gte=one_minute_ago
+    ).count()
+    
+    if recent_count >= rate_limit:
+        # Rate limit exceeded - return None instead of creating message
+        return None
+    
     msg = IcMessage.objects.create(
         message_type=message_type,
         conversation=conversation,
@@ -188,7 +259,6 @@ def send_message(request, content, message_type="direct",
         parent=parent,
     )
 
-    now = timezone.now()
     if conversation:
         conversation.last_message_at = now
         conversation.save(update_fields=["last_message_at"])
@@ -354,8 +424,17 @@ def serialize_messages(qs, user):
     `is_read` means "seen by somebody other than the sender" so the UI can show
     delivery ticks on the current user's own messages.
     Includes parent message info for thread/reply support.
+    
+    Optimized with prefetch_related to avoid N+1 queries:
+    - select_related for sender and parent__sender (foreign keys)
+    - prefetch_related for attachments, read_receipts, and replies (reverse FKs)
     """
-    msgs = qs.select_related("sender", "parent__sender").prefetch_related("attachments", "read_receipts")
+    from django.db.models import Prefetch
+    msgs = qs.select_related("sender", "parent__sender").prefetch_related(
+        "attachments", 
+        "read_receipts",
+        Prefetch('replies', queryset=IcMessage.objects.only('id', 'parent_id'))
+    )
     return [
         {
             "id":             m.id,
@@ -372,7 +451,7 @@ def serialize_messages(qs, user):
             "attachments":    [serialize_attachment(a) for a in m.attachments.all()],
             "parent_id":      m.parent_id,
             "parent_preview": _serialize_parent_preview(m.parent) if m.parent else None,
-            "reply_count":    m.replies.count() if hasattr(m, 'replies') else 0,
+            "reply_count":    len(list(m.replies.all())) if hasattr(m, 'replies') else 0,
         }
         for m in msgs
     ]
@@ -412,12 +491,23 @@ def shell_bootstrap(request, active_tab="overview",
     Build the JSON payload that boots the chat shell: contacts, channels,
     announcements and unread counts. Also served by the overview API so the
     same renderer handles first paint and every poll tick.
+    
+    Configurable limits via Django settings (defaults provided):
+    - INTER_COM_CONTACTS_LIMIT: max contacts to return (default: 40)
+    - INTER_COM_CHANNELS_LIMIT: max channels to return (default: 40)
+    - INTER_COM_ANNOUNCEMENTS_LIMIT: max announcements (default: 20)
     """
+    from django.conf import settings as django_settings
     from django.db.models import Q, Count
     from core.models import User
     from modules.inter_com.models import (
         IcChannel, IcChannelMember, IcConversation, IcMessage, IcReadReceipt,
     )
+    
+    # Configurable limits with sensible defaults
+    CONTACTS_LIMIT = getattr(django_settings, 'INTER_COM_CONTACTS_LIMIT', 40)
+    CHANNELS_LIMIT = getattr(django_settings, 'INTER_COM_CHANNELS_LIMIT', 40)
+    ANNOUNCEMENTS_LIMIT = getattr(django_settings, 'INTER_COM_ANNOUNCEMENTS_LIMIT', 20)
 
     user     = request.user
     read_ids = set(
@@ -430,16 +520,19 @@ def shell_bootstrap(request, active_tab="overview",
         other_id = c.participant_2_id if c.participant_1_id == user.id else c.participant_1_id
         conv_by_other[other_id] = c
 
+    # Optimize: prefetch last messages for all conversations at once
+    conv_ids = [c.id for c in conv_by_other.values()]
     conv_last, conv_unread = _last_and_unread(
         IcMessage.objects
-        .filter(conversation_id__in=[c.id for c in conv_by_other.values()], is_deleted=False)
+        .filter(conversation_id__in=conv_ids, is_deleted=False)
         .order_by("-created_at"),
         user, "conversation_id", read_ids,
     )
 
     # ── Contacts: every active colleague, most recently active first ──────────
+    # Optimize: limit results and use select_related
     contacts = []
-    for u in User.objects.filter(is_active=True).exclude(id=user.id).select_related("role"):
+    for u in User.objects.filter(is_active=True).exclude(id=user.id).select_related("role")[:CONTACTS_LIMIT]:
         conv = conv_by_other.get(u.id)
         last = conv_last.get(conv.id) if conv else None
         contacts.append({
@@ -465,7 +558,7 @@ def shell_bootstrap(request, active_tab="overview",
         IcChannel.objects
         .filter(Q(id__in=my_roles.keys()) | Q(channel_type="public"))
         .annotate(n_members=Count("members", distinct=True))
-        .distinct()
+        .distinct()[:CHANNELS_LIMIT]
     )
     chan_last, chan_unread = _last_and_unread(
         IcMessage.objects
@@ -497,6 +590,7 @@ def shell_bootstrap(request, active_tab="overview",
     channels.sort(key=lambda c: c["last_at"] or "", reverse=True)
 
     # ── Announcements ─────────────────────────────────────────────────────────
+    # Optimize: use select_related and configurable limit
     announcements = [
         {
             "id":             a.id,
@@ -509,7 +603,7 @@ def shell_bootstrap(request, active_tab="overview",
         for a in IcMessage.objects
         .filter(message_type="announcement", is_deleted=False)
         .select_related("sender")
-        .order_by("-created_at")[:20]
+        .order_by("-created_at")[:ANNOUNCEMENTS_LIMIT]
     ]
 
     return {
