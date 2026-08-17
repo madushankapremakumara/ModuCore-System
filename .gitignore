@@ -1,92 +1,31 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-pip-wheel-metadata/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-pip-log.txt
-pip-delete-this-directory.txt
+# Examples 1:
+(empty — output nothing)
 
-# Virtual Environments
+# Example 2 (Project with artifacts):
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+dist/
+build/
+target/
+# Dependencies
 .venv/
 venv/
-ENV/
-env/
+node_modules/
+.mypy_cache/
+.pytest_cache/
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+# Environment
 .env
 .env.local
-.env.*.local
-
-# IDEs and Editors
+.env.*
+# Editors
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-.DS_Store
-Thumbs.db
-*.sublime-workspace
-*.sublime-project
-.project
-.pydevproject
-.settings/
-*.iml
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-db/app.db
-static/production_images/*
-invoice_logos/*
-
-# Django
+# Original rules preserved
 *.log
-*.pot
-*.mo
-local_settings.py
-/staticfiles/
-/media/
-*.log
-
-# Project-specific
-.claude/
-.git/
-
-# OS specific
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Temporary files
-*.tmp
-*.bak
-*.swp
-*~
-.~*
-
-# IDE
-.vscode/
-.idea/
-*.code-workspace

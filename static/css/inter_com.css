@@ -374,6 +374,7 @@
   text-align: center;
   color: var(--ic-muted);
 }
+.ic-empty[hidden] { display: none; }
 .ic-empty svg { width: 46px; height: 46px; stroke-width: 1.4; opacity: .5; }
 .ic-empty h3 { margin: 8px 0 0; font-size: 16px; font-weight: 600; color: var(--ic-text); }
 .ic-empty p  { margin: 0; font-size: 13px; max-width: 300px; }
