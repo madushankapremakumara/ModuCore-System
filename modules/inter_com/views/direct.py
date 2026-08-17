@@ -35,7 +35,7 @@ def chat_with_user(request, user_id):
 
 @require_permission("inter_com", "create")
 def send_direct_message(request, user_id):
-    """POST: send a direct message to another user."""
+    """POST: send a direct message to another user. Supports reply to parent message."""
     if request.method != "POST":
         return redirect("ic_chat_with_user", user_id=user_id)
 
@@ -44,6 +44,7 @@ def send_direct_message(request, user_id):
 
     target_user    = get_object_or_404(User, pk=user_id, is_active=True)
     content        = request.POST.get("content", "").strip()
+    parent_id      = request.POST.get("parent_id", "").strip()
     is_xhr         = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if not content:
@@ -53,11 +54,22 @@ def send_direct_message(request, user_id):
         return redirect("ic_chat_with_user", user_id=user_id)
 
     conversation, _ = get_or_create_conversation(request.user, target_user)
+    
+    # Get parent message if replying
+    parent_msg = None
+    if parent_id:
+        from modules.inter_com.models import IcMessage
+        parent_msg = get_object_or_404(IcMessage, pk=parent_id)
+        # Ensure parent belongs to same conversation
+        if parent_msg.conversation_id != conversation.id:
+            parent_msg = None
+    
     msg = send_message(
         request,
         content=content,
         message_type="direct",
         conversation=conversation,
+        parent=parent_msg,
     )
 
     # Notify recipient about the new direct message

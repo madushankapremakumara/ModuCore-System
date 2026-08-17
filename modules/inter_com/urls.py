@@ -33,6 +33,7 @@ urlpatterns = [
     path("message/<int:message_id>/read/",      message_mgmt.mark_message_read,     name="ic_mark_read"),
     path("message/<int:message_id>/edit/",      message_mgmt.edit_message,          name="ic_edit_message"),
     path("message/<int:message_id>/delete/",    message_mgmt.delete_message,        name="ic_delete_message"),
+    path("message/<int:message_id>/forward/",   message_mgmt.forward_message,       name="ic_forward_message"),
 
     # ── Attachments ────────────────────────────────────────────────────────────
     path("attachment/<int:attachment_id>/",     attachments.download_attachment,    name="ic_download_attachment"),

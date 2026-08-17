@@ -10,7 +10,7 @@ from core.decorators import require_permission
 from core.audit import log_action
 from modules.inter_com.helpers import (
     mark_as_read, mark_messages_read, get_unread_count, get_recent_conversations,
-    serialize_messages, shell_bootstrap,
+    serialize_messages, shell_bootstrap, get_or_create_conversation, send_message,
 )
 from modules.inter_com.models import IcMessage, IcConversation
 from core.models import User
@@ -26,6 +26,144 @@ def mark_message_read(request, message_id):
         mark_as_read(request.user, msg)
         return JsonResponse({"success": True})
     return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+# ─── Forward message ──────────────────────────────────────────────────────────
+
+@require_permission("inter_com", "create")
+def forward_message(request, message_id):
+    """POST: forward a message to another user or channel."""
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    
+    from modules.inter_com.models import IcMessage, IcChannel, IcChannelMember
+    
+    original_msg = get_object_or_404(IcMessage, pk=message_id)
+    target_type = request.POST.get("target_type", "").strip()  # 'user' or 'channel'
+    target_id = request.POST.get("target_id", "").strip()
+    forward_text = request.POST.get("forward_text", "").strip()
+    
+    if not target_id:
+        return JsonResponse({"error": "Target is required"}, status=400)
+    
+    # Verify access to original message
+    user = request.user
+    can_access = False
+    
+    if original_msg.message_type == "direct" and original_msg.conversation_id:
+        conv = original_msg.conversation
+        can_access = user.id in (conv.participant_1_id, conv.participant_2_id)
+    elif original_msg.message_type == "channel" and original_msg.channel_id:
+        channel = original_msg.channel
+        if channel.channel_type == "public":
+            can_access = True
+        else:
+            can_access = IcChannelMember.objects.filter(channel=channel, user=user).exists()
+    elif original_msg.message_type == "announcement":
+        can_access = True
+    
+    if not can_access:
+        return JsonResponse({"error": "Access denied"}, status=403)
+    
+    # Prepare forwarded content
+    forwarded_content = ""
+    if forward_text:
+        forwarded_content += forward_text + "\n\n"
+    forwarded_content += f"━━━ Forwarded Message ━━━\n"
+    forwarded_content += f"From: {original_msg.sender.username}\n"
+    if original_msg.content and not original_msg.is_deleted:
+        forwarded_content += f"\n{original_msg.content}"
+    
+    # Send to target
+    new_msg = None
+    if target_type == "user":
+        target_user = get_object_or_404(User, pk=target_id, is_active=True)
+        if target_user.id == user.id:
+            return JsonResponse({"error": "Cannot forward to yourself"}, status=400)
+        
+        conversation, _ = get_or_create_conversation(user, target_user)
+        new_msg = send_message(
+            request,
+            content=forwarded_content,
+            message_type="direct",
+            conversation=conversation,
+        )
+        
+        # Copy attachments
+        for att in original_msg.attachments.all():
+            _copy_attachment(att, new_msg)
+        
+        # Notify recipient
+        from core.notifications import notify_user
+        notify_user(
+            target_user,
+            f"📩 Forwarded message from {user.username}",
+            module="inter_com",
+            verb="message.forwarded",
+            link=f"/m/inter_com/chat/{target_user.id}/",
+        )
+        
+    elif target_type == "channel":
+        channel = get_object_or_404(IcChannel, pk=target_id)
+        
+        # Check membership for private/restricted channels
+        if channel.channel_type in ("private", "restricted"):
+            if not IcChannelMember.objects.filter(channel=channel, user=user).exists():
+                return JsonResponse({"error": "Access denied"}, status=403)
+        
+        new_msg = send_message(
+            request,
+            content=forwarded_content,
+            message_type="channel",
+            channel=channel,
+        )
+        
+        # Copy attachments
+        for att in original_msg.attachments.all():
+            _copy_attachment(att, new_msg)
+    
+    else:
+        return JsonResponse({"error": "Invalid target type"}, status=400)
+    
+    # Log the action
+    log_action(
+        user.id,
+        user.username,
+        "inter_com.message_forwarded",
+        target=f"message:{message_id}",
+        detail=f"Forwarded message {message_id} to {target_type} {target_id}",
+        ip=request.META.get("REMOTE_ADDR"),
+    )
+    
+    return JsonResponse({
+        "success": True,
+        "new_message_id": new_msg.id if new_msg else None,
+    })
+
+
+def _copy_attachment(original_att, new_message):
+    """Copy an attachment to a new message."""
+    import shutil
+    from modules.inter_com.models import IcAttachment
+    
+    # Copy file on disk
+    original_path = os.path.join(settings.BASE_DIR, ATTACHMENT_SUBDIR, original_att.filename)
+    timestamp = timezone.now().strftime("%Y%m%d_%H%M%S")
+    parts = original_att.original_name.rsplit(".", 1)
+    new_filename = f"{parts[0]}_fwd_{timestamp}.{parts[1]}" if len(parts) > 1 else f"{parts[0]}_fwd_{timestamp}"
+    new_path = os.path.join(settings.BASE_DIR, ATTACHMENT_SUBDIR, new_filename)
+    
+    shutil.copy2(original_path, new_path)
+    
+    # Create new attachment record
+    IcAttachment.objects.create(
+        message=new_message,
+        filename=new_filename,
+        original_name=original_att.original_name,
+        file_size=original_att.file_size,
+        mime_type=original_att.mime_type,
+        uploaded_by=new_message.sender,
+    )
 
 
 # ─── Edit message ─────────────────────────────────────────────────────────────

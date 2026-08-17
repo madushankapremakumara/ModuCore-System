@@ -353,8 +353,9 @@ def serialize_messages(qs, user):
 
     `is_read` means "seen by somebody other than the sender" so the UI can show
     delivery ticks on the current user's own messages.
+    Includes parent message info for thread/reply support.
     """
-    msgs = qs.select_related("sender").prefetch_related("attachments", "read_receipts")
+    msgs = qs.select_related("sender", "parent__sender").prefetch_related("attachments", "read_receipts")
     return [
         {
             "id":             m.id,
@@ -369,9 +370,25 @@ def serialize_messages(qs, user):
             "is_read":        any(r.user_id != m.sender_id for r in m.read_receipts.all()),
             "created_at":     iso(m.created_at),
             "attachments":    [serialize_attachment(a) for a in m.attachments.all()],
+            "parent_id":      m.parent_id,
+            "parent_preview": _serialize_parent_preview(m.parent) if m.parent else None,
+            "reply_count":    m.replies.count() if hasattr(m, 'replies') else 0,
         }
         for m in msgs
     ]
+
+
+def _serialize_parent_preview(parent_msg):
+    """Serialize a brief preview of a parent message for reply context."""
+    if not parent_msg:
+        return None
+    return {
+        "id":           parent_msg.id,
+        "sender_name":  parent_msg.sender.username,
+        "sender_color": avatar_color(parent_msg.sender_id),
+        "content":      parent_msg.content[:80] + "..." if len(parent_msg.content) > 80 else parent_msg.content,
+        "is_deleted":   parent_msg.is_deleted,
+    }
 
 
 def _last_and_unread(messages_qs, user, group_field, read_ids):
