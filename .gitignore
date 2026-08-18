@@ -21,11 +21,12 @@ venv.bak/
 *.sqlite3
 *.db
 *.db-journal
-db/
-media/
+db/*
+media/*
 staticfiles/
 static/production_images/*
 static/inter_com_attachments/*
+invoice_logos/*
 
 # Environment and local configuration
 .env
