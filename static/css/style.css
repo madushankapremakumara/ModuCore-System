@@ -170,29 +170,6 @@ code { font-family: var(--mono); font-size: 12px; }
 
 .content { flex: 1; padding: 24px; max-width: 1200px; width: 100%; }
 
-/* Full-bleed content — modules that own the whole viewport (e.g. Inter-Com).
-   Drops the gutter and the 1200px cap and pins the height so inner panes scroll. */
-.content.ic-full-bleed {
-  padding: 0;
-  max-width: none;
-  height: 100vh;
-  overflow: hidden;
-  position: relative;
-}
-/* Flash messages float over the app instead of pushing it down. */
-.ic-full-bleed .flash-container {
-  position: absolute;
-  top: 16px; right: 16px;
-  z-index: 300;
-  width: min(360px, calc(100% - 32px));
-  margin-bottom: 0;
-  pointer-events: none;
-}
-.ic-full-bleed .flash {
-  pointer-events: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
-}
-
 /* ── Auth layout ───────────────────────────── */
 body.auth-page { display: flex; align-items: center; justify-content: center; }
 .auth-wrapper { width: 100%; max-width: 400px; padding: 24px; }
@@ -402,8 +379,6 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .btn svg { width: 14px; height: 14px; }
 .btn-primary  { background: var(--accent); color: #fff; }
 .btn-primary:hover { background: var(--accent-h); color: #fff; }
-.btn-accent   { background: var(--accent); color: #fff; }
-.btn-accent:hover { background: var(--accent-h); color: #fff; }
 .btn-ghost    { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
 .btn-ghost:hover { color: var(--text); border-color: var(--border-l); }
 .btn-danger-ghost { background: rgba(248,113,113,0.08); color: var(--danger);
@@ -516,7 +491,6 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .span-two { grid-column: span 1; }
   .content { padding: 16px; }
-  .content.ic-full-bleed { padding: 0; }
 }
 
 /* ── Network Nodes ─────────────────────────── */
@@ -631,7 +605,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .notif-fab {
   position: fixed;
   right: 24px;
-  bottom: 80px;
+  bottom: 24px;
   width: 52px; height: 52px;
   border-radius: 50%;
   background: var(--accent);
@@ -664,7 +638,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .notif-panel {
   position: fixed;
   right: 24px;
-  bottom: 144px;
+  bottom: 88px;
   width: 380px;
   max-width: calc(100vw - 48px);
   max-height: 70vh;

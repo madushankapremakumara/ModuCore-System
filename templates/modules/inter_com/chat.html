@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ target_user.username }} - Inter-Com{% endblock %}
+
+{% block content %}
+<style>
+.ic-wrap {
+  --ic-card:#fff; --ic-surf:#f8fafc; --ic-text:#0f172a; --ic-sub:#475569; --ic-muted:#94a3b8;
+  --ic-border:#e2e8f0; --ic-blue:#2563eb;
+  --ic-out-bg:#dcf8c6;   /* WhatsApp-style outgoing green */
+  --ic-out-text:#0b3d0b;
+  --ic-in-bg:#ffffff;    /* incoming white bubble */
+  --ic-tick:#34b7f1;     /* WhatsApp read-tick blue */
+  color:var(--ic-text); width:100%; max-width:100%; overflow-x:hidden;
+}
+.ic-grid { display:grid; grid-template-columns:1fr 300px; gap:16px; align-items:start; }
+@media (max-width:900px){ .ic-grid{ grid-template-columns:1fr; } }
+
+.ic-card { background:var(--ic-card); border:1px solid var(--ic-border); border-radius:14px; margin-bottom:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.ic-card-header { padding:14px 18px; border-bottom:1px solid var(--ic-border); display:flex; justify-content:space-between; align-items:center; }
+.ic-card-header.chat-head { background:linear-gradient(135deg,#2563eb,#3b82f6); }
+.ic-card-header h5 { margin:0; font-size:13px; font-weight:700; color:var(--ic-sub); display:flex; align-items:center; gap:8px; }
+
+.ic-avatar { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.22); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; border:2px solid rgba(255,255,255,.5); flex-shrink:0; }
+.ic-avatar.lg { width:80px; height:80px; font-size:28px; margin:0 auto 10px; background:linear-gradient(135deg,#2563eb,#7c3aed); border:none; color:#fff; }
+.ic-head-user { display:flex; align-items:center; gap:12px; }
+.ic-head-user h5 { margin:0; font-size:14px; color:#fff; }
+.ic-head-user small { color:rgba(255,255,255,.85); font-size:11px; }
+
+.ic-badge-count { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:999px; }
+
+/* WhatsApp-esque chat canvas */
+.ic-messages {
+  padding:16px; height:480px; overflow-y:auto;
+  background-color:#e9edf1;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(37,99,235,.05) 0, transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(124,58,237,.05) 0, transparent 40%);
+}
+.ic-msg-row { margin-bottom:10px; display:flex; }
+.ic-msg-row.me { justify-content:flex-end; }
+.ic-bubble { max-width:70%; border-radius:14px; padding:9px 12px 7px; position:relative; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.ic-bubble.other { background:var(--ic-in-bg); border:1px solid var(--ic-border); border-top-left-radius:4px; }
+.ic-bubble.me { background:var(--ic-out-bg); border-top-right-radius:4px; }
+.ic-bubble .sender { font-size:11px; font-weight:700; color:#2563eb; margin-bottom:4px; }
+.ic-bubble p { margin:0 0 4px; font-size:13.5px; color:var(--ic-text); white-space:pre-wrap; word-wrap:break-word; line-height:1.42; }
+.ic-bubble.me p { color:var(--ic-out-text); }
+.ic-bubble .meta { display:flex; justify-content:flex-end; align-items:center; gap:4px; font-size:10px; color:#8696a0; margin-top:2px; }
+.ic-bubble.me .meta { color:#4c7a4c; }
+.tick-sent { color:#8696a0; }
+.tick-read { color:var(--ic-tick); }
+
+.ic-empty-chat { text-align:center; padding:70px 16px; color:var(--ic-muted); }
+.ic-empty-chat i { opacity:.3; margin-bottom:14px; }
+.ic-empty-chat h5 { color:var(--ic-text); }
+
+.ic-input-row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; padding:14px 16px; background:var(--ic-surf); }
+textarea.form-control { width:100%; padding:11px 14px; background:#fff; border:1px solid var(--ic-border); border-radius:22px; color:var(--ic-text); font-size:14px; box-sizing:border-box; resize:none; }
+textarea.form-control:focus { outline:none; border-color:var(--ic-blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+.ic-input-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+.ic-attach-row { display:flex; align-items:center; gap:8px; }
+.ic-filename { color:var(--ic-muted); font-size:11px; font-style:italic; }
+
+/* Circular gradient send button — the "message icon" */
+.ic-send-btn {
+  width:44px; height:44px; border-radius:50%; border:none; cursor:pointer;
+  background:linear-gradient(135deg,#25d366,#1fb855);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  box-shadow:0 3px 10px rgba(37,211,102,.4); transition:.15s;
+}
+.ic-send-btn:hover { transform:scale(1.06); box-shadow:0 4px 14px rgba(37,211,102,.5); }
+.ic-send-btn svg { width:19px; height:19px; margin-left:2px; }
+
+.btn-ic-outline-sm { background:transparent; color:var(--ic-sub); border:1px solid var(--ic-border); padding:8px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+.btn-ic-outline-sm:hover { background:#eef2f7; }
+.btn-ic-secondary { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); padding:7px 14px; border-radius:8px; font-size:12px; font-weight:600; text-decoration:none; }
+.btn-ic-secondary:hover { background:rgba(255,255,255,.28); color:#fff; }
+
+.ic-info-body { padding:18px; text-align:center; }
+.ic-info-body h5 { margin:6px 0 2px; color:var(--ic-text); font-size:15px; }
+.ic-info-body .sub { color:var(--ic-muted); font-size:12px; }
+.ic-info-hr { border:none; border-top:1px solid var(--ic-border); margin:16px 0; }
+.ic-info-block { text-align:left; font-size:12.5px; }
+.ic-info-block p { margin:0 0 4px; color:var(--ic-sub); font-weight:700; display:flex; align-items:center; gap:6px; }
+.ic-info-block .val { color:var(--ic-muted); margin:0 0 12px 20px; }
+.ic-info-tip { background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 14px; font-size:11.5px; color:#1e40af; text-align:left; display:flex; gap:8px; }
+kbd { background:var(--ic-surf); border:1px solid var(--ic-border); border-radius:4px; padding:1px 5px; font-size:10.5px; }
+
+.ic-messages::-webkit-scrollbar { width:8px; }
+.ic-messages::-webkit-scrollbar-track { background:transparent; }
+.ic-messages::-webkit-scrollbar-thumb { background:#c3cbd3; border-radius:4px; }
+.ic-msg-row { animation: icFadeIn .25s ease-in; }
+@keyframes icFadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+</style>
+
+<div class="ic-wrap">
+  <div class="ic-grid">
+    <!-- Main Chat Area -->
+    <div>
+      <!-- Chat Header -->
+      <div class="ic-card">
+        <div class="ic-card-header chat-head">
+          <div class="ic-head-user">
+            <div class="ic-avatar">{{ target_user.username|slice:":1"|upper }}</div>
+            <div>
+              <h5>{{ target_user.username }}</h5>
+              <small>{{ target_user.email }}</small>
+            </div>
+          </div>
+          <a href="{% url 'ic_index' %}" class="btn-ic-secondary">
+            <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to Inbox
+          </a>
+        </div>
+
+        <!-- Messages Area -->
+        <div style="border-bottom:1px solid var(--ic-border); display:flex; justify-content:space-between; align-items:center; padding:10px 18px; background:var(--ic-surf);">
+          <h5 style="margin:0; font-size:12.5px; color:var(--ic-sub); display:flex; align-items:center; gap:6px;">
+            <i data-feather="message-square" style="width:13px;height:13px;"></i> Conversation
+          </h5>
+          <span class="ic-badge-count" id="messageCount">{{ messages|length }} messages</span>
+        </div>
+        <div class="ic-messages" id="messagesContainer">
+          {% if messages %}
+          {% for message in messages %}
+          <div class="ic-msg-row {% if message.sender_id == current_user.id %}me{% endif %}">
+            <div class="ic-bubble {% if message.sender_id == current_user.id %}me{% else %}other{% endif %}">
+              {% if message.sender_id != current_user.id %}
+              <div class="sender">{{ message.sender.username }}</div>
+              {% endif %}
+              <p>{{ message.content }}</p>
+              <div class="meta">
+                <span>{{ message.created_at|date:"H:i" }}{% if message.is_edited %} · edited{% endif %}</span>
+                {% if message.sender_id == current_user.id %}
+                <span>
+                  {% if message.id in read_message_ids %}
+                  <svg class="tick-read" viewBox="0 0 16 11" width="14" height="10" fill="none"><path d="M1 5.5 4 8.5 10 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5 9 8.5 15 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {% else %}
+                  <svg class="tick-sent" viewBox="0 0 16 11" width="12" height="10" fill="none"><path d="M1 5.5 4 8.5 13 0.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {% endif %}
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="ic-empty-chat">
+            <i data-feather="message-square" style="width:56px;height:56px;"></i>
+            <h5>No messages yet</h5>
+            <p>Start the conversation with {{ target_user.username }}!</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Message Input -->
+        <form action="{% url 'ic_send_direct_message' user_id=target_user.id %}"
+              method="POST" enctype="multipart/form-data" id="messageForm">
+          {% csrf_token %}
+          <div class="ic-input-row">
+            <label for="attachment" class="btn-ic-outline-sm" title="Attach a file">
+              <i data-feather="paperclip" style="width:16px;height:16px;"></i>
+            </label>
+            <input type="file" id="attachment" name="attachment" style="display:none;">
+            <textarea name="content" id="messageContent" class="form-control"
+                      rows="1" placeholder="Type a message… (Ctrl+Enter to send)" required style="flex:1;"></textarea>
+            <button type="submit" class="ic-send-btn" title="Send">
+              <svg viewBox="0 0 24 24" fill="#fff" stroke="none">
+                <path d="M2 21l21-9L2 3v7l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+          <div style="padding:0 18px 10px;"><span id="fileName" class="ic-filename"></span></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sidebar: Chat Info -->
+    <div>
+      <div class="ic-card">
+        <div class="ic-card-header"><h5><i data-feather="info" style="width:14px;height:14px;"></i> Chat Info</h5></div>
+        <div class="ic-info-body">
+          <div class="ic-avatar lg">{{ target_user.username|slice:":1"|upper }}</div>
+          <h5>{{ target_user.username }}</h5>
+          <div class="sub">{{ target_user.email }}</div>
+          <hr class="ic-info-hr">
+          <div class="ic-info-block">
+            <p><i data-feather="mail" style="width:12px;height:12px;"></i> Email:</p>
+            <div class="val">{{ target_user.email }}</div>
+            <p><i data-feather="message-circle" style="width:12px;height:12px;"></i> Messages:</p>
+            <div class="val" style="margin-bottom:0;">{{ messages|length }} total</div>
+          </div>
+          <hr class="ic-info-hr">
+          <div class="ic-info-tip">
+            <i data-feather="help-circle" style="width:14px;height:14px;flex-shrink:0;"></i>
+            <span><strong>Shortcut:</strong> Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to quickly send.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    const container = document.getElementById('messagesContainer');
+    container.scrollTop = container.scrollHeight;
+
+    document.getElementById('messageContent').addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); document.getElementById('messageForm').submit(); }
+    });
+
+    document.getElementById('attachment').addEventListener('change', function(e) {
+        const f = e.target.files[0];
+        document.getElementById('fileName').textContent = f ? '📎 ' + f.name : '';
+    });
+
+    const DRAFT_KEY = 'chat_draft_{{ target_user.id }}';
+    const mc = document.getElementById('messageContent');
+    const saved = localStorage.getItem(DRAFT_KEY);
+    if (saved) mc.value = saved;
+    mc.addEventListener('input', function() {
+        this.value.trim() ? localStorage.setItem(DRAFT_KEY, this.value) : localStorage.removeItem(DRAFT_KEY);
+    });
+    document.getElementById('messageForm').addEventListener('submit', function() {
+        localStorage.removeItem(DRAFT_KEY);
+    });
+    mc.focus();
+
+    // Auto-refresh every 3 seconds
+    const convId = {{ conversation.id }};
+    const myId   = {{ current_user.id }};
+    let lastCount = {{ messages|length }};
+    let userScrolled = false;
+    container.addEventListener('scroll', function() {
+        userScrolled = Math.abs(this.scrollTop - (this.scrollHeight - this.clientHeight)) > 50;
+    });
+
+    const TICK_READ = '<svg class="tick-read" viewBox="0 0 16 11" width="14" height="10" fill="none"><path d="M1 5.5 4 8.5 10 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5 9 8.5 15 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const TICK_SENT = '<svg class="tick-sent" viewBox="0 0 16 11" width="12" height="10" fill="none"><path d="M1 5.5 4 8.5 13 0.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    function renderMessage(m) {
+        const isMe = m.sender_id === myId;
+        const readBadge = isMe ? `<span>${m.is_read ? TICK_READ : TICK_SENT}</span>` : '';
+        const senderLabel = !isMe ? `<div class="sender">${m.sender_name}</div>` : '';
+        return `<div class="ic-msg-row ${isMe ? 'me' : ''}">
+            <div class="ic-bubble ${isMe ? 'me' : 'other'}">
+                ${senderLabel}
+                <p>${m.content}</p>
+                <div class="meta">
+                    <span>${m.created_at}${m.is_edited ? ' · edited' : ''}</span>
+                    ${readBadge}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    async function refreshMessages() {
+        try {
+            const resp = await fetch(`{% url 'ic_api_messages' conversation_id=conversation.id %}`);
+            const data = await resp.json();
+            if (!data.messages) return;
+            if (data.messages.length !== lastCount) {
+                lastCount = data.messages.length;
+                document.getElementById('messageCount').textContent = lastCount + ' messages';
+                container.innerHTML = data.messages.map(renderMessage).join('');
+                feather.replace();
+                if (!userScrolled) container.scrollTop = container.scrollHeight;
+            }
+        } catch (e) { /* silent */ }
+    }
+    setInterval(refreshMessages, 3000);
+</script>
+{% endblock %}

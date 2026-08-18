@@ -456,6 +456,181 @@
     }
   }
 
+  function socialUserPerformanceData(card) {
+    var queryInput = card.querySelector('[data-social-user-search]');
+    var query = queryInput ? queryInput.value.trim().toLowerCase() : '';
+    var labels = [];
+    var totals = [];
+    var converted = [];
+    var rates = [];
+
+    card.querySelectorAll('#leadUsersTable tbody tr').forEach(function (row) {
+      var username = row.getAttribute('data-user-name') || '';
+      if (query && username.toLowerCase().indexOf(query) === -1) return;
+      labels.push(username || 'Unassigned');
+      totals.push(number(row.getAttribute('data-user-total')));
+      converted.push(number(row.getAttribute('data-user-converted')));
+      rates.push(number(row.getAttribute('data-user-rate')));
+    });
+
+    return { labels: labels, totals: totals, converted: converted, rates: rates };
+  }
+
+  function renderSocialUserPerformanceChart(card) {
+    if (!card || !applyChartDefaults()) return null;
+    var canvas = card.querySelector('#leadUserPerformanceChart');
+    var holder = card.querySelector('[data-social-user-chart-holder]');
+    if (!canvas || !holder) return null;
+
+    var data = socialUserPerformanceData(card);
+    var colors = palette();
+    holder.style.height = Math.max(230, data.labels.length * 46 + 72) + 'px';
+    destroyCanvasChart(canvas);
+
+    return new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [
+          {
+            label: 'Total Leads',
+            data: data.totals,
+            xAxisID: 'x',
+            backgroundColor: rgba(colors.accent, 0.82),
+            borderColor: colors.accent,
+            borderWidth: 1,
+            borderRadius: 5,
+            borderSkipped: false,
+            maxBarThickness: 24
+          },
+          {
+            label: 'Converted',
+            data: data.converted,
+            xAxisID: 'x',
+            backgroundColor: rgba(colors.success, 0.82),
+            borderColor: colors.success,
+            borderWidth: 1,
+            borderRadius: 5,
+            borderSkipped: false,
+            maxBarThickness: 24
+          },
+          {
+            label: 'Conversion Rate',
+            data: data.rates,
+            xAxisID: 'xPercent',
+            backgroundColor: rgba(colors.purple, 0.74),
+            borderColor: colors.purple,
+            borderWidth: 1,
+            borderRadius: 5,
+            borderSkipped: false,
+            maxBarThickness: 24
+          }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        animation: { duration: 180 },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'bottom',
+            labels: { usePointStyle: true, boxWidth: 7, padding: 14 }
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                var value = number(context.parsed.x);
+                return context.dataset.label + ': ' +
+                  (context.dataset.xAxisID === 'xPercent' ? formatNumber(value, false) + '%' : formatNumber(value, false));
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            position: 'bottom',
+            grid: { color: rgba(colors.border, 0.50) },
+            border: { display: false },
+            ticks: { color: colors.muted, precision: 0 }
+          },
+          xPercent: {
+            beginAtZero: true,
+            max: 100,
+            position: 'top',
+            grid: { drawOnChartArea: false },
+            border: { color: colors.border },
+            ticks: {
+              color: colors.muted,
+              callback: function (value) { return value + '%'; }
+            }
+          },
+          y: {
+            grid: { display: false },
+            border: { color: colors.border },
+            ticks: { color: colors.text, autoSkip: false }
+          }
+        }
+      }
+    });
+  }
+
+  function bindSocialUserPerformance(root) {
+    var scope = root || document;
+    scope.querySelectorAll('[data-lead-user-performance-card]').forEach(function (card) {
+      if (card.getAttribute('data-social-performance-bound') === 'true') return;
+      card.setAttribute('data-social-performance-bound', 'true');
+
+      var tableRadio = card.querySelector('#slPerfTable');
+      var chartRadio = card.querySelector('#slPerfChart');
+      var search = card.querySelector('[data-social-user-search]');
+      if (!tableRadio || !chartRadio) return;
+
+      chartRadio.addEventListener('change', function () {
+        if (!chartRadio.checked) return;
+        window.requestAnimationFrame(function () {
+          renderSocialUserPerformanceChart(card);
+        });
+      });
+
+      tableRadio.addEventListener('change', function () {
+        if (!tableRadio.checked) return;
+        var canvas = card.querySelector('#leadUserPerformanceChart');
+        if (canvas && typeof window.Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+          var chart = Chart.getChart(canvas);
+          if (chart) chart.resize();
+        }
+      });
+
+      if (search) {
+        search.addEventListener('input', function () {
+          if (!chartRadio.checked) return;
+          window.requestAnimationFrame(function () {
+            renderSocialUserPerformanceChart(card);
+          });
+        });
+      }
+
+      /* Chart View can be the initial checked state. A checked radio does not
+         emit a change event during page load, so explicitly render the chart
+         once the visible chart panel has completed layout. Two animation
+         frames avoid Chart.js reading a zero-sized canvas after the Reports
+         card-height synchronization or AJAX panel replacement. */
+      if (chartRadio.checked) {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            if (chartRadio.checked && document.documentElement.contains(card)) {
+              renderSocialUserPerformanceChart(card);
+            }
+          });
+        });
+      }
+    });
+  }
+
   function initializeSocialLeadCharts(root) {
     var leads = readJSON('leads-over-time-data', [], root);
     if (leads.length) {
@@ -484,6 +659,8 @@
         { pie: true }
       );
     }
+
+    bindSocialUserPerformance(root);
   }
 
   function initializeInventoryCharts(root) {
@@ -753,6 +930,48 @@
     reportsShell.insertBefore(replacementTopSection, tabsWrapper);
   }
 
+  function matchSocialLeadCardHeights(root) {
+    var scope = root || document;
+    var panel = scope.matches && scope.matches('[data-report-kind="social-leads"]')
+      ? scope
+      : scope.querySelector && scope.querySelector('[data-report-kind="social-leads"]');
+    if (!panel) return;
+
+    var reference = panel.querySelector('[data-social-size-reference]');
+    var targets = panel.querySelectorAll('[data-social-size-target]');
+    if (!reference || !targets.length) return;
+
+    targets.forEach(function (card) {
+      card.style.removeProperty('height');
+      card.style.removeProperty('min-height');
+      card.style.removeProperty('max-height');
+    });
+
+    var referenceHeight = Math.ceil(reference.getBoundingClientRect().height);
+    if (!referenceHeight) return;
+
+    targets.forEach(function (card) {
+      var exactHeight = referenceHeight + 'px';
+      card.style.setProperty('height', exactHeight, 'important');
+      card.style.setProperty('min-height', exactHeight, 'important');
+      card.style.setProperty('max-height', exactHeight, 'important');
+    });
+
+    resizeChartsWithin(panel);
+  }
+
+  var socialLeadSizeResizeTimer = null;
+  function bindSocialLeadCardSizing() {
+    if (window.__socialLeadReportSizeBound) return;
+    window.__socialLeadReportSizeBound = true;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(socialLeadSizeResizeTimer);
+      socialLeadSizeResizeTimer = window.setTimeout(function () {
+        matchSocialLeadCardHeights(document);
+      }, 80);
+    });
+  }
+
   function matchInventoryCardHeights(root) {
     var scope = root || document;
     var panel = scope.matches && scope.matches('[data-report-kind="inventory"]')
@@ -845,6 +1064,8 @@
         updateFilterDestination(targetUrl);
         bindTableSearch(replacement);
 
+        matchSocialLeadCardHeights(replacement);
+
         /* Inventory's equal-height cards must be resolved before Chart.js reads
            the Condition Profile canvas size. Initializing the chart first caused
            it to retain the pre-resize grid-row height until a full refresh. */
@@ -852,13 +1073,6 @@
         initializeReportCharts(replacement);
 
         if (typeof window.feather !== 'undefined') window.feather.replace();
-        
-        var newExportBtn = replacement.ownerDocument.getElementById('exportReportBtn') || document.getElementById('exportReportBtn');
-        if (newExportBtn) {
-          newExportBtn.removeEventListener('click', exportReportToPDF);
-          newExportBtn.addEventListener('click', exportReportToPDF);
-        }
-        
         if (settings.updateHistory !== false) {
           window.history.pushState({ reportTab: true }, '', targetUrl.href);
         }
@@ -925,104 +1139,12 @@
     });
   }
 
-  function exportReportToPDF() {
-    var reportSection = document.querySelector('.reports-details-page');
-    if (!reportSection) return;
-
-    var originalBtn = document.getElementById('exportReportBtn');
-    if (originalBtn) {
-      var originalText = originalBtn.innerHTML;
-      originalBtn.innerHTML = '<i data-feather="loader"></i> Generating...';
-      originalBtn.disabled = true;
-      if (window.feather) window.feather.replace();
-    }
-
-    var printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      alert('Please allow popups to export reports.');
-      if (originalBtn) {
-        originalBtn.innerHTML = '<i data-feather="download"></i> Export PDF';
-        originalBtn.disabled = false;
-        if (window.feather) window.feather.replace();
-      }
-      return;
-    }
-
-    var dateRangeLabel = document.querySelector('.badge.badge-blue') ? document.querySelector('.badge.badge-blue').textContent.trim() : '';
-    var reportTitle = document.querySelector('.report-hero h2') ? document.querySelector('.report-hero h2').textContent.trim() : 'Report';
-
-    var chartsData = [];
-    reportSection.querySelectorAll('canvas').forEach(function(canvas) {
-      try {
-        var imgData = canvas.toDataURL('image/png');
-        var card = canvas.closest('.report-card');
-        var title = card ? card.querySelector('h4') ? card.querySelector('h4').textContent.trim() : '' : '';
-        chartsData.push({ image: imgData, title: title });
-      } catch (e) {
-        console.warn('Could not capture chart:', e);
-      }
-    });
-
-    var tablesData = [];
-    reportSection.querySelectorAll('table.report-table').forEach(function(table) {
-      var card = table.closest('.report-card');
-      var title = card ? card.querySelector('h4') ? card.querySelector('h4').textContent.trim() : '' : '';
-      tablesData.push({ title: title, html: table.outerHTML });
-    });
-
-    var metricsHtml = '';
-    reportSection.querySelectorAll('.report-metric').forEach(function(metric) {
-      var label = metric.querySelector('.report-metric-label') ? metric.querySelector('.report-metric-label').textContent.trim() : '';
-      var value = metric.querySelector('.report-metric-value') ? metric.querySelector('.report-metric-value').textContent.trim() : '';
-      if (label && value) {
-        metricsHtml += '<div class="metric"><strong>' + label + '</strong><span>' + value + '</span></div>';
-      }
-    });
-
-    var docStyles = '\n      <style>\n        * { box-sizing: border-box; margin: 0; padding: 0; }\n        body { font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; color: #1a1a1a; background: #fff; padding: 24px; line-height: 1.5; }\n        h1 { font-size: 22px; margin-bottom: 6px; color: #2d3748; }\n        .date-range { font-size: 13px; color: #718096; margin-bottom: 20px; }\n        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; padding: 16px; background: #f7fafc; border-radius: 8px; }\n        .metric { display: flex; flex-direction: column; }\n        .metric strong { font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; }\n        .metric span { font-size: 18px; font-weight: 600; color: #2d3748; }\n        .section { margin-bottom: 24px; page-break-inside: avoid; }\n        .chart-section { margin-bottom: 24px; page-break-inside: avoid; }\n        .chart-section img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 6px; }\n        .chart-title { font-size: 14px; font-weight: 600; color: #4a5568; margin-bottom: 8px; }\n        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }\n        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }\n        th { background: #f7fafc; font-weight: 600; color: #4a5568; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }\n        tr:last-child td { border-bottom: none; }\n        .table-title { font-size: 14px; font-weight: 600; color: #4a5568; margin-bottom: 8px; }\n        @media print {\n          body { padding: 0; }\n          .section { page-break-inside: avoid; }\n        }\n      </style>\n    ';
-
-    var chartsHtml = '';
-    chartsData.forEach(function(chart) {
-      chartsHtml += '<div class="chart-section">';
-      if (chart.title) {
-        chartsHtml += '<div class="chart-title">' + chart.title + '</div>';
-      }
-      chartsHtml += '<img src="' + chart.image + '" alt="Chart">\n';
-      chartsHtml += '</div>\n';
-    });
-
-    var tablesHtml = '';
-    tablesData.forEach(function(table) {
-      tablesHtml += '<div class="section">';
-      if (table.title) {
-        tablesHtml += '<div class="table-title">' + table.title + '</div>';
-      }
-      tablesHtml += table.html + '\n';
-      tablesHtml += '</div>\n';
-    });
-
-    var htmlContent = '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>' + reportTitle + ' - Export</title>\n' + docStyles + '</head>\n<body>\n  <h1>' + reportTitle + '</h1>\n  <p class="date-range">' + dateRangeLabel + '</p>\n  \n  <div class="metrics">' + metricsHtml + '</div>\n  \n  ' + (chartsHtml || '') + '\n  \n  ' + (tablesHtml || '') + '\n</body>\n</html>';
-
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
-    printWindow.focus();
-
-    setTimeout(function() {
-      printWindow.print();
-      
-      if (originalBtn) {
-        originalBtn.innerHTML = '<i data-feather="download"></i> Export PDF';
-        originalBtn.disabled = false;
-        if (window.feather) window.feather.replace();
-      }
-    }, 500);
-  }
-
   function init() {
     bindDateRangeForms(document);
     bindTableSearch(document);
     bindReportTabs();
     bindInventoryCardSizing();
+    bindSocialLeadCardSizing();
 
     var tabList = document.querySelector('[data-report-tabs]');
     if (tabList) setActiveTab(tabList, window.location.pathname);
@@ -1030,14 +1152,10 @@
     /* Establish responsive card dimensions before charts are created so direct
        loads and AJAX tab navigation follow the same deterministic lifecycle. */
     matchInventoryCardHeights(document);
+    matchSocialLeadCardHeights(document);
     document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
 
     if (typeof window.feather !== 'undefined') window.feather.replace();
-
-    var exportBtn = document.getElementById('exportReportBtn');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', exportReportToPDF);
-    }
   }
 
   window.ReportsUI = {
@@ -1055,6 +1173,8 @@
     doughnutChart: doughnutChart,
     initializeReportCharts: initializeReportCharts,
     matchInventoryCardHeights: matchInventoryCardHeights,
+    matchSocialLeadCardHeights: matchSocialLeadCardHeights,
+    renderSocialUserPerformanceChart: renderSocialUserPerformanceChart,
     resizeChartsWithin: resizeChartsWithin,
     loadReportTab: loadReportTab
   };

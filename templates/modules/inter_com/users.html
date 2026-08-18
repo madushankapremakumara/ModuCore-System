@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Users - Inter-Com{% endblock %}
+
+{% block content %}
+<style>
+.ic-wrap {
+  --ic-card:#fff; --ic-surf:#f8fafc; --ic-text:#0f172a; --ic-sub:#475569; --ic-muted:#94a3b8;
+  --ic-border:#e2e8f0; --ic-blue:#2563eb; --ic-green:#16a34a;
+  color:var(--ic-text); width:100%; max-width:100%; overflow-x:hidden;
+}
+.ic-page-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+.ic-page-header h2 { margin:0; font-size:20px; font-weight:700; color:var(--ic-text); display:flex; align-items:center; gap:8px; }
+
+.ic-grid2 { display:grid; grid-template-columns:2fr 1fr; gap:16px; align-items:start; }
+@media (max-width:800px){ .ic-grid2{ grid-template-columns:1fr; } }
+
+.ic-card { background:var(--ic-card); border:1px solid var(--ic-border); border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.ic-card-header { padding:14px 18px; border-bottom:1px solid var(--ic-border); background:var(--ic-surf); }
+.ic-card-header h5 { margin:0; font-size:13px; font-weight:700; color:var(--ic-text); }
+.ic-card-body { padding:16px 18px; }
+
+.ic-search-box { position:relative; margin-bottom:14px; }
+.ic-search-box svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--ic-muted); }
+.ic-search-inp { width:100%; padding:9px 12px 9px 32px; background:#fff; color:var(--ic-text); border:1px solid var(--ic-border); border-radius:9px; font-size:13px; box-sizing:border-box; }
+.ic-search-inp:focus { outline:none; border-color:var(--ic-blue); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+.ic-search-inp::placeholder { color:var(--ic-muted); }
+
+.ic-list { list-style:none; margin:0; padding:0; }
+.ic-list-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; text-decoration:none; color:var(--ic-text); border-bottom:1px solid var(--ic-border); border-radius:10px; transition:.12s; }
+.ic-list-item:hover { background:var(--ic-surf); }
+.ic-list-item h6 { margin:0 0 2px; font-size:13px; font-weight:700; color:var(--ic-text); }
+.ic-list-item small { color:var(--ic-muted); font-size:11.5px; }
+
+.ic-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; }
+
+.ic-badge { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; font-size:10px; font-weight:800; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; }
+
+.ic-empty { text-align:center; padding:36px 20px; color:var(--ic-muted); font-size:12px; }
+
+.btn-ic { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; }
+.btn-ic-secondary { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); } .btn-ic-secondary:hover { background:#eef2f7; }
+
+.ic-tip-list { list-style:none; margin:0; padding:0; }
+.ic-tip-list li { display:flex; align-items:flex-start; gap:8px; padding:8px 0; font-size:12.5px; color:var(--ic-sub); border-bottom:1px solid var(--ic-border); }
+.ic-tip-list li:last-child { border-bottom:none; }
+.ic-tip-list i { color:var(--ic-green); width:14px; height:14px; flex-shrink:0; margin-top:1px; }
+</style>
+
+<div class="ic-wrap">
+  <div class="ic-page-header">
+    <div>
+      <h2><i data-feather="users" style="width:18px;height:18px;"></i> Start a Conversation</h2>
+    </div>
+    <a href="{% url 'ic_index' %}" class="btn-ic btn-ic-secondary">
+      <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to Inbox
+    </a>
+  </div>
+
+  <div class="ic-grid2">
+    <div class="ic-card">
+      <div class="ic-card-header"><h5>All Users</h5></div>
+      <div class="ic-card-body">
+        <div class="ic-search-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="userSearch" class="ic-search-inp" placeholder="Search users...">
+        </div>
+
+        {% if users %}
+        <ul class="ic-list" id="userList">
+          {% for user in users %}
+          <li>
+            <a href="{% url 'ic_chat_with_user' user_id=user.id %}" class="ic-list-item user-item">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="ic-avatar">{{ user.username|slice:":1"|upper }}</span>
+                <div>
+                  <h6>{{ user.username }}</h6>
+                  <small>{{ user.email }}</small>
+                </div>
+              </div>
+              <span class="ic-badge">
+                <i data-feather="message-circle" style="width:11px;height:11px;"></i> Message
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="ic-empty"><em>No other users found</em></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ic-card">
+      <div class="ic-card-header"><h5><i data-feather="info" style="width:13px;height:13px;"></i> Tips</h5></div>
+      <div class="ic-card-body">
+        <ul class="ic-tip-list">
+          <li><i data-feather="check"></i> Click any user to start a conversation</li>
+          <li><i data-feather="check"></i> Messages are private between you and the recipient</li>
+          <li><i data-feather="check"></i> You can attach files to your messages</li>
+          <li><i data-feather="check"></i> Read receipts show when messages are seen</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    document.getElementById('userSearch').addEventListener('input', function(e) {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('.user-item').forEach(item => {
+            const name  = item.querySelector('h6').textContent.toLowerCase();
+            const email = item.querySelector('small').textContent.toLowerCase();
+            item.style.display = (name.includes(q) || email.includes(q)) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

@@ -2,41 +2,68 @@
 modules/inter_com/views/channels.py
 Channel listing, creation, viewing, joining, and posting.
 """
-from django.shortcuts import redirect, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
-from django.urls import reverse
 
 from core.decorators import require_permission
 from core.audit import log_action
-from modules.inter_com.helpers import send_message, save_attachment, unique_channel_slug
-from modules.inter_com.models import IcChannel, IcChannelMember
-from modules.inter_com.views.inbox import render_shell
+from modules.inter_com.helpers import send_message, mark_messages_read, save_attachment, unique_channel_slug
+from modules.inter_com.models import IcChannel, IcChannelMember, IcMessage
 
 
 @require_permission("inter_com", "view")
 def channel_list(request):
-    """Channels tab with no channel selected."""
-    return redirect("ic_channels_page")
+    """List channels the user belongs to, and all public channels."""
+    user         = request.user
+    my_channel_ids = IcChannelMember.objects.filter(user=user).values_list("channel_id", flat=True)
+    my_channels    = IcChannel.objects.filter(id__in=my_channel_ids).order_by("-updated_at")
+    public_channels = IcChannel.objects.filter(channel_type="public").order_by("-created_at")
+
+    return render(request, "modules/inter_com/channels.html", {
+        "my_channels":     my_channels,
+        "public_channels": public_channels,
+        "my_channel_ids":  set(my_channel_ids),
+    })
 
 
 @require_permission("inter_com", "view")
 def view_channel(request, channel_id):
-    """Channels tab with a channel open."""
+    """View a channel and its messages."""
     channel = get_object_or_404(IcChannel, pk=channel_id)
+    user    = request.user
 
     # Enforce membership for private/restricted channels
     if channel.channel_type in ("private", "restricted"):
-        if not IcChannelMember.objects.filter(channel=channel, user=request.user).exists():
+        if not IcChannelMember.objects.filter(channel=channel, user=user).exists():
             messages.error(request, "You don't have access to this channel.")
-            return redirect("ic_channels_page")
+            return redirect("ic_channel_list")
 
-    return render_shell(request, active_tab="channels", selected_channel_id=channel.id, template="modules/inter_com/channels.html")
+    msgs = (
+        IcMessage.objects
+        .filter(channel=channel, is_deleted=False)
+        .select_related("sender")
+        .order_by("created_at")
+    )
+    mark_messages_read(user, msgs)
+
+    members = (
+        IcChannelMember.objects
+        .filter(channel=channel)
+        .select_related("user")
+        .order_by("joined_at")
+    )
+
+    return render(request, "modules/inter_com/channel_view.html", {
+        "channel":  channel,
+        "messages": msgs,
+        "members":  members,
+    })
 
 
 @require_permission("inter_com", "create")
 def create_channel(request):
-    """POST: create a new channel. GET opens the shell's create-channel modal."""
+    """GET/POST: create a new channel."""
     if request.method == "POST":
         name         = request.POST.get("name", "").strip()
         description  = request.POST.get("description", "").strip()
@@ -76,42 +103,28 @@ def create_channel(request):
         )
         return redirect("ic_view_channel", channel_id=channel.id)
 
-    # GET — open the shell on the Channels tab with the create modal showing.
-    return redirect(f"{reverse('ic_channels_page')}?new=channel")
+    return render(request, "modules/inter_com/channel_create.html")
 
 
 @require_permission("inter_com", "create")
 def send_channel_message(request, channel_id):
-    """POST: send a message to a channel. Supports reply to parent message."""
+    """POST: send a message to a channel."""
     if request.method != "POST":
         return redirect("ic_view_channel", channel_id=channel_id)
 
     channel = get_object_or_404(IcChannel, pk=channel_id)
     user    = request.user
-    is_xhr  = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if channel.channel_type in ("private", "restricted"):
         if not IcChannelMember.objects.filter(channel=channel, user=user).exists():
             return JsonResponse({"error": "Access denied"}, status=403)
 
     content = request.POST.get("content", "").strip()
-    parent_id = request.POST.get("parent_id", "").strip()
     if not content:
-        if is_xhr:
-            return JsonResponse({"error": "Message cannot be empty"}, status=400)
         messages.warning(request, "Message cannot be empty.")
         return redirect("ic_view_channel", channel_id=channel_id)
 
-    # Get parent message if replying
-    parent_msg = None
-    if parent_id:
-        from modules.inter_com.models import IcMessage
-        parent_msg = get_object_or_404(IcMessage, pk=parent_id)
-        # Ensure parent belongs to same channel
-        if parent_msg.channel_id != channel.id:
-            parent_msg = None
-
-    msg = send_message(request, content=content, message_type="channel", channel=channel, parent=parent_msg)
+    msg = send_message(request, content=content, message_type="channel", channel=channel)
 
     # Log the action for audit trail
     log_action(
@@ -126,15 +139,8 @@ def send_channel_message(request, channel_id):
     if "attachment" in request.FILES:
         save_attachment(request, request.FILES["attachment"], msg)
 
-    if is_xhr:
-        from modules.inter_com.helpers import serialize_messages
-        from modules.inter_com.models import IcMessage
-        payload = serialize_messages(IcMessage.objects.filter(pk=msg.id), request.user)
-        return JsonResponse({
-            "success":    True,
-            "message_id": msg.id,
-            "message":    payload[0] if payload else None,
-        })
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"success": True, "message_id": msg.id})
 
     return redirect("ic_view_channel", channel_id=channel_id)
 
@@ -143,16 +149,13 @@ def send_channel_message(request, channel_id):
 def join_channel(request, channel_id):
     """POST: join a public channel."""
     if request.method != "POST":
-        return redirect("ic_channels_page")
+        return redirect("ic_channel_list")
 
     channel = get_object_or_404(IcChannel, pk=channel_id)
-    is_xhr  = request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
     if channel.channel_type != "public":
-        if is_xhr:
-            return JsonResponse({"error": "Cannot join this channel directly"}, status=403)
         messages.warning(request, "Cannot join this channel directly.")
-        return redirect("ic_channels_page")
+        return redirect("ic_channel_list")
 
     membership, created = IcChannelMember.objects.get_or_create(
         channel=channel, user=request.user,
@@ -182,8 +185,5 @@ def join_channel(request, channel_id):
         )
     else:
         messages.info(request, "Already a member of this channel.")
-
-    if is_xhr:
-        return JsonResponse({"success": True, "joined": created, "channel_id": channel.id})
 
     return redirect("ic_view_channel", channel_id=channel_id)

@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Inter-Com - Inbox{% endblock %}
+
+{% block content %}
+<style>
+.ic-wrap {
+  --ic-card:#fff; --ic-surf:#f8fafc; --ic-text:#0f172a; --ic-sub:#475569; --ic-muted:#94a3b8;
+  --ic-border:#e2e8f0; --ic-blue:#2563eb; --ic-green:#16a34a; --ic-amber:#d97706; --ic-purple:#7c3aed;
+  color:var(--ic-text); width:100%; max-width:100%; overflow-x:hidden;
+}
+.ic-page-header {
+ 
+  padding: 18px 22px !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  border-bottom: 2px solid; border-image: linear-gradient(to right, #2563eb, #7c3aed) 1;
+}
+
+.ic-page-header h2 {
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.ic-page-header p { margin:3px 0 0 42px; font-size:13px; color:var(--ic-muted); }
+
+/* Modern gradient message-bubble icon badge */
+.ic-icon-badge {
+  width:34px; height:34px; border-radius:11px; flex-shrink:0;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 10px rgba(37,99,235,.28);
+}
+.ic-icon-badge svg { width:18px; height:18px; }
+
+.ic-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+@media (max-width:680px){ .ic-stats{ grid-template-columns:1fr; } }
+.ic-stat { background:var(--ic-card); border:1px solid var(--ic-border); border-left:3px solid var(--ic-blue); border-radius:10px; padding:14px 16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.ic-stat .sl { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:var(--ic-muted); margin-bottom:6px; }
+.ic-stat .sv { font-size:24px; font-weight:800; line-height:1; color:var(--ic-text); }
+.ic-stat.unread{ border-left-color:var(--ic-blue); } .ic-stat.unread .sv{ color:var(--ic-blue); }
+.ic-stat.conv{ border-left-color:var(--ic-green); } .ic-stat.conv .sv{ color:var(--ic-green); }
+.ic-stat.chan{ border-left-color:var(--ic-amber); } .ic-stat.chan .sv{ color:var(--ic-amber); }
+
+.ic-card { background:var(--ic-card); border:1px solid var(--ic-border); border-radius:12px; margin-bottom:16px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.ic-card-header { padding:14px 18px; border-bottom:1px solid var(--ic-border); display:flex; justify-content:space-between; align-items:center; background:var(--ic-surf); }
+.ic-card-header h5 { margin:0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; color:var(--ic-text); }
+
+.ic-list { list-style:none; margin:0; padding:0; }
+.ic-list-item { display:block; padding:12px 18px; text-decoration:none; color:var(--ic-text); border-bottom:1px solid var(--ic-border); transition:.12s; }
+.ic-list-item:last-child{ border-bottom:none; }
+.ic-list-item:hover, .ic-list-item.unread { background:var(--ic-surf); color:var(--ic-text); }
+.ic-list-row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.ic-list-row h6 { margin:0; font-size:13px; font-weight:700; color:var(--ic-text); }
+.ic-preview { font-size:11.5px; color:var(--ic-muted); margin-top:3px; display:block; }
+.ic-time { font-size:10px; color:var(--ic-muted); margin-top:2px; display:block; }
+.ic-badge { display:inline-flex; align-items:center; justify-content:center; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:800; white-space:nowrap; }
+.ic-badge.pill-blue { background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; }
+
+.ic-empty { text-align:center; padding:16px; color:var(--ic-muted); font-size:12px; }
+.ic-empty a { color:var(--ic-blue); }
+
+.btn-ic { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; }
+.btn-ic-primary { background:var(--ic-blue); color:#fff; } .btn-ic-primary:hover { background:#1d4ed8; color:#fff; }
+.btn-ic-secondary { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); } .btn-ic-secondary:hover { background:#1d4ed8; }
+.btn-ic-sm { padding:5px 10px; font-size:11px; }
+
+.ic-welcome { text-align:center; padding:56px 20px; }
+.ic-welcome .ic-hero-icon { width:64px; height:64px; margin:0 auto 16px; border-radius:20px; background:linear-gradient(135deg,#eff6ff,#f5f3ff); display:flex; align-items:center; justify-content:center; }
+.ic-welcome .ic-hero-icon svg { width:32px; height:32px; color:var(--ic-blue); }
+.ic-welcome h5 { color:var(--ic-text); font-weight:700; font-size:15px; }
+.ic-welcome p { color:var(--ic-muted); font-size:12px; }
+
+.ic-grid { display:grid; grid-template-columns:320px 1fr; gap:16px; align-items:start; }
+@media (max-width:900px){ .ic-grid{ grid-template-columns:1fr; } }
+</style>
+
+<div class="ic-wrap">
+  <div class="ic-page-header">
+    <div>
+      <h2>
+        <span class="ic-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </span>
+        Inter-Com
+      </h2>
+      <p><b>Direct messages, channels and team announcements.</b></p>
+    </div>
+  </div>
+
+  <div class="ic-grid">
+    <!-- Sidebar: Conversations + Channels -->
+    <div>
+      <div class="ic-card">
+        <div class="ic-card-header">
+          <h5><i data-feather="message-square" style="width:14px;height:14px;"></i> Messages</h5>
+          <a href="{% url 'ic_user_list' %}" class="btn-ic btn-ic-primary btn-ic-sm">
+            <i data-feather="plus" style="width:11px;height:11px;"></i> New
+          </a>
+        </div>
+        <div class="ic-card-body">
+          <ul class="ic-list">
+            {% if conversations %}
+              {% for c in conversations %}
+              <li>
+                <a href="{% url 'ic_chat_with_user' user_id=c.other_user.id %}"
+                   class="ic-list-item {% if c.unread_count > 0 %}unread{% endif %}">
+                  <div class="ic-list-row">
+                    <h6>{{ c.other_user.username }}</h6>
+                    {% if c.unread_count > 0 %}
+                    <span class="ic-badge pill-blue">{{ c.unread_count }}</span>
+                    {% endif %}
+                  </div>
+                  <span class="ic-preview">
+                    {% if c.last_message %}{{ c.last_message.content|truncatechars:30 }}{% else %}<em>No messages yet</em>{% endif %}
+                  </span>
+                  {% if c.last_message %}
+                  <span class="ic-time">{{ c.last_message.created_at|date:"Y-m-d H:i" }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              {% endfor %}
+            {% else %}
+              <li class="ic-empty">No conversations yet<br><a href="{% url 'ic_user_list' %}">Start a conversation</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="ic-card">
+        <div class="ic-card-header">
+          <h5><i data-feather="hash" style="width:14px;height:14px;"></i> Channels</h5>
+          <a href="{% url 'ic_create_channel' %}" class="btn-ic btn-ic-primary btn-ic-sm">
+            <i data-feather="plus" style="width:11px;height:11px;"></i>
+          </a>
+        </div>
+        <div class="ic-card-body">
+          <ul class="ic-list">
+            {% if channels %}
+              {% for channel in channels %}
+              <li>
+                <a href="{% url 'ic_view_channel' channel_id=channel.id %}" class="ic-list-item">
+                  <div class="ic-list-row">
+                    <h6># {{ channel.name }}</h6>
+                    <span class="ic-time">{{ channel.member_count }} members</span>
+                  </div>
+                  <span class="ic-preview">{{ channel.description|default:"No description" }}</span>
+                </a>
+              </li>
+              {% endfor %}
+            {% else %}
+              <li class="ic-empty">No channels yet</li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div>
+      <div class="ic-card">
+        <div class="ic-card-header">
+          <h5><i data-feather="inbox" style="width:14px;height:14px;"></i> Welcome to Inter-Com</h5>
+        </div>
+        <div class="ic-card-body">
+          <div class="ic-welcome">
+            <div class="ic-hero-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+            </div>
+            <h5>Select a conversation or channel to start messaging</h5>
+            <p>Use the sidebar to browse conversations and channels, or start a new chat.</p>
+            <div style="margin-top:16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <a href="{% url 'ic_user_list' %}" class="btn-ic btn-ic-primary">
+                <i data-feather="user-plus" style="width:12px;height:12px;"></i> New Message
+              </a>
+              <a href="{% url 'ic_channel_list' %}" class="btn-ic btn-ic-secondary">
+                <i data-feather="hash" style="width:12px;height:12px;"></i> Browse Channels
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="ic-stats">
+        <div class="ic-stat unread">
+          <div class="sl">Unread Messages</div>
+          <div class="sv">{{ unread_total }}</div>
+        </div>
+        <div class="ic-stat conv">
+          <div class="sl">Conversations</div>
+          <div class="sv">{{ conversations|length }}</div>
+        </div>
+        <div class="ic-stat chan">
+          <div class="sl">Channels</div>
+          <div class="sv">{{ channels|length }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    setInterval(function() {
+        fetch('{% url "ic_api_unread_count" %}')
+            .then(r => r.json())
+            .then(data => console.log('Unread:', data.count));
+    }, 30000);
+</script>
+{% endblock %}

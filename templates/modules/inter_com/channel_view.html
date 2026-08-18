@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}# {{ channel.name }} - Inter-Com{% endblock %}
+
+{% block content %}
+<style>
+.ic-wrap {
+  --ic-card:#fff; --ic-surf:#f8fafc; --ic-text:#0f172a; --ic-sub:#475569; --ic-muted:#94a3b8;
+  --ic-border:#e2e8f0; --ic-blue:#2563eb;
+  color:var(--ic-text); width:100%; max-width:100%; overflow-x:hidden;
+}
+.ic-card { background:var(--ic-card); border:1px solid var(--ic-border); border-radius:14px; margin-bottom:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.ic-card-header { padding:14px 18px; border-bottom:1px solid var(--ic-border); display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg,#eff6ff,#f5f3ff); }
+.ic-card-header h4 { margin:0; font-size:15px; font-weight:700; color:var(--ic-text); display:flex; align-items:center; gap:8px; }
+.ic-card-header small { color:var(--ic-muted); font-size:11.5px; }
+
+.ic-messages { padding:18px; max-height:500px; overflow-y:auto; background:#f9fafb; }
+.ic-msg { margin-bottom:16px; display:flex; gap:10px; align-items:flex-start; }
+.ic-msg-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0; }
+.ic-msg-body { flex:1; min-width:0; }
+.ic-msg-top { display:flex; align-items:baseline; gap:8px; margin-bottom:5px; }
+.ic-msg-top strong { color:var(--ic-text); font-size:12.5px; }
+.ic-msg-top small { color:var(--ic-muted); font-size:10.5px; }
+.ic-msg-bubble { background:#fff; border:1px solid var(--ic-border); border-radius:4px 14px 14px 14px; padding:10px 14px; display:inline-block; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+.ic-msg-bubble p { margin:0; color:var(--ic-text); font-size:13px; line-height:1.5; }
+.ic-msg-read { color:var(--ic-muted); font-size:10px; margin-top:4px; display:block; }
+
+.ic-empty-msgs { text-align:center; padding:56px 16px; color:var(--ic-muted); }
+.ic-empty-msgs i { opacity:.35; margin-bottom:12px; }
+
+.ic-input-row { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+.ic-input-col { flex:1; min-width:220px; }
+textarea.form-control { width:100%; padding:10px 12px; background:#fff; border:1px solid var(--ic-border); border-radius:10px; color:var(--ic-text); font-size:13px; box-sizing:border-box; resize:vertical; }
+textarea.form-control:focus { outline:none; border-color:var(--ic-blue); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+.ic-actions-col { display:flex; flex-direction:column; gap:8px; min-width:120px; }
+
+.btn-ic { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:24px; border:none; cursor:pointer; font-size:12px; font-weight:600; text-decoration:none; transition:.14s; }
+.btn-ic-primary { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; width:100%; box-shadow:0 3px 8px rgba(37,99,235,.3); }
+.btn-ic-primary:hover { filter:brightness(1.05); color:#fff; }
+.btn-ic-secondary { background:var(--ic-surf); color:var(--ic-sub); border:1px solid var(--ic-border); }
+.btn-ic-secondary:hover { background:#eef2f7; }
+.btn-ic-outline { background:transparent; color:var(--ic-blue); border:1px solid #bfdbfe; width:100%; cursor:pointer; border-radius:24px; }
+.btn-ic-outline:hover { background:#eff6ff; }
+
+.ic-messages::-webkit-scrollbar { width:8px; }
+.ic-messages::-webkit-scrollbar-track { background:transparent; }
+.ic-messages::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
+</style>
+
+<div class="ic-wrap">
+  <!-- Channel Header -->
+  <div class="ic-card">
+    <div class="ic-card-header">
+      <div>
+        <h4><i data-feather="hash" style="width:16px;height:16px;"></i> {{ channel.name }}</h4>
+        <small>{{ channel.description|default:"No description" }}</small>
+      </div>
+      <a href="{% url 'ic_channel_list' %}" class="btn-ic btn-ic-secondary">
+        <i data-feather="arrow-left" style="width:12px;height:12px;"></i> Back to Channels
+      </a>
+    </div>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="ic-card">
+    <div class="ic-messages" id="messagesContainer">
+      {% if messages %}
+        {% for message in messages %}
+        <div class="ic-msg">
+          <div class="ic-msg-avatar">{{ message.sender.username|slice:":1"|upper }}</div>
+          <div class="ic-msg-body">
+            <div class="ic-msg-top">
+              <strong>{{ message.sender.username }}</strong>
+              <small>{{ message.created_at|date:"Y-m-d H:i" }}</small>
+              {% if message.is_edited %}<small>(edited)</small>{% endif %}
+            </div>
+            <div class="ic-msg-bubble">
+              <p>{{ message.content }}</p>
+            </div>
+            <small class="ic-msg-read">{{ message.read_count }} read</small>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="ic-empty-msgs">
+          <i data-feather="hash" style="width:48px;height:48px;"></i>
+          <p>No messages in this channel yet. Be the first to post!</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Message Input -->
+  <div class="ic-card">
+    <div class="ic-card-body" style="padding:18px;">
+      <form action="{% url 'ic_send_channel_message' channel_id=channel.id %}"
+            method="POST" enctype="multipart/form-data" id="messageForm">
+        {% csrf_token %}
+        <div class="ic-input-row">
+          <div class="ic-input-col">
+            <textarea name="content" id="messageContent" class="form-control"
+                      rows="2" placeholder="Message #{{ channel.name }}…" required></textarea>
+          </div>
+          <div class="ic-actions-col">
+            <button type="submit" class="btn-ic btn-ic-primary">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              Send
+            </button>
+            <label for="attachment" class="btn-ic btn-ic-outline">
+              <i data-feather="paperclip" style="width:12px;height:12px;"></i> Attach
+            </label>
+            <input type="file" id="attachment" name="attachment" style="display:none;">
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+    const container = document.getElementById('messagesContainer');
+    container.scrollTop = container.scrollHeight;
+    document.getElementById('messageContent').addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') document.getElementById('messageForm').submit();
+    });
+</script>
+{% endblock %}
