@@ -96,11 +96,82 @@
       </div>
     </article>
 
+    <style>
+      /* Inventory Reports only: compact Items by Category table.
+         Keep the existing card dimensions and all data/functionality unchanged. */
+      .inventory-category-card > .report-card-body.p0 {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .inventory-category-card .inventory-category-table-wrap {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+      .inventory-category-card .inventory-category-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed;
+      }
+      .inventory-category-card .inventory-category-table th,
+      .inventory-category-card .inventory-category-table td {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .inventory-category-card .inventory-category-table th {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        line-height: 1.2 !important;
+        white-space: normal;
+      }
+      .inventory-category-card .inventory-category-table td {
+        height: auto !important;
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+        line-height: 1.25 !important;
+        white-space: nowrap;
+      }
+      .inventory-category-card .inventory-category-table th:nth-child(1),
+      .inventory-category-card .inventory-category-table td:nth-child(1) { width: 58%; }
+      .inventory-category-card .inventory-category-table th:nth-child(2),
+      .inventory-category-card .inventory-category-table td:nth-child(2) { width: 19%; }
+      .inventory-category-card .inventory-category-table th:nth-child(3),
+      .inventory-category-card .inventory-category-table td:nth-child(3) { width: 23%; }
+
+      @media (max-width: 640px) {
+        .inventory-category-card .inventory-category-table th,
+        .inventory-category-card .inventory-category-table td {
+          padding-left: 6px !important;
+          padding-right: 6px !important;
+        }
+        .inventory-category-card .inventory-category-table th {
+          padding-top: 5px !important;
+          padding-bottom: 5px !important;
+        }
+        .inventory-category-card .inventory-category-table td {
+          padding-top: 4px !important;
+          padding-bottom: 4px !important;
+        }
+        .inventory-category-card .inventory-category-table th:nth-child(1),
+        .inventory-category-card .inventory-category-table td:nth-child(1) { width: 54%; }
+        .inventory-category-card .inventory-category-table th:nth-child(2),
+        .inventory-category-card .inventory-category-table td:nth-child(2) { width: 20%; }
+        .inventory-category-card .inventory-category-table th:nth-child(3),
+        .inventory-category-card .inventory-category-table td:nth-child(3) { width: 26%; }
+      }
+    </style>
+
     <article class="report-card inventory-category-card" id="inventoryCategoryCard" data-inventory-size-target>
       <div class="report-card-header"><div class="report-card-title"><i data-feather="folder"></i><h4>Items by category</h4></div><span class="report-card-kicker">Quantity and count</span></div>
       <div class="report-card-body p0">
         {% if items_by_category %}
-        <div class="report-table-wrap"><table class="table report-table"><thead><tr><th>Category</th><th class="numeric">Items</th><th class="numeric">Quantity</th></tr></thead><tbody>
+        <div class="report-table-wrap inventory-category-table-wrap"><table class="table report-table inventory-category-table"><thead><tr><th>Category</th><th class="numeric">Items</th><th class="numeric">Quantity</th></tr></thead><tbody>
           {% for item in items_by_category %}<tr><td class="primary-cell">{{ item.category__name|default:"Uncategorised" }}</td><td class="numeric">{{ item.count }}</td><td class="numeric">{{ item.total_qty|default:0 }}</td></tr>{% endfor %}
         </tbody></table></div>
         {% else %}<div class="report-empty"><i data-feather="folder"></i><strong>No category data</strong><span>Inventory categories will appear here.</span></div>{% endif %}
