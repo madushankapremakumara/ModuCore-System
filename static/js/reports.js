@@ -129,6 +129,14 @@
     root.querySelectorAll('canvas').forEach(destroyCanvasChart);
   }
 
+  function resizeChartsWithin(root) {
+    if (!root || !root.querySelectorAll || typeof window.Chart === 'undefined' || typeof Chart.getChart !== 'function') return;
+    root.querySelectorAll('canvas').forEach(function (canvas) {
+      var chart = Chart.getChart(canvas);
+      if (chart) chart.resize();
+    });
+  }
+
   function commonScales(options) {
     var colors = palette();
     var currency = Boolean(options && options.currency);
@@ -398,7 +406,30 @@
     }
   }
 
+  function updateProductionSummary(root, statuses) {
+    var scope = root || document;
+    var totalNode = scope.querySelector('[data-production-total-count]');
+    var completedNode = scope.querySelector('[data-production-completed-count]');
+    if (!totalNode && !completedNode) return;
+
+    var total = 0;
+    var completed = 0;
+    (statuses || []).forEach(function (item) {
+      var count = number(item.count);
+      total += count;
+      if (String(item.status__name || '').trim().toLowerCase() === 'completed') {
+        completed += count;
+      }
+    });
+
+    if (totalNode) totalNode.textContent = String(total);
+    if (completedNode) completedNode.textContent = String(completed);
+  }
+
   function initializeProductionCharts(root) {
+    var statuses = readJSON('production-status-data', [], root);
+    updateProductionSummary(root, statuses);
+
     var production = readJSON('production-over-time-data', [], root);
     if (production.length) {
       lineChart('productionOverTimeChart', production.map(function (item) { return formatDate(item.period); }), [{
@@ -407,7 +438,6 @@
       }], { integer: true });
     }
 
-    var statuses = readJSON('production-status-data', [], root);
     if (statuses.length) {
       doughnutChart(
         'productionStatusChart',
@@ -750,6 +780,10 @@
       card.style.setProperty('min-height', exactHeight, 'important');
       card.style.setProperty('max-height', exactHeight, 'important');
     });
+
+    /* If the cards were resized after charts already existed (for example after
+       a viewport change), synchronize Chart.js with the final card dimensions. */
+    resizeChartsWithin(panel);
   }
 
   var inventorySizeResizeTimer = null;
@@ -810,12 +844,21 @@
         setActiveTab(tabList, targetUrl.pathname);
         updateFilterDestination(targetUrl);
         bindTableSearch(replacement);
+
+        /* Inventory's equal-height cards must be resolved before Chart.js reads
+           the Condition Profile canvas size. Initializing the chart first caused
+           it to retain the pre-resize grid-row height until a full refresh. */
+        matchInventoryCardHeights(replacement);
         initializeReportCharts(replacement);
-        window.requestAnimationFrame(function () {
-          matchInventoryCardHeights(replacement);
-        });
 
         if (typeof window.feather !== 'undefined') window.feather.replace();
+        
+        var newExportBtn = replacement.ownerDocument.getElementById('exportReportBtn') || document.getElementById('exportReportBtn');
+        if (newExportBtn) {
+          newExportBtn.removeEventListener('click', exportReportToPDF);
+          newExportBtn.addEventListener('click', exportReportToPDF);
+        }
+        
         if (settings.updateHistory !== false) {
           window.history.pushState({ reportTab: true }, '', targetUrl.href);
         }
@@ -882,16 +925,119 @@
     });
   }
 
+  function exportReportToPDF() {
+    var reportSection = document.querySelector('.reports-details-page');
+    if (!reportSection) return;
+
+    var originalBtn = document.getElementById('exportReportBtn');
+    if (originalBtn) {
+      var originalText = originalBtn.innerHTML;
+      originalBtn.innerHTML = '<i data-feather="loader"></i> Generating...';
+      originalBtn.disabled = true;
+      if (window.feather) window.feather.replace();
+    }
+
+    var printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Please allow popups to export reports.');
+      if (originalBtn) {
+        originalBtn.innerHTML = '<i data-feather="download"></i> Export PDF';
+        originalBtn.disabled = false;
+        if (window.feather) window.feather.replace();
+      }
+      return;
+    }
+
+    var dateRangeLabel = document.querySelector('.badge.badge-blue') ? document.querySelector('.badge.badge-blue').textContent.trim() : '';
+    var reportTitle = document.querySelector('.report-hero h2') ? document.querySelector('.report-hero h2').textContent.trim() : 'Report';
+
+    var chartsData = [];
+    reportSection.querySelectorAll('canvas').forEach(function(canvas) {
+      try {
+        var imgData = canvas.toDataURL('image/png');
+        var card = canvas.closest('.report-card');
+        var title = card ? card.querySelector('h4') ? card.querySelector('h4').textContent.trim() : '' : '';
+        chartsData.push({ image: imgData, title: title });
+      } catch (e) {
+        console.warn('Could not capture chart:', e);
+      }
+    });
+
+    var tablesData = [];
+    reportSection.querySelectorAll('table.report-table').forEach(function(table) {
+      var card = table.closest('.report-card');
+      var title = card ? card.querySelector('h4') ? card.querySelector('h4').textContent.trim() : '' : '';
+      tablesData.push({ title: title, html: table.outerHTML });
+    });
+
+    var metricsHtml = '';
+    reportSection.querySelectorAll('.report-metric').forEach(function(metric) {
+      var label = metric.querySelector('.report-metric-label') ? metric.querySelector('.report-metric-label').textContent.trim() : '';
+      var value = metric.querySelector('.report-metric-value') ? metric.querySelector('.report-metric-value').textContent.trim() : '';
+      if (label && value) {
+        metricsHtml += '<div class="metric"><strong>' + label + '</strong><span>' + value + '</span></div>';
+      }
+    });
+
+    var docStyles = '\n      <style>\n        * { box-sizing: border-box; margin: 0; padding: 0; }\n        body { font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; color: #1a1a1a; background: #fff; padding: 24px; line-height: 1.5; }\n        h1 { font-size: 22px; margin-bottom: 6px; color: #2d3748; }\n        .date-range { font-size: 13px; color: #718096; margin-bottom: 20px; }\n        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; padding: 16px; background: #f7fafc; border-radius: 8px; }\n        .metric { display: flex; flex-direction: column; }\n        .metric strong { font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; }\n        .metric span { font-size: 18px; font-weight: 600; color: #2d3748; }\n        .section { margin-bottom: 24px; page-break-inside: avoid; }\n        .chart-section { margin-bottom: 24px; page-break-inside: avoid; }\n        .chart-section img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 6px; }\n        .chart-title { font-size: 14px; font-weight: 600; color: #4a5568; margin-bottom: 8px; }\n        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }\n        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }\n        th { background: #f7fafc; font-weight: 600; color: #4a5568; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }\n        tr:last-child td { border-bottom: none; }\n        .table-title { font-size: 14px; font-weight: 600; color: #4a5568; margin-bottom: 8px; }\n        @media print {\n          body { padding: 0; }\n          .section { page-break-inside: avoid; }\n        }\n      </style>\n    ';
+
+    var chartsHtml = '';
+    chartsData.forEach(function(chart) {
+      chartsHtml += '<div class="chart-section">';
+      if (chart.title) {
+        chartsHtml += '<div class="chart-title">' + chart.title + '</div>';
+      }
+      chartsHtml += '<img src="' + chart.image + '" alt="Chart">\n';
+      chartsHtml += '</div>\n';
+    });
+
+    var tablesHtml = '';
+    tablesData.forEach(function(table) {
+      tablesHtml += '<div class="section">';
+      if (table.title) {
+        tablesHtml += '<div class="table-title">' + table.title + '</div>';
+      }
+      tablesHtml += table.html + '\n';
+      tablesHtml += '</div>\n';
+    });
+
+    var htmlContent = '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>' + reportTitle + ' - Export</title>\n' + docStyles + '</head>\n<body>\n  <h1>' + reportTitle + '</h1>\n  <p class="date-range">' + dateRangeLabel + '</p>\n  \n  <div class="metrics">' + metricsHtml + '</div>\n  \n  ' + (chartsHtml || '') + '\n  \n  ' + (tablesHtml || '') + '\n</body>\n</html>';
+
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    printWindow.focus();
+
+    setTimeout(function() {
+      printWindow.print();
+      
+      if (originalBtn) {
+        originalBtn.innerHTML = '<i data-feather="download"></i> Export PDF';
+        originalBtn.disabled = false;
+        if (window.feather) window.feather.replace();
+      }
+    }, 500);
+  }
+
   function init() {
     bindDateRangeForms(document);
     bindTableSearch(document);
     bindReportTabs();
-    document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
     bindInventoryCardSizing();
-    window.requestAnimationFrame(function () {
-      matchInventoryCardHeights(document);
-    });
+
+    var tabList = document.querySelector('[data-report-tabs]');
+    if (tabList) setActiveTab(tabList, window.location.pathname);
+
+    /* Establish responsive card dimensions before charts are created so direct
+       loads and AJAX tab navigation follow the same deterministic lifecycle. */
+    matchInventoryCardHeights(document);
+    document.querySelectorAll('[data-report-kind]').forEach(initializeReportCharts);
+
     if (typeof window.feather !== 'undefined') window.feather.replace();
+
+    var exportBtn = document.getElementById('exportReportBtn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', exportReportToPDF);
+    }
   }
 
   window.ReportsUI = {
@@ -909,6 +1055,7 @@
     doughnutChart: doughnutChart,
     initializeReportCharts: initializeReportCharts,
     matchInventoryCardHeights: matchInventoryCardHeights,
+    resizeChartsWithin: resizeChartsWithin,
     loadReportTab: loadReportTab
   };
 

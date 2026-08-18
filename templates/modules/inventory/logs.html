@@ -643,13 +643,20 @@ textarea.form-control { resize: vertical; }
 
 <div class="inv-wrap">
   <div class="inv-nav">
+    <a href="{% url 'inv_index' %}">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Summary
+    </a>
     <a href="{% url 'inv_items' %}">
       <i data-feather="package" style="width:13px;height:13px;"></i> Items
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
-    </a>    <a href="{% url 'inv_transactions' %}" class="active">
+    </a>
+    <a href="{% url 'inv_transactions' %}" class="active">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
@@ -672,7 +679,7 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-status-tabs">
     <a href="{% url 'inv_transactions' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
-      All ({{ total_tx_count|default:transactions|length }})
+      All ({{ transactions.paginator.count }})
     </a>
     <a href="{% url 'inv_transactions' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
       Usage ({{ usage_count|default:0 }})
@@ -721,7 +728,7 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="logsViewToggle" onclick="toggleLogsView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
-  <div id="logsCardView" class="inv-card-view">{% if transactions %}<div class="inv-list-grid">{% for tx in transactions %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ tx.item.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ tx.item.item_id }}</span> · {{ tx.created_at|date:"Y-m-d H:i" }}</div></div><span class="tb-type {{ tx.transaction_type }}">{{ tx.transaction_type }}</span></div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity Change</div><div class="inv-list-value">{% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Performed By</div><div class="inv-list-value">{{ tx.performed_by.username|default:"—" }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ tx.item.location|default:"Not set" }}</div></div>{% if tx.reference %}<div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Reference</div><div class="inv-list-value">{{ tx.reference }}</div></div>{% endif %}</div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% else %}<div class="inv-empty"><h3>No transactions found</h3><p>Start recording stock movements.</p></div>{% endif %}</div>
+  <div id="logsCardView" class="inv-card-view">{% if transactions %}<div class="inv-list-grid">{% for tx in transactions %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ tx.item.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ tx.item.item_id }}</span> · {{ tx.created_at|date:"Y-m-d H:i" }}</div></div><span class="tb-type {{ tx.transaction_type }}">{{ tx.transaction_type }}</span></div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity Change</div><div class="inv-list-value">{% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Performed By</div><div class="inv-list-value">{{ tx.performed_by.username|default:"—" }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ tx.item.location|default:"Not set" }}</div></div>{% if tx.reference %}<div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Reference</div><div class="inv-list-value">{{ tx.reference }}</div></div>{% endif %}</div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% include "_pagination.html" with page_obj=transactions %}{% else %}<div class="inv-empty"><h3>No transactions found</h3><p>Start recording stock movements.</p></div>{% endif %}</div>
   <div id="logsTableView" class="inv-table-view"><div class="inv-card">
     <div class="inv-card-body">
       {% if transactions %}
@@ -789,8 +796,9 @@ textarea.form-control { resize: vertical; }
         </table>
       </div>
       <div class="inv-footer-count">
-        Showing {{ transactions|length }} most recent records
+        {{ transactions.paginator.count }} record{{ transactions.paginator.count|pluralize }}
       </div>
+      {% include "_pagination.html" with page_obj=transactions %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -972,7 +980,7 @@ function setLocationSelectValue(id, value) {
 // LOCATION HISTORY (built from the transaction log already on this page)
 // ============================================================
 var txLocationLog = [
-  {% for tx in transactions %}
+  {% for tx in location_log %}
   { item_id: {{ tx.item.id }}, location: "{{ tx.location|default:''|escapejs }}", date: "{{ tx.created_at|date:'Y-m-d H:i' }}", type: "{{ tx.transaction_type|escapejs }}" }{% if not forloop.last %},{% endif %}
   {% endfor %}
 ];

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <span class="text-muted" style="font-size:13px">{{ total }} total entr{{ total|pluralize:"y,ies" }}</span>
+    <span class="text-muted" style="font-size:13px">{{ entries.paginator.count }} total entr{{ entries.paginator.count|pluralize:"y,ies" }}</span>
   </div>
   <div class="card-body p0">
     <table class="table">
@@ -28,16 +28,6 @@
       </tbody>
     </table>
   </div>
-  {% if total > limit %}
-  <div class="card-footer" style="padding:12px 20px;display:flex;gap:8px">
-    {% if page > 1 %}
-    <a href="?page={{ page|add:'-1' }}" class="btn btn-ghost btn-sm">&larr; Prev</a>
-    {% endif %}
-    <span class="text-muted" style="font-size:13px;align-self:center">Page {{ page }}</span>
-    {% if has_next_page %}
-    <a href="?page={{ page|add:'1' }}" class="btn btn-ghost btn-sm">Next &rarr;</a>
-    {% endif %}
-  </div>
-  {% endif %}
+  {% include "_pagination.html" with page_obj=entries %}
 </div>
 {% endblock %}

@@ -5,7 +5,7 @@
 {% block page_title %}Reports{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+<link rel="stylesheet" href="{% static 'css/reports.css' %}?v=20260811-reports-responsive-fix">
 
 <div class="reports-shell reports-details-page">
   {% include "modules/reports/_report_header.html" with active_report="production" %}
@@ -39,6 +39,16 @@
       <div class="report-metric-top"><span class="report-metric-label">Workflow updates</span><span class="report-metric-icon"><i data-feather="activity"></i></span></div>
       <div class="report-metric-value">{{ production_activity_count }}</div>
       <div class="report-metric-meta">Timeline entries in selected range</div>
+    </article>
+    <article class="report-metric">
+      <div class="report-metric-top"><span class="report-metric-label">Total production</span><span class="report-metric-icon"><i data-feather="layers"></i></span></div>
+      <div class="report-metric-value" data-production-total-count>{{ production_order_count }}</div>
+      <div class="report-metric-meta">Total production in selected range</div>
+    </article>
+    <article class="report-metric success">
+      <div class="report-metric-top"><span class="report-metric-label">Completed production</span><span class="report-metric-icon"><i data-feather="check-circle"></i></span></div>
+      <div class="report-metric-value" data-production-completed-count>0</div>
+      <div class="report-metric-meta">Completed production in selected range</div>
     </article>
   </div>
 
@@ -100,5 +110,5 @@
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="{% static 'js/reports.js' %}?v=20260810-header-fix"></script>
+<script src="{% static 'js/reports.js' %}?v=20260811-production-summary-cards"></script>
 {% endblock %}

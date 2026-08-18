@@ -2,33 +2,26 @@
 modules/inter_com/views/announcements.py
 Announcement listing and creation (admin only).
 """
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect
 from django.contrib import messages
+from django.urls import reverse
 
 from core.decorators import require_permission
 from core.notifications import notify_users
 from core.models import User
 from modules.inter_com.helpers import send_message
-from modules.inter_com.models import IcMessage
+from modules.inter_com.views.inbox import render_shell
 
 
 @require_permission("inter_com", "view")
 def announcement_list(request):
-    """List all announcements."""
-    announcements = (
-        IcMessage.objects
-        .filter(message_type="announcement", is_deleted=False)
-        .select_related("sender")
-        .order_by("-created_at")
-    )
-    return render(request, "modules/inter_com/announcements.html", {
-        "announcements": announcements,
-    })
+    """Overview tab with the announcements feed expanded."""
+    return render_shell(request, active_tab="overview", open_modal=request.GET.get("new", ""))
 
 
 @require_permission("inter_com", "admin")
 def create_announcement(request):
-    """GET/POST: create a new announcement (admin only)."""
+    """POST: post a new announcement. GET opens the shell's announcement modal."""
     if request.method == "POST":
         content = request.POST.get("content", "").strip()
         if not content:
@@ -57,4 +50,5 @@ def create_announcement(request):
         )
         return redirect("ic_announcement_list")
 
-    return render(request, "modules/inter_com/announcement_create.html")
+    # GET — open the shell on the Overview tab with the announcement modal showing.
+    return redirect(f"{reverse('ic_announcement_list')}?new=announcement")

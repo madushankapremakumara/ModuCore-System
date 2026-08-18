@@ -49,4 +49,5 @@ urlpatterns = [
     path("admin/statuses/<int:sid>/edit/",          admin_views.status_edit,   name="sf_status_edit"),
     path("admin/statuses/<int:sid>/move/",          admin_views.status_move,   name="sf_status_move"),
     path("admin/statuses/<int:sid>/delete/",        admin_views.status_delete, name="sf_status_delete"),
+    path("admin/invoice-settings/",                 admin_views.invoice_settings, name="sf_invoice_settings"),
 ]

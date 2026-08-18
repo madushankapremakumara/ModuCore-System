@@ -109,6 +109,7 @@
       </tbody>
     </table>
   </div>
+  {% include "_pagination.html" with page_obj=banks %}
   {% else %}
   <div class="sf-empty">
     <i data-feather="credit-card" style="width:42px;height:42px;opacity:.15;display:block;margin:0 auto;"></i>

@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from core.decorators import require_permission
 from modules.inventory.location_service import change_item_location
 from modules.inventory.models import InvCategory, InvItem, InvLocation, LocationHistory
+from core.pagination import paginate
 
 
 @require_permission("inventory", "view")
@@ -39,11 +40,15 @@ def index(request):
     for row in history:
         history_by_item.setdefault(row.item_id, []).append(row)
 
+    # Stats and the JS location log below are deliberately built from the full
+    # filtered sets, not the current page — the summary cards count every
+    # matching item, and the history modal looks up items by id client-side.
+    total_items = len(items)
     moved_count = len({row.item_id for row in history})
     last_move = history[0].created_at if history else None
 
     return render(request, "modules/inventory/location_history.html", {
-        "items": items,
+        "items": paginate(request, items),
         "location_history": history,
         "history_by_item": history_by_item,
         "all_items": InvItem.objects.order_by("item_id"),
@@ -55,7 +60,7 @@ def index(request):
         "date_from": date_from,
         "date_to": date_to,
         "moved_count": moved_count,
-        "static_count": max(len(items) - moved_count, 0),
+        "static_count": max(total_items - moved_count, 0),
         "last_move_at": last_move,
     })
 

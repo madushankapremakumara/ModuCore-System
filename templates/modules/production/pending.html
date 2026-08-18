@@ -63,8 +63,8 @@
     </a>
     <a href="{% url 'production:pending' %}" class="active">
       <i data-feather="clock" style="width:13px;height:13px;"></i> Pending
-      {% if orders and orders|length > 0 %}
-      <span class="pd-nav-count">{{ orders|length }}</span>
+      {% if orders.paginator.count %}
+      <span class="pd-nav-count">{{ orders.paginator.count }}</span>
       {% endif %}
     </a>
   </div>
@@ -123,6 +123,7 @@
       </tbody>
     </table>
   </div>
+  {% include "_pagination.html" with page_obj=orders %}
   {% else %}
   <div class="pd-empty">
     <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24"

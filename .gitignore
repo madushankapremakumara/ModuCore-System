@@ -1,55 +1,40 @@
-# Python bytecode and caches
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-*.pyo
-*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
 
-# Virtual environments
+# Virtual Environments
 .venv/
 venv/
-env/
 ENV/
-env.bak/
-venv.bak/
-
-# Django runtime artifacts
-*.log
-*.pot
-*.pyc
-*.sqlite3
-*.db
-*.db-journal
-db/
-media/
-staticfiles/
-static/production_images/*
-static/inter_com_attachments/*
-
-# Environment and local configuration
+env/
 .env
-.env.*
-!.env.example
-local_settings.py
+.env.local
+.env.*.local
 
-# Test, coverage, and tooling caches
-.pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.mypy_cache/
-.ruff_cache/
-.pyre/
-pip-wheel-metadata/
-
-# Build and packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Editor and OS files
+# IDEs and Editors
 .vscode/
 .idea/
 *.swp
@@ -57,9 +42,51 @@ dist/
 *~
 .DS_Store
 Thumbs.db
+*.sublime-workspace
+*.sublime-project
+.project
+.pydevproject
+.settings/
+*.iml
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+db/*
+static/production_images/*
+invoice_logos/*
+
+# Django
+*.log
+*.pot
+*.mo
+local_settings.py
+/staticfiles/
+/media/
+*.log
+
+# Project-specific
+.claude/
+.git/
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
 # Temporary files
 *.tmp
 *.bak
-*.orig
-*.rej
+*.swp
+*~
+.~*
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
