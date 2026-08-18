@@ -1,0 +1,66 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Django runtime artifacts
+*.log
+*.pot
+*.pyc
+*.sqlite3
+*.db
+*.db-journal
+db/*
+media/*
+staticfiles/
+static/production_images/*
+static/inter_com_attachments/*
+invoice_logos/*
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+local_settings.py
+
+# Test, coverage, and tooling caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+pip-wheel-metadata/
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*.rej
