@@ -29,56 +29,6 @@
   --pd-orange:#d97706;
   color:var(--pd-text);
 }
-.inv-page-header {
-  padding: 18px 22px !important;
-  border-radius: 12px !important;
-  margin-bottom: 20px !important;
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 10px !important;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
-}
-.inv-page-header h2 {
-  color: #ffffff !important;
-  font-size: 20px !important;
-  font-weight: 700 !important;
-  margin: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-}
-.inv-page-header h2 i,
-.inv-page-header h2 svg,
-.inv-page-header h2 [data-feather] {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
-}
-.inv-page-header p {
-  color: rgba(255, 255, 255, 0.85) !important;
-  font-size: 13px !important;
-  margin: 3px 0 0 0 !important;
-}
-.inv-page-header .inv-header-acts .btn-pd {
-  color: #ffffff !important;
-}
-.inv-page-header .inv-header-acts .btn-pd-secondary {
-  background: rgba(255, 255, 255, 0.2) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  color: #ffffff !important;
-}
-.inv-page-header .inv-header-acts .btn-pd-secondary:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
-}
-.inv-page-header .inv-header-acts .btn-pd-primary {
-  background: rgba(255, 255, 255, 0.25) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  color: #ffffff !important;
-}
-.inv-page-header .inv-header-acts .btn-pd-primary:hover {
-  background: rgba(255, 255, 255, 0.35) !important;
-}
 .inv-nav {
   display: flex;
   gap: 4px;
@@ -272,22 +222,7 @@
     </a>
   </div>
 
-  <div class="inv-page-header">
-    <div>
-      <h2><i data-feather="box" style="width:18px;height:18px;"></i> Office Inventory</h2>
-      <p><b>Manage and track all assets and supplies</b></p>
-    </div>
-    <div class="inv-header-acts">
-      {% if permissions|has_perm:"inventory.create" %}
-      <a href="{% url 'inv_item_add' %}" class="btn-pd btn-pd-primary">
-        <i data-feather="plus"></i> Add Item
-      </a>
-      {% endif %}
-      <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary">
-        <i data-feather="list"></i> All Items
-      </a>
-    </div>
-  </div>
+  {% module_page_header "Office Inventory" "Manage and track all assets and supplies" "box" "inventory" create_url="inv_item_add" list_url="inv_items" %}
 
   <div class="inv-stats">
     <div class="inv-stat inv-stat-blue">

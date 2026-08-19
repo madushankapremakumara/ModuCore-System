@@ -71,3 +71,27 @@ def div(value, arg):
         return float(value) / float(arg)
     except (ValueError, TypeError):
         return 0
+
+
+@register.inclusion_tag("core/module_page_header.html")
+def module_page_header(title, subtitle, icon, module_slug, create_url=None, list_url=None, create_label="Add", list_label="All Items"):
+    """
+    Renders a standardized page header for any module with:
+    - Title and subtitle
+    - Icon (feather icon name)
+    - Optional "Add" button (requires create_url and permission)
+    - Optional "All Items" list button
+    
+    Usage in template:
+    {% module_page_header "Office Inventory" "Manage and track all assets" "box" "inventory" create_url="inv_item_add" list_url="inv_items" %}
+    """
+    return {
+        "title": title,
+        "subtitle": subtitle,
+        "icon": icon,
+        "module_slug": module_slug,
+        "create_url": create_url,
+        "list_url": list_url,
+        "create_label": create_label,
+        "list_label": list_label,
+    }
