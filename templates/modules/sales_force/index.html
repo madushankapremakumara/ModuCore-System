@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load sf_tags %}
+{% load moducore_tags sf_tags %}
 {% block title %}Sales Force{% endblock %}
 
 {% block content %}
@@ -505,7 +505,7 @@
 {% include "modules/sales_force/_module_nav.html" with active_tab="sales" %}
 
   <!-- Header -->
-  {% sf_page_header "Sales Pipeline" subtitle_text icon="briefcase" create_url="sf_sale_add" create_label="New Sale" extra_actions=sf_extra_actions %}
+  {% module_page_header "Sales Pipeline" subtitle_text "briefcase" "sales_force" create_url="sf_sale_add" create_label="New Sale" extra_actions=sf_extra_actions %}
 
   <!-- Stats -->
   <div class="sf-stats">

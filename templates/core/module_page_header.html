@@ -59,12 +59,15 @@
     <p><b>{{ subtitle }}</b></p>
   </div>
   <div class="inv-header-acts">
-    {% if create_url %}
-      {% if permissions|has_perm:"{{ module_slug }}.create" %}
-      <a href="{% url create_url %}" class="btn-pd btn-pd-primary">
-        <i data-feather="plus"></i> {{ create_label }}
-      </a>
-      {% endif %}
+    {% for action in extra_actions %}
+    <a href="{{ action.url }}" class="btn-pd btn-pd-secondary">
+      {% if action.icon %}<i data-feather="{{ action.icon }}"></i>{% endif %} {{ action.label }}
+    </a>
+    {% endfor %}
+    {% if can_create %}
+    <a href="{% url create_url %}" class="btn-pd btn-pd-primary">
+      <i data-feather="plus"></i> {{ create_label }}
+    </a>
     {% endif %}
     {% if list_url %}
     <a href="{% url list_url %}" class="btn-pd btn-pd-secondary">
