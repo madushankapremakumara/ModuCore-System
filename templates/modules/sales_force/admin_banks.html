@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load sf_tags %}
+{% load moducore_tags %}
 {% block title %}Bank Accounts &mdash; Sales Force{% endblock %}
 {% block content %}
 <div class="sf-wrap">
 
-{% sf_page_header "Bank Accounts" "Accounts shown in the payment dropdown when recording bank transfers" icon="credit-card" extra_actions=sf_extra_actions %}
+{% module_page_header "Bank Accounts" "Accounts shown in the payment dropdown when recording bank transfers" "credit-card" "sales_force" %}
 
 <!-- Bank account list -->
 <div class="sf-card">

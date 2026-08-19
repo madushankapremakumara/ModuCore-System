@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load sf_tags %}
+{% load moducore_tags %}
 {% block title %}Manage Statuses &mdash; Sales Force{% endblock %}
 
 {% block content %}
 <div class="sf-wrap">
 
-{% sf_page_header "Sale Statuses" "Built-in statuses can have their name and colour edited but cannot be deleted" icon="sliders" create_url="sf_status_add" create_label="Add Status" extra_actions=sf_extra_actions %}
+{% module_page_header "Sale Statuses" "Built-in statuses can have their name and colour edited but cannot be deleted" "sliders" "sales_force" create_url="sf_status_add" create_label="Add Status" %}
 
 <!-- Status table -->
 <div class="sf-card">

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load sf_tags %}
+{% load moducore_tags %}
 {% block title %}Leaderboard &mdash; Sales Force{% endblock %}
 
 {% block content %}
@@ -43,11 +43,21 @@
 .bp{background:var(--c-blue);color:#fff;}.bp:hover{background:#1d4ed8;color:#fff;}
 .bs{background:var(--c-surf);color:var(--c-sub);border:1px solid var(--c-border);}.bs:hover{background:#f1f5f9;}
 #chart-error{display:none;text-align:center;padding:32px;color:var(--c-muted);font-size:13px;background:#fff3cd;border-radius:8px;margin-bottom:12px;}
+/* Page header gradient override */
+.inv-page-header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)!important;}
+.inv-page-header h2{color:#ffffff!important;}
+.inv-page-header h2 i,.inv-page-header h2 svg,.inv-page-header h2 [data-feather]{color:#ffffff!important;stroke:#ffffff!important;}
+.inv-page-header p{color:rgba(255,255,255,0.85)!important;}
+.inv-page-header .inv-header-acts .btn-pd{color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-secondary{background:rgba(255,255,255,0.2)!important;border:1px solid rgba(255,255,255,0.3)!important;color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover{background:rgba(255,255,255,0.3)!important;}
+.inv-page-header .inv-header-acts .btn-pd-primary{background:rgba(255,255,255,0.25)!important;border:1px solid rgba(255,255,255,0.4)!important;color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-primary:hover{background:rgba(255,255,255,0.35)!important;}
 </style>
 
 <div class="sf-wrap">
 {% include "modules/sales_force/_module_nav.html" with active_tab="leaderboard" %}
-{% sf_page_header "Sales Leaderboard" "Monthly units sold per executive" icon="trophy" %}
+{% module_page_header "Sales Leaderboard" "Monthly units sold per executive" "trophy" "sales_force" %}
 
 <!-- Chart.js CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
