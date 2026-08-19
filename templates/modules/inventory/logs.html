@@ -639,6 +639,154 @@ textarea.form-control { resize: vertical; }
 .inv-modal-header.item-form-header h3{margin:0!important;text-align:left!important;display:flex!important;align-items:center!important;gap:7px!important}
 .inv-header-item-name{margin-left:auto;max-width:55%;font-size:14px;font-weight:800;color:var(--pd-blue,#2563eb);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.inv-header-item-name{max-width:48%;font-size:12px;white-space:normal}}
+
+
+
+/* ===== Inventory form header: ACTION LEFT / ITEM NAME RIGHT ===== */
+.inv-modal-header.item-form-header{
+  display:flex !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:18px !important;
+  text-align:left !important;
+}
+.inv-modal-header.item-form-header h3{
+  order:1 !important;
+  margin:0 !important;
+  color:#ffffff !important;
+  font-size:16px !important;
+  font-weight:900 !important;
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+.inv-modal-header.item-form-header .inv-header-item-name{
+  order:2 !important;
+  margin:0 0 0 auto !important;
+  max-width:62% !important;
+  color:#ffffff !important;
+  font-size:16px !important;
+  line-height:1.2 !important;
+  font-weight:900 !important;
+  text-align:right !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+@media(max-width:560px){
+  .inv-modal-header.item-form-header h3{font-size:14px !important;}
+  .inv-modal-header.item-form-header .inv-header-item-name{
+    max-width:58% !important;
+    font-size:14px !important;
+  }
+}
+
+
+
+/* ===== LOG CARDS: size/layout only — existing colors preserved ===== */
+.inv-list-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:16px !important;
+}
+.inv-list-card{
+  min-height:218px !important;
+}
+.inv-list-card-head{
+  padding:16px 20px 12px !important;
+}
+.inv-list-card-body{
+  padding:12px 20px !important;
+  gap:10px !important;
+}
+.inv-list-card-actions{
+  padding:10px 20px 16px !important;
+}
+@media(max-width:1500px){
+  .inv-list-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+@media(max-width:1200px){
+  .inv-list-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media(max-width:700px){
+  .inv-list-grid{grid-template-columns:1fr !important;gap:12px !important;}
+}
+
+
+
+/* ===== LOGS card Type: small item-style badge ===== */
+.inv-list-card .item-type,
+.inv-list-card .type-badge,
+.inv-list-card .inv-type,
+.inv-list-card [data-type-badge]{
+  display:inline-flex !important;
+  align-items:center !important;
+  width:auto !important;
+  max-width:max-content !important;
+  padding:3px 8px !important;
+  border-radius:999px !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+  font-weight:800 !important;
+  letter-spacing:.15px !important;
+  text-transform:capitalize !important;
+  border:1px solid currentColor !important;
+}
+
+/* common type colors, kept subtle */
+.inv-list-card .type-fixed,
+.inv-list-card [data-item-type="fixed"]{
+  color:#2563eb !important;
+  background:rgba(37,99,235,.08) !important;
+}
+.inv-list-card .type-portable,
+.inv-list-card [data-item-type="portable"]{
+  color:#7c3aed !important;
+  background:rgba(124,58,237,.08) !important;
+}
+.inv-list-card .type-consumable,
+.inv-list-card [data-item-type="consumable"]{
+  color:#059669 !important;
+  background:rgba(5,150,105,.08) !important;
+}
+
+
+
+
+
+/* ===== LOG CARD TRANSACTION TYPE BADGE ===== */
+.inv-list-card-head{
+  position:relative !important;
+  padding-right:92px !important;
+}
+.transaction-type-badge{
+  position:absolute !important;
+  top:12px !important;
+  right:14px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  width:auto !important;
+  padding:3px 8px !important;
+  border-radius:999px !important;
+  font-size:9px !important;
+  line-height:1.2 !important;
+  font-weight:800 !important;
+  letter-spacing:.15px !important;
+  text-transform:capitalize !important;
+  white-space:nowrap !important;
+  border:1px solid currentColor !important;
+}
+.transaction-type-usage{
+  color:#dc2626 !important;
+  background:rgba(220,38,38,.08) !important;
+}
+.transaction-type-restock{
+  color:#059669 !important;
+  background:rgba(5,150,105,.08) !important;
+}
+.transaction-type-adjustment{
+  color:#d97706 !important;
+  background:rgba(217,119,6,.08) !important;
+}
+
 </style>
 
 <div class="inv-wrap">
@@ -679,7 +827,7 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-status-tabs">
     <a href="{% url 'inv_transactions' %}" class="inv-status-tab inv-status-tab-all {% if not type_filter %}active{% endif %}">
-      All ({{ transactions.paginator.count }})
+      All ({{ total_tx_count|default:transactions|length }})
     </a>
     <a href="{% url 'inv_transactions' %}?type=usage" class="inv-status-tab inv-status-tab-usage {% if type_filter == 'usage' %}active{% endif %}">
       Usage ({{ usage_count|default:0 }})
@@ -728,7 +876,7 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="logsViewToggle" onclick="toggleLogsView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
-  <div id="logsCardView" class="inv-card-view">{% if transactions %}<div class="inv-list-grid">{% for tx in transactions %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ tx.item.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ tx.item.item_id }}</span> · {{ tx.created_at|date:"Y-m-d H:i" }}</div></div><span class="tb-type {{ tx.transaction_type }}">{{ tx.transaction_type }}</span></div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity Change</div><div class="inv-list-value">{% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Performed By</div><div class="inv-list-value">{{ tx.performed_by.username|default:"—" }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ tx.item.location|default:"Not set" }}</div></div>{% if tx.reference %}<div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Reference</div><div class="inv-list-value">{{ tx.reference }}</div></div>{% endif %}</div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% include "_pagination.html" with page_obj=transactions %}{% else %}<div class="inv-empty"><h3>No transactions found</h3><p>Start recording stock movements.</p></div>{% endif %}</div>
+  <div id="logsCardView" class="inv-card-view">{% if transactions %}<div class="inv-list-grid">{% for tx in transactions %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ tx.item.name }}<span class="transaction-type-badge transaction-type-{{ tx.transaction_type|lower }}">{{ tx.transaction_type }}</span></div><div class="inv-list-card-meta"><span class="inv-item-id">{{ tx.item.item_id }}</span> · {{ tx.created_at|date:"Y-m-d H:i" }}</div></div><span class="tb-type {{ tx.transaction_type }}">{{ tx.transaction_type }}</span></div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity Change</div><div class="inv-list-value">{% if tx.quantity_change > 0 %}+{% endif %}{{ tx.quantity_change }} {{ tx.item.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Performed By</div><div class="inv-list-value">{{ tx.performed_by.username|default:"—" }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ tx.item.location|default:"Not set" }}</div></div>{% if tx.reference %}<div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Reference</div><div class="inv-list-value">{{ tx.reference }}</div></div>{% endif %}</div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' tx.item.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openUpdateModal({{ tx.item.id }}, '{{ tx.item.name|escapejs }}', {{ tx.item.quantity }}, '{{ tx.item.condition }}', '{{ tx.item.status }}', '{{ tx.item.purchase_price|default:'' }}', '{{ tx.item.location|escapejs }}', '{{ tx.item.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% else %}<div class="inv-empty"><h3>No transactions found</h3><p>Start recording stock movements.</p></div>{% endif %}</div>
   <div id="logsTableView" class="inv-table-view"><div class="inv-card">
     <div class="inv-card-body">
       {% if transactions %}
@@ -796,9 +944,8 @@ textarea.form-control { resize: vertical; }
         </table>
       </div>
       <div class="inv-footer-count">
-        {{ transactions.paginator.count }} record{{ transactions.paginator.count|pluralize }}
+        Showing {{ transactions|length }} most recent records
       </div>
-      {% include "_pagination.html" with page_obj=transactions %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -876,7 +1023,7 @@ textarea.form-control { resize: vertical; }
   <div class="inv-modal">
     <div class="inv-modal-header item-form-header">
       <h3><i data-feather="refresh-cw" style="width:18px;height:18px"></i> Update Item</h3>
-      <div id="updateHeaderItemName" class="inv-header-item-name">Item Name</div>
+      <div id="updateHeaderItemName" class="inv-header-item-name"></div>
     </div>
     <div class="inv-modal-body">
       <form method="POST" id="updateForm" action="">
@@ -886,7 +1033,7 @@ textarea.form-control { resize: vertical; }
         <!-- Item Name (label, not editable) + Location (small, editable, shown under name) -->
         <div class="form-group" style="margin-bottom:18px">
           <input type="hidden" name="name" id="updateName">
-          <div id="updateNameLabel" style="font-size:15px;font-weight:700;color:var(--pd-text,#0f172a)"></div>
+          <label class="form-label" for="updateLocation">Location</label>
           <select name="location" id="updateLocation" class="form-control">
             <option value="">Select location / room</option>
             {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
@@ -980,7 +1127,7 @@ function setLocationSelectValue(id, value) {
 // LOCATION HISTORY (built from the transaction log already on this page)
 // ============================================================
 var txLocationLog = [
-  {% for tx in location_log %}
+  {% for tx in transactions %}
   { item_id: {{ tx.item.id }}, location: "{{ tx.location|default:''|escapejs }}", date: "{{ tx.created_at|date:'Y-m-d H:i' }}", type: "{{ tx.transaction_type|escapejs }}" }{% if not forloop.last %},{% endif %}
   {% endfor %}
 ];
@@ -1034,6 +1181,12 @@ if (typeof feather !== 'undefined') {
 var updateCurrentQty = 0;
 
 function openUpdateModal(id, name, currentQty, condition, status, purchasePrice, location, itemType) {
+  const updateHeaderItemName = document.getElementById('updateHeaderItemName');
+  if (updateHeaderItemName) {
+    const nameInput = document.getElementById('updateName');
+    if (nameInput) updateHeaderItemName.textContent = nameInput.value || '';
+  }
+
   updateCurrentQty = currentQty || 0;
   
   document.getElementById('updateModal').style.display = 'flex';

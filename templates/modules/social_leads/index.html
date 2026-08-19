@@ -27,10 +27,10 @@
 
 {# ── Follow-up Alert Banner ─────────────────────────────────────────────── #}
 {% if follow_ups %}
-<div class="alert alert-warning" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-  <i data-feather="bell" style="flex-shrink:0;color:#d97706"></i>
+<div class="alert" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;background:#ffffff;">
+  <i data-feather="bell" style="flex-shrink:0;color:#ed0924"></i>
   <div>
-    <strong>{{ follow_ups|length }} lead(s) due for follow-up today or overdue.</strong>
+    <strong style="color:#d9572b;">{{ follow_ups|length }} lead(s) due for follow-up today or overdue.</strong>
     {% for f in follow_ups|slice:":3" %}
       <a href="{% url 'sl_detail' f.id %}" style="margin-left:8px;">
         #{{ f.id }} {{ f.mobile }}

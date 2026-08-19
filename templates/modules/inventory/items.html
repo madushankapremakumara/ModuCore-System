@@ -637,6 +637,80 @@ textarea.form-control { resize: vertical; }
 .inv-modal-header.item-form-header h3{margin:0!important;text-align:left!important;display:flex!important;align-items:center!important;gap:7px!important}
 .inv-header-item-name{margin-left:auto;max-width:55%;font-size:14px;font-weight:800;color:var(--pd-blue,#2563eb);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.inv-modal-header.item-form-header{align-items:flex-start!important}.inv-header-item-name{max-width:48%;font-size:12px;white-space:normal}}
+
+
+
+/* ===== Inventory form header: ACTION LEFT / ITEM NAME RIGHT ===== */
+.inv-modal-header.item-form-header{
+  display:flex !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:18px !important;
+  text-align:left !important;
+}
+.inv-modal-header.item-form-header h3{
+  order:1 !important;
+  margin:0 !important;
+  color:#ffffff !important;
+  font-size:16px !important;
+  font-weight:900 !important;
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+.inv-modal-header.item-form-header .inv-header-item-name{
+  order:2 !important;
+  margin:0 0 0 auto !important;
+  max-width:62% !important;
+  color:#ffffff !important;
+  font-size:16px !important;
+  line-height:1.2 !important;
+  font-weight:900 !important;
+  text-align:right !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+@media(max-width:560px){
+  .inv-modal-header.item-form-header h3{font-size:14px !important;}
+  .inv-modal-header.item-form-header .inv-header-item-name{
+    max-width:58% !important;
+    font-size:14px !important;
+  }
+}
+
+
+
+/* ===== ITEMS CARDS: Sales Force matched size/layout only ===== */
+.inv-list-grid{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:16px !important;
+  align-items:start !important;
+}
+.inv-list-card{
+  min-height:218px !important;
+  height:auto !important;
+}
+.inv-list-card-head{
+  padding:16px 20px 12px !important;
+}
+.inv-list-card-body{
+  padding:12px 20px !important;
+  gap:10px !important;
+}
+.inv-list-card-actions{
+  padding:10px 20px 16px !important;
+}
+@media(max-width:1500px){
+  .inv-list-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+@media(max-width:1200px){
+  .inv-list-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media(max-width:700px){
+  .inv-list-grid{grid-template-columns:1fr !important;gap:12px !important;}
+}
+
 </style>
 
 <div class="inv-wrap">
@@ -685,7 +759,7 @@ textarea.form-control { resize: vertical; }
 
   <div class="inv-status-tabs">
     <a href="{% url 'inv_items' %}" class="inv-status-tab inv-status-tab-all {% if not cat_filter and not stat_filter %}active{% endif %}">
-      All ({{ items.paginator.count }})
+      All ({{ items|length }})
     </a>
     <a href="{% url 'inv_items' %}?status=available" class="inv-status-tab inv-status-tab-available {% if stat_filter == 'available' %}active{% endif %}">
       Available ({{ available_count|default:0 }})
@@ -732,7 +806,7 @@ textarea.form-control { resize: vertical; }
   </div>
 
   <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="itemsViewToggle" onclick="toggleItemsView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
-  <div id="itemsCardView" class="inv-card-view">{% if items %}<div class="inv-list-grid">{% for it in items %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ it.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ it.item_id }}</span> · {{ it.category.name }}</div></div>{% if it.item_type == 'fixed' %}<span class="inv-badge inv-badge-fixed">Fixed</span>{% elif it.item_type == 'portable' %}<span class="inv-badge inv-badge-portable">Portable</span>{% else %}<span class="inv-badge inv-badge-consumable">Consumable</span>{% endif %}</div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity</div><div class="inv-list-value">{{ it.quantity }} {{ it.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Status</div><div class="inv-list-value">{{ it.get_status_display|default:it.status }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ it.location|default:"Not set" }}</div></div></div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}', '{{ it.status }}')" class="btn-pd btn-pd-warning btn-pd-sm"><i data-feather="edit-2"></i> Edit</button><button type="button" onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_price|default:'' }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% include "_pagination.html" with page_obj=items %}{% else %}<div class="inv-empty"><h3>No items found</h3><p>Try clearing your filters or add an item.</p></div>{% endif %}</div>
+  <div id="itemsCardView" class="inv-card-view">{% if items %}<div class="inv-list-grid">{% for it in items %}<article class="inv-list-card"><div class="inv-list-card-head"><div><div class="inv-list-card-title">{{ it.name }}</div><div class="inv-list-card-meta"><span class="inv-item-id">{{ it.item_id }}</span> · {{ it.category.name }}</div></div>{% if it.item_type == 'fixed' %}<span class="inv-badge inv-badge-fixed">Fixed</span>{% elif it.item_type == 'portable' %}<span class="inv-badge inv-badge-portable">Portable</span>{% else %}<span class="inv-badge inv-badge-consumable">Consumable</span>{% endif %}</div><div class="inv-list-card-body"><div class="inv-list-field"><div class="inv-list-label">Quantity</div><div class="inv-list-value">{{ it.quantity }} {{ it.unit }}</div></div><div class="inv-list-field"><div class="inv-list-label">Status</div><div class="inv-list-value">{{ it.get_status_display|default:it.status }}</div></div><div class="inv-list-field" style="grid-column:1/-1"><div class="inv-list-label">Current Location</div><div class="inv-list-value">{{ it.location|default:"Not set" }}</div></div></div><div class="inv-list-card-actions"><a href="{% url 'inv_item_detail' it.id %}" class="btn-pd btn-pd-secondary btn-pd-sm"><i data-feather="eye"></i> View</a><button type="button" onclick="openEditModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}', '{{ it.location|escapejs }}', '{{ it.item_type }}', '{{ it.status }}')" class="btn-pd btn-pd-warning btn-pd-sm"><i data-feather="edit-2"></i> Edit</button><button type="button" onclick="openUpdateModal({{ it.id }}, '{{ it.name|escapejs }}', {{ it.quantity }}, '{{ it.condition }}', '{{ it.status }}', '{{ it.purchase_price|default:'' }}', '{{ it.location|escapejs }}', '{{ it.item_type }}')" class="btn-pd btn-pd-success btn-pd-sm"><i data-feather="refresh-cw"></i> Update</button></div></article>{% endfor %}</div>{% else %}<div class="inv-empty"><h3>No items found</h3><p>Try clearing your filters or add an item.</p></div>{% endif %}</div>
   <div id="itemsTableView" class="inv-table-view"><div class="inv-card">
     <div class="inv-card-body">
       {% if items %}
@@ -803,9 +877,8 @@ textarea.form-control { resize: vertical; }
         </table>
       </div>
       <div class="inv-footer-count">
-        {{ items.paginator.count }} item{{ items.paginator.count|pluralize }}
+        {{ items|length }} item{{ items|length|pluralize }}
       </div>
-      {% include "_pagination.html" with page_obj=items %}
       {% else %}
       <div class="inv-empty">
         <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -933,7 +1006,7 @@ textarea.form-control { resize: vertical; }
         <!-- Item Name (label, not editable) + Location (small, editable, shown under name) -->
         <div class="form-group" style="margin-bottom:18px">
           <input type="hidden" name="name" id="updateName">
-          <div id="updateNameLabel" style="font-size:15px;font-weight:700;color:var(--pd-text,#0f172a)"></div>
+          <label class="form-label" for="updateLocation">Location</label>
           <select name="location" id="updateLocation" class="form-control">
             <option value="">Select location / room</option>
             {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}

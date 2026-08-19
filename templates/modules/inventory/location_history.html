@@ -427,6 +427,43 @@
 .inv-view-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:6px 0 12px;padding:0 2px}.inv-view-switch{display:inline-flex;align-items:center}.inv-view-switch button{height:28px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--pd-blue);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}.inv-view-switch button.active{background:#fff;color:var(--pd-blue)}.inv-view-switch button:hover,.inv-view-switch button:focus{transform:none;filter:none;outline:none}.inv-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.inv-list-card{background:#fff;border:1px solid var(--pd-border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);display:flex;flex-direction:column}.inv-list-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--pd-border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.inv-list-card-title{font-size:13.5px;font-weight:800;color:var(--pd-text);line-height:1.35}.inv-list-card-meta{font-size:10px;color:var(--pd-muted);margin-top:3px}.inv-list-card-body{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pd-surf)}.inv-list-field{min-width:0}.inv-list-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;color:var(--pd-muted);margin-bottom:3px}.inv-list-value{font-size:12px;font-weight:700;color:var(--pd-text);word-break:break-word}.inv-list-card-actions{padding:10px 12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;border-top:1px solid var(--pd-border);margin-top:auto}.inv-table-view{display:none}.inv-card-view{display:block}.inv-table-view.active{display:block}.inv-card-view.hidden{display:none}
 .btn-pd-primary,.btn-pd-primary:hover,.btn-pd-primary:focus{background:#2563eb!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-success,.btn-pd-success:hover,.btn-pd-success:focus{background:#16a34a!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-warning,.btn-pd-warning:hover,.btn-pd-warning:focus{background:#d97706!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-danger,.btn-pd-danger:hover,.btn-pd-danger:focus{background:#dc2626!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-secondary,.btn-pd-secondary:hover,.btn-pd-secondary:focus{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important;transform:none!important;filter:none!important}.inv-modal{max-width:680px!important}.inv-modal-header{display:flex!important;justify-content:flex-end!important;text-align:right!important}.inv-modal-header h3{margin-left:auto!important;font-weight:800!important;font-size:15px!important}
 @media(max-width:640px){.inv-view-toolbar{justify-content:flex-end}.inv-view-switch{width:auto;display:inline-flex}.inv-view-switch button{width:auto}.inv-list-grid{grid-template-columns:1fr}.inv-list-card-body{grid-template-columns:1fr 1fr}}
+
+
+
+/* ===== LOCATION HISTORY CARDS: size/layout only — original colors preserved ===== */
+.loc-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:16px !important;
+}
+.loc-card{
+  min-height:218px !important;
+}
+.loc-card-head{
+  padding:16px 20px 12px !important;
+}
+.loc-current{
+  padding:12px 20px !important;
+}
+.loc-toggle-btn{
+  padding:10px 20px !important;
+}
+.loc-timeline-wrap{
+  padding-left:20px !important;
+  padding-right:20px !important;
+}
+.loc-card-foot{
+  padding:10px 20px 16px !important;
+}
+@media(max-width:1500px){
+  .loc-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+@media(max-width:1200px){
+  .loc-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media(max-width:700px){
+  .loc-grid{grid-template-columns:1fr !important;gap:12px !important;}
+}
+
 </style>
 
 <div class="inv-wrap">
@@ -461,7 +498,7 @@
   <div class="inv-stat-strip">
     <div class="inv-stat-box total">
       <div class="stat-icon"><i data-feather="box"></i></div>
-      <div><div class="stat-num">{{ items.paginator.count }}</div><div class="stat-label">Items Tracked</div></div>
+      <div><div class="stat-num">{{ items|length }}</div><div class="stat-label">Items Tracked</div></div>
     </div>
     <div class="inv-stat-box moved">
       <div class="stat-icon"><i data-feather="shuffle"></i></div>
@@ -618,8 +655,6 @@
       </div>
     </div>
   </div>
-
-  {% include "_pagination.html" with page_obj=items %}
   {% else %}
   <div class="inv-empty">
     <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
