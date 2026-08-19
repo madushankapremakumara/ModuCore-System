@@ -2,57 +2,9 @@
 {% load sf_tags %}
 {% block title %}Bank Accounts &mdash; Sales Force{% endblock %}
 {% block content %}
-<style>
-.sf-wrap{--c-card:#fff;--c-surf:#f8fafc;--c-text:#0f172a;--c-sub:#475569;--c-muted:#94a3b8;--c-border:#e2e8f0;--c-input:#fff;--c-blue:#2563eb;--c-green:#16a34a;--c-red:#dc2626;}
-.sf-wrap{color:var(--c-text);}
-.sf-card{background:var(--c-card);border:1px solid var(--c-border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:18px;}
-.sf-card-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--c-border);flex-wrap:wrap;gap:10px;}
-.sf-card-hd h3{margin:0;font-size:14px;font-weight:700;color:var(--c-text);}
-.sf-table{width:100%;border-collapse:collapse;}
-.sf-table th{text-align:left;padding:10px 16px;font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;color:var(--c-muted);border-bottom:1px solid var(--c-border);}
-.sf-table td{padding:12px 16px;border-bottom:1px solid var(--c-border);font-size:13px;color:var(--c-text);vertical-align:middle;}
-.sf-table tr:last-child td{border-bottom:none;}
-.sf-table tbody tr:hover td{background:var(--c-surf);}
-.sf-add-form{padding:20px 24px;}
-.sf-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
-.sf-g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0 12px;}
-@media(max-width:700px){.sf-g2,.sf-g4{grid-template-columns:1fr;}}
-.sf-field{margin-bottom:14px;}
-.sf-field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-sub);margin-bottom:5px;}
-.sf-field input{width:100%;padding:9px 12px;background:var(--c-input);color:var(--c-text);border:1px solid var(--c-border);border-radius:7px;font-size:14px;box-sizing:border-box;}
-.sf-field input:focus{outline:none;border-color:var(--c-blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
-.sf-field input::placeholder{color:var(--c-muted);}
-.req{color:#ef4444;margin-left:2px;}
-.btn-sf{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:600;text-decoration:none;transition:.14s;white-space:nowrap;}
-.bp{background:var(--c-blue);color:#fff;}.bp:hover{background:#1d4ed8;color:#fff;}
-.bs{background:var(--c-surf);color:var(--c-sub);border:1px solid var(--c-border);}.bs:hover{background:#f1f5f9;}
-.btn-sm{padding:5px 10px;font-size:12px;}
-.badge-active{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#dcfce7;color:#16a34a;}
-.badge-inactive{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#f1f5f9;color:#94a3b8;}
-.sf-empty{text-align:center;padding:44px;color:var(--c-muted);}
-.sf-empty h3{margin:12px 0 4px;font-size:15px;font-weight:700;color:var(--c-text);}
-.sf-bc{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--c-muted);margin-bottom:16px;}
-.sf-bc a{text-decoration:none;color:inherit;}.sf-bc a:hover{color:var(--c-blue);}
-</style>
-
 <div class="sf-wrap">
-<div class="sf-bc">
-  <a href="{% url 'sf_index'  %}">Sales Force</a>
-  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
-  <a href="{% url 'sf_admin_statuses'  %}">Admin</a>
-  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
-  <span>Bank Accounts</span>
-</div>
 
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-  <div>
-    <h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Bank Accounts</h2>
-    <p style="margin:0;font-size:13px;color:var(--c-muted);">Accounts shown in the payment dropdown when recording bank transfers</p>
-  </div>
-  <a href="{% url 'sf_admin_statuses'  %}" class="btn-sf bs btn-sm">
-    <i data-feather="sliders" style="width:12px;height:12px;"></i> Manage Statuses
-  </a>
-</div>
+{% sf_page_header "Bank Accounts" "Accounts shown in the payment dropdown when recording bank transfers" icon="credit-card" extra_actions=sf_extra_actions %}
 
 <!-- Bank account list -->
 <div class="sf-card">

@@ -87,6 +87,7 @@ def leaderboard(request):
         "available_users": available_users,
         "currency":      CURRENCY,
         "is_manager":    is_lb_admin(user),
+        "subtitle_text": "Monthly units sold per executive",
     })
 
 

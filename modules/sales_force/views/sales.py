@@ -107,6 +107,7 @@ def finished_sales(request):
         "is_manager": is_manager(user),
         "currency":   CURRENCY,
         "unread":     sf_unread(user.id),
+        "subtitle_text": "Completed orders",
     })
 
 

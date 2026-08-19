@@ -21,6 +21,9 @@ def admin_banks(request):
     return render(request, "modules/sales_force/admin_banks.html", {
         "banks":  paginate(request, banks),
         "unread": sf_unread(request.user.id),
+        "sf_extra_actions": [
+            {"url": "/m/sales_force/admin/statuses/", "label": "Manage Statuses", "icon": "sliders"},
+        ],
     })
 
 
@@ -99,7 +102,12 @@ def bank_delete(request, bid):
 @require_permission("sales_force", "admin")
 def admin_statuses(request):
     statuses = SfStatus.objects.order_by("order_index")
-    return render(request, "modules/sales_force/admin_statuses.html", {"statuses": paginate(request, statuses)})
+    return render(request, "modules/sales_force/admin_statuses.html", {
+        "statuses": paginate(request, statuses),
+        "sf_extra_actions": [
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Accounts", "icon": "credit-card"},
+        ],
+    })
 
 
 @require_permission("sales_force", "admin")
