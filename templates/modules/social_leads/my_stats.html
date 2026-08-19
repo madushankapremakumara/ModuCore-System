@@ -1,15 +1,9 @@
 {% extends "base.html" %}
-{% load sl_tags %}
+{% load moducore_tags sl_tags %}
 {% block title %}My Stats{% endblock %}
-{% block page_title %}My Performance{% endblock %}
-
-{% block topbar_actions %}
-<a href="{% url 'sl_index' %}" class="btn btn-ghost">
-  <i data-feather="arrow-left"></i> Back to Leads
-</a>
-{% endblock %}
 
 {% block content %}
+{% module_page_header "My Performance" "Track your personal sales metrics and conversion rates" "trending-up" "social_leads" list_url="sl_index" list_label="Back to Leads" %}
 
 {# ── KPI Cards ─────────────────────────────────────────────────────────────── #}
 {# kpi_cards is built in the view as a list of (label, value, color, icon) tuples #}

@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load moducore_tags %}
 {% block title %}Dashboard{% endblock %}
-{% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
+{% module_page_header "Dashboard" "System overview and quick access" "grid" "dashboard" %}
+
 <div class="dashboard-grid">
 
   <div class="card welcome-card span-full">
