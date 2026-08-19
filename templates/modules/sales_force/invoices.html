@@ -36,12 +36,7 @@
 
 <div class="sf-wrap">
 {% include "modules/sales_force/_module_nav.html" with active_tab="invoices" %}
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-  <div>
-    <h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Invoices</h2>
-    <p style="margin:0;font-size:13px;color:var(--c-muted);">{% if is_manager %}All invoice requests{% else %}Your invoice requests{% endif %}</p>
-  </div>
-</div>
+{% sf_page_header "Invoices" subtitle_text icon="file-text" %}
 
 <div class="sf-card">
   <div class="sf-card-hd" style="flex-direction:column;align-items:stretch;gap:12px;">

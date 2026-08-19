@@ -47,10 +47,7 @@
 
 <div class="sf-wrap">
 {% include "modules/sales_force/_module_nav.html" with active_tab="leaderboard" %}
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-  <div><h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Sales Leaderboard</h2>
-  <p style="margin:0;font-size:13px;color:var(--c-muted);">Monthly units sold per executive</p></div>
-</div>
+{% sf_page_header "Sales Leaderboard" "Monthly units sold per executive" icon="trophy" %}
 
 <!-- Chart.js CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>

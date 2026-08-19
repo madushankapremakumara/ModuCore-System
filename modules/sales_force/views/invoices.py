@@ -64,6 +64,7 @@ def invoices(request):
         "to_date":    to_date,
         "status_f":   status_f,
         "unread":     sf_unread(user.id),
+        "subtitle_text": "All invoice requests" if is_manager(user) else "Your invoice requests",
     })
 
 

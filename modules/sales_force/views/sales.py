@@ -67,6 +67,13 @@ def index(request):
         "currency":      CURRENCY,
         "stats":         stats,
         "unread":        sf_unread(user.id),
+        "subtitle_text": "All agents' sales" if is_manager(user) else "Your sales",
+        "sf_extra_actions": [
+            {"url": "/sales-force/admin/statuses/", "label": "Statuses", "icon": "sliders"},
+            {"url": "/sales-force/customers/", "label": "Customers", "icon": "users"},
+        ] if is_manager(user) else [
+            {"url": "/sales-force/customers/", "label": "Customers", "icon": "users"},
+        ],
     })
 
 

@@ -505,25 +505,7 @@
 {% include "modules/sales_force/_module_nav.html" with active_tab="sales" %}
 
   <!-- Header -->
-  <div class="sf-page-header">
-    <div>
-      <h2 style="color:var(--sf-card);">Sales Pipeline</h2>
-      <p>{% if is_manager %}All agents' sales{% else %}Your sales{% endif %}</p>
-    </div>
-    <div class="sf-header-acts">
-      {% if is_manager %}
-      <a href="{% url 'sf_admin_statuses'  %}" class="btn-sf bs btn-xs">
-        <i data-feather="sliders" style="width:12px;height:12px;"></i> Statuses
-      </a>
-      {% endif %}
-      <a href="{% url 'sf_customers'  %}" class="btn-sf bs btn-xs">
-        <i data-feather="users" style="width:12px;height:12px;"></i> Customers
-      </a>
-      <a href="{% url 'sf_sale_add'  %}" class="btn-sf bp">
-        <i data-feather="plus" style="width:13px;height:13px;"></i> New Sale
-      </a>
-    </div>
-  </div>
+  {% sf_page_header "Sales Pipeline" subtitle_text icon="briefcase" create_url="sf_sale_add" create_label="New Sale" extra_actions=sf_extra_actions %}
 
   <!-- Stats -->
   <div class="sf-stats">
