@@ -1,130 +1,101 @@
-# Python bytecode and caches
+```gitignore
+# Python cache files
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
+*.pyc
 *.pyo
 *.pyd
-*.egg
-.Python
 
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-.env_venv/
-
-# Django runtime artifacts
-*.log
+# Django specific
+*.mo
 *.pot
-*.pyc
-*.sqlite3
-*.db
-*.db-journal
-db/*
-!db/.gitkeep
-media/*
-!media/.gitkeep
-staticfiles/
-static/production_images/*
-static/inter_com_attachments/*
-static/admin/
-static/rest_framework/
-invoice_logos/*
-!invoice_logos/.gitkeep
-
-# Environment and local configuration
-.env
-.env.*
-!.env.example
+*.log
 local_settings.py
-settings_local.py
+db.sqlite3
+db.sqlite3-journal
 
-# Test, coverage, and tooling caches
-.pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.mypy_cache/
-.ruff_cache/
-.pyre/
-pip-wheel-metadata/
-.tox/
-.nox/
-*.cover
-.hypothesis/
+# Environment variables
+.env
+.env.local
+*.env
+*.env.*
 
-# Build and packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-*.whl
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Editor and IDE files
+# IDE and editor files
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-.vscode-oss/
-.project
-.pydevproject
-.settings/
-*.sublime-workspace
-*.sublime-project
-.spyproject
-.ropeproject
-.venv_*
+
+# OS generated files
 .DS_Store
 Thumbs.db
-
-# Temporary and backup files
-*.tmp
-*.bak
-*.orig
-*.rej
-*.swp~
-*~
-.~*
-
-# OS-specific files
-.DS_Store
 .DS_Store?
-._*
-.Spotlight-V100
-.Trashes
 ehthumbs.db
+Icon?
 Thumbs.db
-Desktop.ini
+*:*
+.DS_Store
+._*
 
-# Node.js (if used for frontend)
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Build outputs
+dist/
+build/
+target/
+*.out
+*.exe
+*.dll
+*.so
+*.a
+*.o
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Dependencies
 node_modules/
-npm-debug.log
-yarn-error.log
-package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pip_cache/
+.wheelhouse/
 
-# Celery beat schedule
-celerybeat-schedule
+# Testing
+.pytest_cache/
+.mypy_cache/
+.hypothesis/
 
-# Documentation builds
-docs/_build/
-docs/.doctrees/
+# Logs
+*.log
+*log
+*.log.*
+*log.*
 
-# IPython/Jupyter
-.ipynb_checkpoints
-*.ipynb
-
-# Misc
-.cache/
-.dmypy.json
-dmypy.json
-*.pid
-*.seed
-*.sage.py
-instance/
+# Compressed files
+*.zip
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.gz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.tgz
+*.tar
+*.deb
+*.rpm
+```

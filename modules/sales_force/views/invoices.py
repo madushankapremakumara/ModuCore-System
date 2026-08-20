@@ -114,6 +114,10 @@ def invoice_view(request, inv_id):
     sale    = get_sale_unrestricted(inv.sale_id)
     charges = SfAdditionalCharge.objects.filter(sale_id=inv.sale_id).order_by("id")
     payments= SfPayment.objects.filter(sale_id=inv.sale_id).order_by("payment_date")
+    
+    # Get invoice settings for company details
+    from modules.sales_force.models import SfInvoiceSettings
+    invoice_settings = SfInvoiceSettings.get_settings()
 
     subtotal = (sale.unit_price or 0) * (sale.quantity or 1) if sale else 0
     charges_total = sum(c.amount() for c in charges)
@@ -133,6 +137,7 @@ def invoice_view(request, inv_id):
         "subtotal": subtotal,
         "charges_total": charges_total,
         "discount_amount": discount_amount,
+        "invoice_settings": invoice_settings,
     })
 
 
