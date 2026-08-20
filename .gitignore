@@ -83,6 +83,8 @@ pip-delete-this-directory.txt
 .venv_*
 .DS_Store
 Thumbs.db
+.claude
+.ssh
 
 # Temporary and backup files
 *.tmp
