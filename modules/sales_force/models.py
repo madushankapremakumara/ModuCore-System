@@ -225,3 +225,31 @@ class SfLeaderboardMember(models.Model):
         related_name="sf_added_to_leaderboard"
     )
     added_at = models.DateTimeField(auto_now_add=True)
+
+
+class SfInvoiceSettings(models.Model):
+    """
+    Single-row settings table for invoice template company details.
+    Only one row should exist - use get_or_create() to access.
+    """
+    company_name   = models.CharField(max_length=200, blank=True, default="")
+    address        = models.TextField(blank=True, default="")
+    contact_number = models.CharField(max_length=50, blank=True, default="")
+    email          = models.EmailField(blank=True, default="")
+    whatsapp_number= models.CharField(max_length=50, blank=True, default="")
+    website_url    = models.URLField(blank=True, default="")
+    logo           = models.ImageField(upload_to="invoice_logos/", blank=True, null=True)
+    updated_at     = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Invoice Settings"
+        verbose_name_plural = "Invoice Settings"
+
+    def __str__(self):
+        return f"Invoice Settings ({self.company_name or 'No company name'})"
+
+    @classmethod
+    def get_settings(cls):
+        """Get or create the single settings row."""
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj

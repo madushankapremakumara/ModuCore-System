@@ -33,6 +33,9 @@ urlpatterns = [
     path("invoices/<int:inv_id>/approve/",          invoices.invoice_approve,  name="sf_invoice_approve"),
     path("invoices/<int:inv_id>/reject/",           invoices.invoice_reject,   name="sf_invoice_reject"),
     path("invoices/<int:inv_id>/delete/",           invoices.invoice_delete,   name="sf_invoice_delete"),
+    
+    # ── Invoice Settings ──────────────────────────────────────────────────────
+    path("invoice-settings/",                       admin_views.invoice_settings, name="sf_invoice_settings"),
 
     # ── Leaderboard ───────────────────────────────────────────────────────────
     path("leaderboard/",                            leaderboard.leaderboard,          name="sf_leaderboard"),
