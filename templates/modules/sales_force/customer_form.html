@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load sf_tags %}
+{% block title %}{% if action == 'edit' %}Edit Customer{% else %}Add Customer{% endif %} &mdash; Sales Force{% endblock %}
+
+{% block content %}
+<style>
+.sf-wrap {
+  --c-card:   var(--card-bg, #1e2532);
+  --c-surf:   var(--surface-alt, rgba(255,255,255,.04));
+  --c-text:   var(--text-primary, #e2e8f0);
+  --c-muted:  var(--text-muted, #94a3b8);
+  --c-border: var(--border-color, rgba(255,255,255,.1));
+  --c-input:  var(--input-bg, rgba(255,255,255,.07));
+  --c-hover:  var(--hover-bg, rgba(255,255,255,.05));
+  --c-blue:   #3b82f6; --c-green: #22c55e;
+}
+.sf-wrap { color: var(--c-text); }
+
+.sf-form-card {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  max-width: 660px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.18);
+}
+.sf-form-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex; align-items: center; gap: 10px;
+}
+.sf-form-header h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--c-text); }
+.sf-form-body  { padding: 24px; }
+.sf-form-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--c-border);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+
+.sf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media(max-width:560px){ .sf-grid-2 { grid-template-columns: 1fr; } }
+
+.sf-field { margin-bottom: 18px; }
+.sf-field label {
+  display: block; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px;
+  color: var(--c-muted); margin-bottom: 6px;
+}
+.sf-field input,
+.sf-field textarea {
+  width: 100%; padding: 10px 13px;
+  background: var(--c-input); color: var(--c-text);
+  border: 1px solid var(--c-border); border-radius: 7px;
+  font-size: 14px; box-sizing: border-box; transition: .15s;
+}
+.sf-field input::placeholder,
+.sf-field textarea::placeholder { color: var(--c-muted); opacity: .7; }
+.sf-field input:focus,
+.sf-field textarea:focus {
+  outline: none;
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.2);
+}
+.sf-field textarea { resize: vertical; min-height: 82px; }
+.required { color: #f87171; margin-left: 2px; }
+
+.btn-sf { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:7px; border:none; cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; transition:.15s; }
+.btn-primary   { background:var(--c-blue); color:#fff; } .btn-primary:hover { filter:brightness(1.12); color:#fff; }
+.btn-secondary { background:var(--c-surf); color:var(--c-text); border:1px solid var(--c-border); } .btn-secondary:hover { background:var(--c-hover); }
+
+.sf-breadcrumb { display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:13px; color:var(--c-muted); }
+.sf-breadcrumb a { text-decoration:none; color:inherit; } .sf-breadcrumb a:hover { color:var(--c-blue); }
+</style>
+
+<div class="sf-wrap">
+<div class="sf-breadcrumb">
+  <a href="{% url 'sf_index'  %}">Sales Force</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
+  <a href="{% url 'sf_customers'  %}">Customers</a>
+  <i data-feather="chevron-right" style="width:12px;height:12px;"></i>
+  <span>{% if action == 'edit' %}Edit{% else %}Add{% endif %}</span>
+</div>
+
+<div class="sf-form-card">
+  <div class="sf-form-header">
+    <i data-feather="{% if action == 'edit' %}edit-2{% else %}user-plus{% endif %}"
+       style="width:18px;height:18px;color:var(--c-blue);flex-shrink:0;"></i>
+    <h3>{% if action == 'edit' %}Edit &mdash; {{ customer.name }}{% else %}Add New Customer{% endif %}</h3>
+  </div>
+
+  <form method="post" action="{% if action == 'edit' %}{% url 'sf_customer_edit' customer.id  %}{% else %}{% url 'sf_customer_add'  %}{% endif %}">
+        {% csrf_token %}
+    <div class="sf-form-body">
+
+      <div class="sf-grid-2">
+        <div class="sf-field">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" name="name" value="{{ form.name }}"
+                 placeholder="e.g. Kamal Perera" required autofocus>
+        </div>
+        <div class="sf-field">
+          <label>Company / Organisation</label>
+          <input type="text" name="company" value="{{ form.company }}"
+                 placeholder="e.g. ABC Pvt Ltd">
+        </div>
+      </div>
+
+      <div class="sf-grid-2">
+        <div class="sf-field">
+          <label>Phone</label>
+          <input type="tel" name="phone" value="{{ form.phone }}"
+                 placeholder="077 123 4567">
+        </div>
+        <div class="sf-field">
+          <label>Email</label>
+          <input type="email" name="email" value="{{ form.email }}"
+                 placeholder="kamal@example.com">
+        </div>
+      </div>
+
+      <div class="sf-field">
+        <label>Address</label>
+        <input type="text" name="address" value="{{ form.address }}"
+               placeholder="Street, City, Province">
+      </div>
+
+      <div class="sf-field" style="margin-bottom:0;">
+        <label>Notes</label>
+        <textarea name="notes" placeholder="Internal notes about this customer…">{{ form.notes }}</textarea>
+      </div>
+
+    </div>
+    <div class="sf-form-footer">
+      <a href="{% url 'sf_customers'  %}" class="btn-sf btn-secondary">Cancel</a>
+      <button type="submit" class="btn-sf btn-primary">
+        <i data-feather="save" style="width:14px;height:14px;"></i>
+        {% if action == 'edit' %}Save Changes{% else %}Add Customer{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+</div>
+<script>if (typeof feather !== 'undefined') feather.replace();</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+{% module_page_header "Dashboard" "System overview and quick access" "grid" "dashboard" %}
+
+<div class="dashboard-grid">
+
+  <div class="card welcome-card span-full">
+    <div class="welcome-content">
+      <div>
+        <h2>Welcome, {{ current_user.username }} 👋</h2>
+        <p class="text-muted">
+          Role: <span class="badge badge-primary">{{ current_user.role_name|title }}</span>
+          &nbsp;|&nbsp;
+          {% if current_user.last_login %}Last login: {{ current_user.last_login|date:"Y-m-d H:i" }}{% else %}First login{% endif %}
+        </p>
+      </div>
+      {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
+      <div class="welcome-actions">
+        <a href="/admin/users/new/" class="btn btn-primary">
+          <i data-feather="user-plus"></i> New User
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if sidebar_modules %}
+  <div class="section-header span-full"><h3>Your Modules</h3></div>
+  {% for mod in sidebar_modules %}
+  <a href="/m/{{ mod.slug }}/" class="card module-card">
+    <div class="module-icon"><i data-feather="{{ mod.icon }}"></i></div>
+    <div class="module-name">{{ mod.name }}</div>
+    <div class="module-arrow"><i data-feather="arrow-right"></i></div>
+  </a>
+  {% endfor %}
+  {% else %}
+  <div class="card span-full empty-state">
+    <i data-feather="box"></i>
+    <p>No modules are assigned to your role yet.</p>
+    <p class="text-muted">Contact an administrator to get access.</p>
+  </div>
+  {% endif %}
+
+  {% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
+  <div class="card span-full">
+    <div class="card-header">
+      <h3><i data-feather="wifi"></i> Network Nodes</h3>
+      <a href="/network/" class="btn btn-ghost btn-sm">Manage &rarr;</a>
+    </div>
+    <div class="card-body" id="node-summary-body">
+      <p class="text-muted" style="font-size:13px">Loading node status...</p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if recent_activity %}
+  <div class="card span-full">
+    <div class="card-header"><h3><i data-feather="clock"></i> Recent Activity</h3></div>
+    <div class="card-body p0">
+      <table class="table">
+        <thead>
+          <tr><th>Action</th><th>Target</th><th>Detail</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          {% for entry in recent_activity %}
+          <tr>
+            <td><code>{{ entry.action }}</code></td>
+            <td>{{ entry.target|default:"—" }}</td>
+            <td>{{ entry.detail|default:"—" }}</td>
+            <td class="text-muted">{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if current_user.role_name == 'admin' or current_user.role_name == 'super_admin' %}
+<script>
+function loadNodeSummary() {
+  fetch('/network/api/status/')
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      var s = data.stats;
+      var body = document.getElementById('node-summary-body');
+      if (!body) return;
+      var pendingLink = s.pending > 0
+        ? ' &mdash; <a href="/network/?status=pending" style="color:var(--warning);text-decoration:underline">Review</a>'
+        : '';
+      body.innerHTML =
+        '<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">' +
+        '<span><span style="color:var(--success);font-size:16px">&#9679;</span>&nbsp;<strong>' + s.active + '</strong> active</span>' +
+        '<span style="color:' + (s.pending > 0 ? 'var(--warning)' : 'var(--text-muted)') + '"><span style="font-size:16px">&#9679;</span>&nbsp;<strong>' + s.pending + '</strong> pending' + pendingLink + '</span>' +
+        '<span><span style="color:var(--danger);font-size:16px">&#9679;</span>&nbsp;<strong>' + s.blocked + '</strong> blocked</span>' +
+        '<span style="color:var(--text-dim);font-size:12px;margin-left:auto">' + s.total + ' total nodes registered</span>' +
+        '</div>';
+    })
+    .catch(function(){});
+}
+loadNodeSummary();
+setInterval(loadNodeSummary, 15000);
+</script>
+{% endif %}
+{% endblock %}

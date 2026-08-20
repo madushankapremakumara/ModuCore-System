@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load moducore_tags sl_tags %}
+{% block title %}Leads Dashboard{% endblock %}
+
+{% block content %}
+{% module_page_header "Leads Dashboard" "Analytics and insights for social media leads" "bar-chart-2" "social_leads" list_url="sl_index" list_label="All Leads" %}
+
+{# ── KPI Cards ────────────────────────────────────────────────────────── #}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:20px;">
+  {% with kpis_total=stats.total kpis_new=stats.new|default:0 kpis_interested=stats.interested|default:0 kpis_follow_up=stats.follow_up|default:0 kpis_converted=stats.converted|default:0 kpis_lost=stats.lost|default:0 %}
+  <div class="card" style="border-top:3px solid #6366f1;">
+    <div class="card-body" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;">Total</p>
+          <p style="font-size:28px;font-weight:800;margin:0;color:#6366f1;">{{ kpis_total }}</p>
+        </div>
+        <i data-feather="users" style="color:#6366f1;opacity:.3;width:28px;height:28px;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-top:3px solid #3b82f6;">
+    <div class="card-body" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;">New</p>
+          <p style="font-size:28px;font-weight:800;margin:0;color:#3b82f6;">{{ kpis_new }}</p>
+        </div>
+        <i data-feather="star" style="color:#3b82f6;opacity:.3;width:28px;height:28px;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-top:3px solid #10b981;">
+    <div class="card-body" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;">Interested</p>
+          <p style="font-size:28px;font-weight:800;margin:0;color:#10b981;">{{ kpis_interested }}</p>
+        </div>
+        <i data-feather="thumbs-up" style="color:#10b981;opacity:.3;width:28px;height:28px;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-top:3px solid #8b5cf6;">
+    <div class="card-body" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;">Follow Up</p>
+          <p style="font-size:28px;font-weight:800;margin:0;color:#8b5cf6;">{{ kpis_follow_up }}</p>
+        </div>
+        <i data-feather="clock" style="color:#8b5cf6;opacity:.3;width:28px;height:28px;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-top:3px solid #15803d;">
+    <div class="card-body" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;">Converted</p>
+          <p style="font-size:28px;font-weight:800;margin:0;color:#15803d;">{{ kpis_converted }}</p>
+        </div>
+        <i data-feather="check-circle" style="color:#15803d;opacity:.3;width:28px;height:28px;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-top:3px solid #dc2626;">
+    <div class="card-body" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p style="font-size:11px;color:#9ca3af;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;">Lost</p>
+          <p style="font-size:28px;font-weight:800;margin:0;color:#dc2626;">{{ kpis_lost }}</p>
+        </div>
+        <i data-feather="x-circle" style="color:#dc2626;opacity:.3;width:28px;height:28px;"></i>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><h3 style="margin:0;">Leads by Source</h3></div>
+    <div class="card-body">
+      <canvas id="sourceChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 style="margin:0;">Conversion by Sales Exec</h3></div>
+    <div class="card-body">
+      <canvas id="execChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <h3 style="margin:0;">Lead Activity — Last 30 Days</h3>
+    <span style="font-size:12px;color:#9ca3af;">Grouped by status</span>
+  </div>
+  <div class="card-body">
+    <canvas id="timelineChart" height="120"></canvas>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:20px;">
+
+  {# ── Exec Performance Table ──────────────────────────────────────────── #}
+  <div class="card">
+    <div class="card-header"><h3 style="margin:0;">Sales Executive Performance</h3></div>
+    <div class="card-body p0">
+      {% if exec_summary %}
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Sales Exec</th>
+              <th style="text-align:center;">New</th>
+              <th style="text-align:center;">Interested</th>
+              <th style="text-align:center;">Follow Up</th>
+              <th style="text-align:center;">Converted</th>
+              <th style="text-align:center;">Lost</th>
+              <th style="text-align:center;">Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for conv in by_exec %}
+            {% with new_cnt=0 interested_cnt=0 follow_up_cnt=0 lost_cnt=0 %}
+            {% for row in exec_summary %}
+              {% if row.exec_name == conv.exec_name %}
+                {% if row.status == 'new' %}{% with new_cnt=row.cnt %}{% endwith %}{% endif %}
+                {% if row.status == 'interested' %}{% with interested_cnt=row.cnt %}{% endwith %}{% endif %}
+                {% if row.status == 'follow_up' %}{% with follow_up_cnt=row.cnt %}{% endwith %}{% endif %}
+                {% if row.status == 'lost' %}{% with lost_cnt=row.cnt %}{% endwith %}{% endif %}
+              {% endif %}
+            {% endfor %}
+            <tr>
+              <td><strong>{{ conv.exec_name }}</strong></td>
+              <td style="text-align:center;color:#3b82f6;">{{ new_cnt }}</td>
+              <td style="text-align:center;color:#10b981;">{{ interested_cnt }}</td>
+              <td style="text-align:center;color:#8b5cf6;">{{ follow_up_cnt }}</td>
+              <td style="text-align:center;color:#15803d;font-weight:700;">{{ conv.converted }}</td>
+              <td style="text-align:center;color:#dc2626;">{{ lost_cnt }}</td>
+              <td style="text-align:center;">
+                <span style="font-weight:700;
+                  color:{% if conv.rate >= 50 %}#15803d{% elif conv.rate >= 25 %}#d97706{% else %}#dc2626{% endif %};">
+                  {{ conv.rate }}%
+                </span>
+              </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><i data-feather="users"></i><p>No team members yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Team Management ─────────────────────────────────────────────────── #}
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <div class="card">
+      <div class="card-header"><h3 style="margin:0;">Sales Team</h3></div>
+      <div class="card-body">
+        {% if team %}
+          {% for m in team %}
+          <div style="display:flex;align-items:center;justify-content:space-between;
+               padding:8px 0;border-bottom:1px solid #f3f4f6;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:34px;height:34px;border-radius:50%;background:#e0e7ff;
+                   display:flex;align-items:center;justify-content:center;
+                   font-weight:700;color:#4f46e5;">
+                {{ m.user.username|first|upper }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:14px;">{{ m.user.username }}</div>
+                <div style="font-size:11px;color:#9ca3af;">{{ m.user.email|default:'' }}</div>
+              </div>
+            </div>
+            <form method="POST" action="{% url 'sl_team_remove' %}">
+              {% csrf_token %}
+              <input type="hidden" name="user_id" value="{{ m.user.id }}">
+              <button type="submit" class="btn btn-ghost btn-sm"
+                      style="color:#dc2626;"
+                      title="Remove from team"
+                      onclick="return confirm('Remove {{ m.user.username }} from team?')">
+                <i data-feather="user-minus"></i>
+              </button>
+            </form>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:#9ca3af;font-size:13px;">No sales executives in team yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if all_users %}
+    <div class="card">
+      <div class="card-header"><h3 style="margin:0;">Add Sales Executive</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'sl_team_add' %}"
+              style="display:flex;gap:8px;">
+          {% csrf_token %}
+          <select name="user_id" class="form-control" style="flex:1;">
+            {% for u in all_users %}
+              <option value="{{ u.id }}">{{ u.username }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary">
+            <i data-feather="user-plus"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header"><h3 style="margin:0;">Recent Activity</h3></div>
+      <div class="card-body p0">
+        {% if recent %}
+        <table class="table" style="font-size:12px;">
+          <tbody>
+            {# recent is already sliced to 8 in the view — no [:8] needed here #}
+            {% for r in recent %}
+            <tr>
+              <td>
+                <a href="{% url 'sl_detail' r.id %}" style="font-weight:600;">#{{ r.id }} {{ r.mobile }}</a>
+              </td>
+              <td>
+                <span class="badge badge-status-{{ r.status|cut:"_"|slugify }}">
+                  {{ r.status|replace:"_"|title }}
+                </span>
+              </td>
+              <td style="color:#9ca3af;">{{ r.assignee_name|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <p style="padding:16px;color:#9ca3af;text-align:center;">No recent activity.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+(function() {
+  {# tojson filter is now defined in sl_tags.py #}
+  const srcData  = {{ by_source|tojson }};
+  const srcCtx   = document.getElementById('sourceChart').getContext('2d');
+  new Chart(srcCtx, {
+    type: 'bar',
+    data: {
+      labels: srcData.map(d => d.source.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
+      datasets: [{
+        label: 'Leads',
+        data: srcData.map(d => d.cnt),
+        backgroundColor: ['#6366f1','#ec4899','#10b981','#f59e0b','#14b8a6','#8b5cf6','#6b7280'],
+        borderRadius: 6,
+      }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero:true, ticks:{stepSize:1} } } }
+  });
+
+  const execData = {{ by_exec|tojson }};
+  const execCtx  = document.getElementById('execChart').getContext('2d');
+  new Chart(execCtx, {
+    type: 'bar',
+    data: {
+      labels: execData.map(d => d.exec_name),
+      datasets: [
+        { label: 'Total',     data: execData.map(d => d.total),     backgroundColor: '#e0e7ff', borderRadius:4 },
+        { label: 'Converted', data: execData.map(d => d.converted), backgroundColor: '#4f46e5', borderRadius:4 }
+      ]
+    },
+    options: {
+      plugins: { legend: { position:'bottom' } },
+      scales: { y: { beginAtZero:true, ticks:{stepSize:1} } }
+    }
+  });
+
+  const timeData = {{ over_time|tojson }};
+  const timeCtx  = document.getElementById('timelineChart').getContext('2d');
+  const days     = [...new Set(timeData.map(d => d.day))].sort();
+  const statuses = [...new Set(timeData.map(d => d.status))];
+  const statusColors = {
+    new:'#3b82f6', contacted:'#f59e0b', interested:'#10b981',
+    follow_up:'#8b5cf6', converted:'#15803d', lost:'#dc2626'
+  };
+  const datasets = statuses.map(s => ({
+    label: s.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),
+    data: days.map(day => {
+      const row = timeData.find(d => d.day===day && d.status===s);
+      return row ? row.cnt : 0;
+    }),
+    borderColor: statusColors[s] || '#999',
+    backgroundColor: (statusColors[s] || '#999') + '22',
+    tension: 0.3,
+    fill: false,
+    pointRadius: 3,
+  }));
+  new Chart(timeCtx, {
+    type: 'line',
+    data: { labels: days, datasets },
+    options: {
+      plugins: { legend: { position:'bottom' } },
+      scales: { y: { beginAtZero:true, ticks:{stepSize:1} } }
+    }
+  });
+})();
+</script>
+
+<style>
+.badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+.badge-status-new        { background:#dbeafe; color:#1d4ed8; }
+.badge-status-contacted  { background:#fef9c3; color:#854d0e; }
+.badge-status-interested { background:#d1fae5; color:#065f46; }
+.badge-status-follow-up  { background:#ede9fe; color:#5b21b6; }
+.badge-status-converted  { background:#dcfce7; color:#15803d; }
+.badge-status-lost       { background:#fee2e2; color:#b91c1c; }
+</style>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Permissions — {{ role.name }}{% endblock %}
+{% block page_title %}Permissions — {{ role.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      {% csrf_token %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Module</th>
+            {% for action in all_actions %}
+            <th style="text-align:center">{{ action|title }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in modules %}
+          <tr>
+            <td>
+              <i data-feather="{{ item.module.icon }}" style="width:14px;height:14px;vertical-align:middle;margin-right:6px"></i>
+              {{ item.module.name }}
+            </td>
+            {% for action in all_actions %}
+            <td style="text-align:center">
+              <input type="checkbox"
+                     name="perm_{{ item.module.id }}_{{ action }}"
+                     {% if action in item.actions %}checked{% endif %}>
+            </td>
+            {% endfor %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="empty-state">No modules available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="form-actions" style="margin-top:16px">
+        <button type="submit" class="btn btn-primary">Save Permissions</button>
+        <a href="/admin/roles/" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

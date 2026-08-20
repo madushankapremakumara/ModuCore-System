@@ -1,0 +1,53 @@
+{% if active_report == "production" %}
+<section class="report-hero" aria-labelledby="production-report-title" data-report-top-section="production">
+  <div class="report-hero-copy">
+    <span class="report-hero-icon"><i data-feather="settings"></i></span>
+    <div><h2 id="production-report-title">Production Reports</h2><p>Track order intake, production status distribution, and recent workflow activity across the selected period.</p></div>
+  </div>
+  <div class="report-hero-actions">
+    <span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span>
+    <button type="button" class="btn btn-sm btn-accent" id="exportReportBtn" aria-label="Export report as PDF">
+      <i data-feather="download"></i> Export PDF
+    </button>
+  </div>
+</section>
+{% elif active_report == "social_leads" %}
+<section class="report-hero" aria-labelledby="leads-report-title" data-report-top-section="social-leads">
+  <div class="report-hero-copy">
+    <span class="report-hero-icon"><i data-feather="user-plus"></i></span>
+    <div><h2 id="leads-report-title">Social Leads Reports</h2><p>Analyze acquisition trends, source effectiveness, pipeline status, conversion stages, and assigned-user results.</p></div>
+  </div>
+  <div class="report-hero-actions">
+    <span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span>
+    <button type="button" class="btn btn-sm btn-accent" id="exportReportBtn" aria-label="Export report as PDF">
+      <i data-feather="download"></i> Export PDF
+    </button>
+  </div>
+</section>
+{% elif active_report == "inventory" %}
+<section class="report-hero" aria-labelledby="inventory-report-title" data-report-top-section="inventory">
+  <div class="report-hero-copy">
+    <span class="report-hero-icon"><i data-feather="package"></i></span>
+    <div><h2 id="inventory-report-title">Inventory Reports</h2><p>Review stock movement, inventory composition, asset condition, low-stock exposure, and items currently issued.</p></div>
+  </div>
+  <div class="report-hero-actions">
+    <span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span>
+    <button type="button" class="btn btn-sm btn-accent" id="exportReportBtn" aria-label="Export report as PDF">
+      <i data-feather="download"></i> Export PDF
+    </button>
+  </div>
+</section>
+{% else %}
+<section class="report-hero" aria-labelledby="sales-report-title" data-report-top-section="sales-force">
+  <div class="report-hero-copy">
+    <span class="report-hero-icon"><i data-feather="briefcase"></i></span>
+    <div><h2 id="sales-report-title">Sales Force performance</h2><p>Review revenue movement, payment collection, customer contribution, and sales status distribution.</p></div>
+  </div>
+  <div class="report-hero-actions">
+    <span class="badge badge-blue"><i data-feather="calendar" style="width:12px;height:12px;margin-right:5px;"></i>{{ date_range_label }}</span>
+    <button type="button" class="btn btn-sm btn-accent" id="exportReportBtn" aria-label="Export report as PDF">
+      <i data-feather="download"></i> Export PDF
+    </button>
+  </div>
+</section>
+{% endif %}

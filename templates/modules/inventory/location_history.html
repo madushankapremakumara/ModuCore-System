@@ -1,0 +1,870 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Location History{% endblock %}
+{% block page_title %}Location History{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'inv_items' %}" class="btn-pd btn-pd-secondary">
+    <i data-feather="arrow-left"></i> Back to Items
+  </a>
+{% endblock %}
+
+{% block content %}
+<style>
+.inv-wrap {
+  --pd-card:#fff;
+  --pd-surf:#f8fafc;
+  --pd-text:#0f172a;
+  --pd-sub:#475569;
+  --pd-muted:#94a3b8;
+  --pd-border:#e2e8f0;
+  --pd-blue:#2563eb;
+  --pd-green:#16a34a;
+  --pd-orange:#d97706;
+  --pd-red:#dc2626;
+  --pd-purple:#7c3aed;
+  color:var(--pd-text);
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+}
+
+.inv-page-header {
+  padding: 18px 22px !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-page-header h2 {
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.inv-page-header h2 i,
+.inv-page-header h2 svg,
+.inv-page-header h2 [data-feather] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.inv-page-header p {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 13px !important;
+  margin: 3px 0 0 0 !important;
+}
+.inv-page-header .inv-header-acts .btn-pd { color: #ffffff !important; }
+.inv-page-header .inv-header-acts .btn-pd-secondary {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover { background: rgba(255, 255, 255, 0.3) !important; }
+
+.inv-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid var(--pd-border);
+  flex-wrap: wrap;
+}
+.inv-nav a {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--pd-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  border-radius: 6px 6px 0 0;
+  transition: .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.inv-nav a:hover { color: var(--pd-text); background: var(--pd-surf); }
+.inv-nav a.active { color: var(--pd-blue); border-bottom-color: var(--pd-blue); }
+
+/* ===== SUMMARY STAT STRIP ===== */
+.inv-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.inv-stat-box {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inv-stat-box .stat-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink: 0;
+}
+.inv-stat-box .stat-icon i { width:16px; height:16px; }
+.inv-stat-box.total .stat-icon { background:#eff6ff; color:var(--pd-blue); }
+.inv-stat-box.moved .stat-icon { background:#f0fdf4; color:var(--pd-green); }
+.inv-stat-box.static .stat-icon { background:#f1f3f5; color:var(--pd-muted); }
+.inv-stat-box.recent .stat-icon { background:#fdf4ff; color:var(--pd-purple); }
+.inv-stat-box .stat-num { font-size:18px; font-weight:800; line-height:1.1; color:var(--pd-text); }
+.inv-stat-box .stat-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--pd-muted); }
+
+.inv-filter-card {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.inv-filter-body {
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.inv-filter-body .form-group { margin: 0; min-width: 140px; flex: 1; }
+.inv-filter-body .form-group label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pd-muted);
+  display: block;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.inv-filter-body .form-control {
+  height: 34px;
+  padding: 5px 10px;
+  background: #fff;
+  border: 1px solid var(--pd-border);
+  border-radius: 6px;
+  color: var(--pd-text);
+  font-size: 12px;
+  width: 100%;
+}
+.inv-filter-body .form-control:focus {
+  outline: none;
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.inv-filter-body .filter-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.btn-pd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: .14s;
+}
+.btn-pd-primary { background: var(--pd-blue); color: #fff; }
+.btn-pd-primary:hover { background: #1d4ed8; color: #fff; }
+.btn-pd-secondary { background: var(--pd-surf); color: var(--pd-sub); border: 1px solid var(--pd-border); }
+.btn-pd-secondary:hover { background: #eef2f7; }
+.btn-pd-sm { padding: 3px 8px; font-size: 10px; }
+.btn-pd-success { background: var(--pd-green); color: #fff; }
+.btn-pd-success:hover { background: #15803d; color: #fff; }
+
+.inv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.inv-badge-fixed { background: #f1f3f5; color: var(--pd-muted); }
+.inv-badge-portable { background: #eff6ff; color: var(--pd-blue); }
+.inv-badge-consumable { background: #f0fdf4; color: var(--pd-green); }
+
+.text-muted { color: var(--pd-muted); }
+.inv-item-id { font-family: monospace; font-weight: 700; font-size: 11px; color: var(--pd-blue); }
+.inv-empty {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+}
+.inv-empty h3 { margin: 10px 0 4px; font-size: 14px; font-weight: 700; color: var(--pd-text); }
+.inv-empty p { margin: 0 0 12px; font-size: 12px; color: var(--pd-muted); }
+
+/* ===== LOCATION CARDS GRID ===== */
+.loc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.loc-card {
+  background: var(--pd-card);
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  display: flex;
+  flex-direction: column;
+}
+.loc-card-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--pd-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.loc-card-head .name { font-size: 13.5px; font-weight: 700; color: var(--pd-text); }
+.loc-card-head .meta { font-size: 10px; color: var(--pd-muted); margin-top: 2px; }
+
+.loc-current {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--pd-surf);
+}
+.loc-current-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.loc-current-info .pin-dot {
+  width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+  background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+}
+.loc-current-info .pin-dot i { width: 15px; height: 15px; color: #fff; }
+.loc-current-info .loc-text { min-width: 0; }
+.loc-current-info .loc-text .cur-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--pd-muted); }
+.loc-current-info .loc-text .cur-name {
+  font-size: 13px; font-weight: 700; color: var(--pd-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.loc-toggle-btn {
+  display: flex; align-items: center; gap: 5px;
+  width: 100%; text-align: left;
+  padding: 10px 16px;
+  background: #fff;
+  border: none;
+  border-top: 1px solid var(--pd-border);
+  border-bottom: 1px solid var(--pd-border);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pd-sub);
+}
+.loc-toggle-btn:hover { background: var(--pd-surf); }
+.loc-toggle-btn .chev { margin-left: auto; transition: transform .18s; }
+.loc-toggle-btn.open .chev { transform: rotate(180deg); }
+.loc-toggle-btn .hist-count {
+  background: #eff6ff; color: var(--pd-blue);
+  font-size: 9.5px; font-weight: 800;
+  padding: 1px 7px; border-radius: 999px;
+}
+
+/* ===== TIMELINE ===== */
+.loc-timeline-wrap { display: none; padding: 14px 16px 6px; max-height: 260px; overflow-y: auto; }
+.loc-timeline-wrap.open { display: block; }
+.loc-timeline { position: relative; margin: 0; padding: 0; list-style: none; }
+.loc-timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px; top: 4px; bottom: 4px;
+  width: 2px;
+  background: var(--pd-border);
+}
+.loc-timeline li {
+  position: relative;
+  padding: 0 0 16px 24px;
+}
+.loc-timeline li:last-child { padding-bottom: 2px; }
+.loc-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 3px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pd-muted);
+  z-index: 1;
+}
+.loc-timeline li.is-latest::before {
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+.loc-timeline .tl-loc { font-size: 12.5px; font-weight: 700; color: var(--pd-text); }
+.loc-timeline li.is-latest .tl-loc { color: var(--pd-blue); }
+.loc-timeline .tl-meta {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 10px; color: var(--pd-muted); margin-top: 2px;
+}
+.loc-timeline .tl-type {
+  padding: 0 6px; border-radius: 999px; font-weight: 700; font-size: 9px;
+  text-transform: uppercase; letter-spacing: .3px;
+}
+.tl-type.usage { background: #fef2f2; color: var(--pd-red); }
+.tl-type.restock { background: #f0fdf4; color: var(--pd-green); }
+.tl-type.adjustment { background: #f5f3ff; color: var(--pd-purple); }
+.tl-type.initial { background: #fffbeb; color: var(--pd-orange); }
+.loc-empty-hist {
+  text-align: center; padding: 14px 4px; font-size: 11px; color: var(--pd-muted);
+}
+
+.loc-card-foot {
+  margin-top: auto;
+  padding: 10px 16px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--pd-border);
+}
+.loc-card-foot .btn-pd { flex: 1; justify-content: center; }
+
+@media (max-width: 768px) {
+  .inv-stat-strip { grid-template-columns: repeat(2, 1fr); }
+  .loc-grid { grid-template-columns: 1fr; }
+  .inv-filter-body { flex-direction: column; gap: 6px; }
+  .inv-filter-body .form-group { min-width: unset; width: 100%; }
+  .inv-filter-body .filter-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .inv-filter-body .filter-actions .btn-pd { justify-content: center; padding: 6px; font-size: 10px; }
+  .inv-page-header h2 { font-size: 16px; }
+  .inv-page-header p { font-size: 10px; }
+}
+@media (max-width: 480px) {
+  .inv-page-header { padding: 12px 14px !important; flex-direction: column; align-items: flex-start; }
+  .inv-header-acts { width: 100%; display: grid; grid-template-columns: 1fr; gap: 4px; }
+  .inv-header-acts .btn-pd { justify-content: center; font-size: 10px; padding: 4px 8px; }
+  .inv-stat-strip { grid-template-columns: 1fr 1fr; }
+}
+
+
+/* ===== VIEW SWITCH + TABLE VIEW ===== */
+.history-view-switch { display:flex; align-items:center; gap:8px; }
+.history-view-switch .btn-pd { min-width:112px; justify-content:center; }
+.history-table-view { display:none; }
+.history-table-card { background:var(--pd-card); border:1px solid var(--pd-border); border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+.history-table-scroll { width:100%; overflow-x:auto; }
+.history-table { width:100%; border-collapse:collapse; min-width:880px; }
+.history-table th { background:var(--pd-surf); color:var(--pd-muted); text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.45px; font-weight:800; padding:11px 13px; border-bottom:1px solid var(--pd-border); }
+.history-table td { padding:12px 13px; border-bottom:1px solid var(--pd-border); font-size:12px; color:var(--pd-sub); vertical-align:middle; }
+.history-table tbody tr:last-child td { border-bottom:none; }
+.history-table tbody tr.item-row:hover { background:#f8fbff; }
+.history-table .item-name { font-weight:750; color:var(--pd-text); }
+.history-table .current-location { display:flex; align-items:center; gap:7px; font-weight:700; color:var(--pd-text); }
+.history-table .current-location .mini-pin { width:26px; height:26px; border-radius:8px; background:#eff6ff; color:var(--pd-blue); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.history-table .table-actions { display:flex; gap:6px; align-items:center; justify-content:flex-end; white-space:nowrap; }
+.history-detail-row { display:none; }
+.history-detail-row.open { display:table-row; }
+.history-detail-row > td { padding:0 !important; background:#fbfdff; }
+.history-detail-box { padding:14px 16px 16px 48px; }
+.history-inner-table { width:100%; border-collapse:collapse; border:1px solid var(--pd-border); border-radius:10px; overflow:hidden; }
+.history-inner-table th { background:#fff; font-size:9px; padding:8px 10px; }
+.history-inner-table td { background:#fff; font-size:11px; padding:9px 10px; }
+.history-inner-empty { padding:14px; text-align:center; color:var(--pd-muted); font-size:11px; border:1px dashed var(--pd-border); border-radius:9px; background:#fff; }
+.table-history-toggle.open i, .table-history-toggle.open svg { transform:rotate(180deg); }
+@media (max-width:768px) { .history-view-switch { width:100%; } .history-view-switch .btn-pd { width:100%; } }
+
+/* ===== MODAL (matches Items / Logs modal styling) ===== */
+.inv-modal-overlay {
+  display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6);
+  backdrop-filter:blur(2px); z-index:999; align-items:center; justify-content:center;
+}
+.inv-modal {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  width: 88%;
+  max-width: 460px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25) !important;
+  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.inv-modal-header {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-modal-header h3 {
+  margin: 0 !important; font-size: 16px !important; font-weight: 700 !important;
+  color: #ffffff !important; display: flex !important; align-items: center !important; gap: 8px !important;
+}
+.inv-modal-header h3 i, .inv-modal-header h3 svg { color: #ffffff !important; stroke: #ffffff !important; }
+.inv-modal-body { padding: 20px 20px 16px !important; background: #ffffff !important; }
+.inv-modal-footer {
+  padding: 14px 20px !important; border-top: 1px solid #e2e8f0 !important;
+  display: flex !important; justify-content: flex-end !important; gap: 8px !important; background: #ffffff !important;
+}
+.form-group { margin-bottom: 16px !important; }
+.form-label { font-size: 12px !important; font-weight: 700 !important; color: #475569 !important; margin-bottom: 5px !important; display: block !important; }
+.form-label .required { color: #dc2626 !important; margin-left: 2px !important; }
+.form-control {
+  width: 100% !important; padding: 10px 14px !important; background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important; border-radius: 10px !important; color: #0f172a !important;
+  font-size: 13px !important; font-weight: 500 !important; box-sizing: border-box !important;
+}
+.form-control:focus { outline: none !important; border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important; }
+
+/* ===== MODERN CARD / TABLE VIEW SWITCH ===== */
+.inv-view-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:6px 0 12px;padding:0 2px}.inv-view-switch{display:inline-flex;align-items:center}.inv-view-switch button{height:28px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--pd-blue);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}.inv-view-switch button.active{background:#fff;color:var(--pd-blue)}.inv-view-switch button:hover,.inv-view-switch button:focus{transform:none;filter:none;outline:none}.inv-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.inv-list-card{background:#fff;border:1px solid var(--pd-border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.06);display:flex;flex-direction:column}.inv-list-card-head{padding:14px 16px 12px;border-bottom:1px solid var(--pd-border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.inv-list-card-title{font-size:13.5px;font-weight:800;color:var(--pd-text);line-height:1.35}.inv-list-card-meta{font-size:10px;color:var(--pd-muted);margin-top:3px}.inv-list-card-body{padding:13px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pd-surf)}.inv-list-field{min-width:0}.inv-list-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;color:var(--pd-muted);margin-bottom:3px}.inv-list-value{font-size:12px;font-weight:700;color:var(--pd-text);word-break:break-word}.inv-list-card-actions{padding:10px 12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;border-top:1px solid var(--pd-border);margin-top:auto}.inv-table-view{display:none}.inv-card-view{display:block}.inv-table-view.active{display:block}.inv-card-view.hidden{display:none}
+.btn-pd-primary,.btn-pd-primary:hover,.btn-pd-primary:focus{background:#2563eb!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-success,.btn-pd-success:hover,.btn-pd-success:focus{background:#16a34a!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-warning,.btn-pd-warning:hover,.btn-pd-warning:focus{background:#d97706!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-danger,.btn-pd-danger:hover,.btn-pd-danger:focus{background:#dc2626!important;color:#fff!important;transform:none!important;filter:none!important}.btn-pd-secondary,.btn-pd-secondary:hover,.btn-pd-secondary:focus{background:#f1f5f9!important;color:#334155!important;border:1px solid #cbd5e1!important;transform:none!important;filter:none!important}.inv-modal{max-width:680px!important}.inv-modal-header{display:flex!important;justify-content:flex-end!important;text-align:right!important}.inv-modal-header h3{margin-left:auto!important;font-weight:800!important;font-size:15px!important}
+@media(max-width:640px){.inv-view-toolbar{justify-content:flex-end}.inv-view-switch{width:auto;display:inline-flex}.inv-view-switch button{width:auto}.inv-list-grid{grid-template-columns:1fr}.inv-list-card-body{grid-template-columns:1fr 1fr}}
+
+
+
+/* ===== LOCATION HISTORY CARDS: size/layout only — original colors preserved ===== */
+.loc-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:16px !important;
+}
+.loc-card{
+  min-height:218px !important;
+}
+.loc-card-head{
+  padding:16px 20px 12px !important;
+}
+.loc-current{
+  padding:12px 20px !important;
+}
+.loc-toggle-btn{
+  padding:10px 20px !important;
+}
+.loc-timeline-wrap{
+  padding-left:20px !important;
+  padding-right:20px !important;
+}
+.loc-card-foot{
+  padding:10px 20px 16px !important;
+}
+@media(max-width:1500px){
+  .loc-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+@media(max-width:1200px){
+  .loc-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media(max-width:700px){
+  .loc-grid{grid-template-columns:1fr !important;gap:12px !important;}
+}
+
+</style>
+
+<div class="inv-wrap">
+  <div class="inv-nav">
+    <a href="{% url 'inv_index' %}">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Summary
+    </a>
+    <a href="{% url 'inv_items' %}">
+      <i data-feather="package" style="width:13px;height:13px;"></i> Items
+    </a>
+    <a href="{% url 'inv_categories' %}">
+      <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
+    </a>
+    <a href="{% url 'inv_transactions' %}">
+      <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
+    </a>
+    <a href="{% url 'inv_checkouts' %}">
+      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
+    </a>
+    <a href="{% url 'inv_location_history' %}" class="active">
+      <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
+    </a>
+  </div>
+
+  <div class="inv-page-header">
+    <div>
+      <h2><i data-feather="map-pin" style="width:18px;height:18px;"></i> Location History</h2>
+      <p><b>Track where every item is now, and where it has been</b></p>
+    </div>
+  </div>
+
+  <div class="inv-stat-strip">
+    <div class="inv-stat-box total">
+      <div class="stat-icon"><i data-feather="box"></i></div>
+      <div><div class="stat-num">{{ items|length }}</div><div class="stat-label">Items Tracked</div></div>
+    </div>
+    <div class="inv-stat-box moved">
+      <div class="stat-icon"><i data-feather="shuffle"></i></div>
+      <div><div class="stat-num">{{ moved_count|default:0 }}</div><div class="stat-label">Items Moved</div></div>
+    </div>
+    <div class="inv-stat-box static">
+      <div class="stat-icon"><i data-feather="anchor"></i></div>
+      <div><div class="stat-num">{{ static_count|default:0 }}</div><div class="stat-label">No Moves Yet</div></div>
+    </div>
+    <div class="inv-stat-box recent">
+      <div class="stat-icon"><i data-feather="clock"></i></div>
+      <div><div class="stat-num" style="font-size:13px">{{ last_move_at|date:"M d, H:i"|default:"—" }}</div><div class="stat-label">Last Move</div></div>
+    </div>
+  </div>
+
+  <div class="inv-filter-card">
+    <div class="inv-filter-body">
+      <form method="GET" action="{% url 'inv_location_history' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if cat_filter == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <!----
+        <div class="form-group">
+          <label>Item</label>
+          <select name="item" class="form-control">
+            <option value="">All Items</option>
+            {% for obj in all_items %}<option value="{{ obj.id }}" {% if item_filter == obj.id %}selected{% endif %}>{{ obj.item_id }} - {{ obj.name }}</option>{% endfor %}
+          </select>
+        </div>  !--->
+        <div class="form-group">
+          <label>Location Contains</label>
+          <input type="text" name="q" class="form-control" value="{{ q_filter|default:'' }}" placeholder="e.g. Floor 2, Site A">
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn-pd btn-pd-primary" style="height:34px">Filter</button>
+          <a href="{% url 'inv_location_history' %}" class="btn-pd btn-pd-secondary" style="height:34px">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="inv-view-toolbar"><div class="inv-view-switch"><button type="button" id="historyViewToggle" onclick="toggleHistoryView()"><i data-feather="list"></i><span>Switch to Table</span></button></div></div>
+
+  {% if items %}
+  <div class="loc-grid" id="historyCardView">
+    {% for it in items %}
+    <div class="loc-card">
+      <div class="loc-card-head">
+        <div>
+          <div class="name">{{ it.name }}</div>
+          <div class="meta">
+            <span class="inv-item-id">{{ it.item_id }}</span> · {{ it.category.name }}
+            {% if it.item_type == 'fixed' %}<span class="inv-badge inv-badge-fixed">Fixed</span>
+            {% elif it.item_type == 'portable' %}<span class="inv-badge inv-badge-portable">Portable</span>
+            {% else %}<span class="inv-badge inv-badge-consumable">Consumable</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="loc-current">
+        <div class="loc-current-info">
+          <div class="pin-dot"><i data-feather="map-pin"></i></div>
+          <div class="loc-text">
+            <div class="cur-label">Current Location</div>
+            <div class="cur-name">{{ it.location|default:"Not set" }}</div>
+          </div>
+        </div>
+        {% if permissions|has_perm:"inventory.edit" %}
+        <button class="btn-pd btn-pd-success btn-pd-sm"
+                onclick="openLocModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.location|escapejs }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}')">
+          <i data-feather="edit-2" style="width:11px;height:11px"></i> Change
+        </button>
+        {% endif %}
+      </div>
+
+      <button class="loc-toggle-btn" onclick="toggleTimeline({{ it.id }}, this)">
+        <i data-feather="clock" style="width:12px;height:12px"></i> History
+        <span class="hist-count" id="hist-count-{{ it.id }}">…</span>
+        <i data-feather="chevron-down" class="chev" style="width:13px;height:13px"></i>
+      </button>
+
+      <div class="loc-timeline-wrap" id="loc-timeline-wrap-{{ it.id }}">
+        <ul class="loc-timeline" id="loc-timeline-{{ it.id }}"></ul>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+
+  <div class="history-table-view" id="historyTableView">
+    <div class="history-table-card">
+      <div class="history-table-scroll">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Current Location</th>
+              <th>History</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+            <tr class="item-row">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                <div class="item-name">{{ it.name }}</div>
+                <span class="inv-item-id">{{ it.item_id }}</span>
+              </td>
+              <td>{{ it.category.name }}</td>
+              <td>
+                {% if it.item_type == 'fixed' %}<span class="inv-badge inv-badge-fixed">Fixed</span>
+                {% elif it.item_type == 'portable' %}<span class="inv-badge inv-badge-portable">Portable</span>
+                {% else %}<span class="inv-badge inv-badge-consumable">Consumable</span>{% endif %}
+              </td>
+              <td>
+                <div class="current-location">
+                  <span class="mini-pin"><i data-feather="map-pin" style="width:13px;height:13px"></i></span>
+                  {{ it.location|default:"Not set" }}
+                </div>
+              </td>
+              <td><span class="hist-count" id="table-hist-count-{{ it.id }}">0</span> changes</td>
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="btn-pd btn-pd-secondary btn-pd-sm table-history-toggle" onclick="toggleTableHistory({{ it.id }}, this)">
+                    <i data-feather="chevron-down" style="width:11px;height:11px"></i> View History
+                  </button>
+                  {% if permissions|has_perm:"inventory.edit" %}
+                  <button type="button" class="btn-pd btn-pd-success btn-pd-sm"
+                          onclick="openLocModal({{ it.id }}, '{{ it.name|escapejs }}', '{{ it.category.id }}', '{{ it.location|escapejs }}', '{{ it.purchase_date|default:'' }}', '{{ it.notes|escapejs }}')">
+                    <i data-feather="edit-2" style="width:11px;height:11px"></i> Change
+                  </button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            <tr class="history-detail-row" id="table-history-row-{{ it.id }}">
+              <td colspan="7">
+                <div class="history-detail-box" id="table-history-content-{{ it.id }}"></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="inv-empty">
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+    </svg>
+    <h3>No items found</h3>
+    <p>{% if cat_filter or type_filter or q_filter %}Try clearing your filters.{% else %}Add inventory items to start tracking their locations.{% endif %}</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ===== CHANGE LOCATION MODAL ===== -->
+<div id="locModal" class="inv-modal-overlay">
+  <div class="inv-modal">
+    <div class="inv-modal-header">
+      <h3><i data-feather="map-pin" style="width:18px;height:18px"></i> Change Location</h3>
+    </div>
+    <div class="inv-modal-body">
+      <form method="POST" id="locForm" action="">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" id="locItemId">
+        <input type="hidden" name="category_id" id="locCategoryId">
+        <input type="hidden" name="purchase_date" id="locPurchaseDate">
+        <input type="hidden" name="notes" id="locNotes">
+
+        <div class="form-group" style="margin-bottom:6px">
+          <label class="form-label">Item</label>
+          <div id="locItemName" style="font-size:14px;font-weight:700;color:var(--pd-text)"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">New Location <span class="required">*</span></label>
+          <select name="location" id="locLocation" class="form-control" required>
+            <option value="">Select location / room</option>
+            {% for loc in locations %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
+          </select>
+          <span class="text-muted" style="font-size:10.5px;color:var(--pd-muted);margin-top:4px;display:block">
+            This change is recorded and appears in the item's location history.
+          </span>
+        </div>
+
+        <div class="inv-modal-footer">
+          <button type="button" class="btn-pd btn-pd-secondary" onclick="closeLocModal()">Cancel</button>
+          <button type="submit" class="btn-pd btn-pd-primary">Save Location</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// LOCATION HISTORY (built from the transaction log, same source
+// used by the Logs page's "History" modal, so both stay in sync)
+// ============================================================
+var txLocationLog = [
+  {% for row in location_history %}
+  {
+    item_id: {{ row.item.id }},
+    location: "{{ row.new_location|default:''|escapejs }}",
+    old_location: "{{ row.old_location|default:''|escapejs }}",
+    date: "{{ row.created_at|date:'Y-m-d H:i' }}",
+    type: "location",
+    by: "{{ row.changed_by.username|default:''|escapejs }}"
+  }{% if not forloop.last %},{% endif %}
+  {% endfor %}
+];
+
+function entriesFor(itemId) {
+  return txLocationLog
+    .filter(function (e) { return e.item_id === itemId && e.location; })
+    .sort(function (a, b) { return a.date < b.date ? 1 : -1; }); // newest first
+}
+
+function setHistoryView(mode) {
+  var cardView = document.getElementById('historyCardView');
+  var tableView = document.getElementById('historyTableView');
+  var toggleBtn = document.getElementById('historyViewToggle');
+  if (!cardView || !tableView) return;
+  var tableMode = mode === 'table';
+  cardView.style.display = tableMode ? 'none' : 'grid';
+  tableView.style.display = tableMode ? 'block' : 'none';
+  if (toggleBtn) toggleBtn.innerHTML = tableMode ? '<i data-feather="grid"></i><span>Switch to Cards</span>' : '<i data-feather="list"></i><span>Switch to Table</span>';
+  localStorage.setItem('inventoryHistoryView', mode);
+  if (typeof feather !== 'undefined') feather.replace();
+}
+
+function toggleHistoryView() {
+  var cardView = document.getElementById('historyCardView');
+  var tableMode = cardView && cardView.style.display === 'none';
+  setHistoryView(tableMode ? 'card' : 'table');
+}
+
+function renderTableHistory(itemId) {
+  var content = document.getElementById('table-history-content-' + itemId);
+  if (!content || content.dataset.rendered) return;
+  var entries = entriesFor(itemId);
+  if (!entries.length) {
+    content.innerHTML = '<div class="history-inner-empty">No location changes recorded for this item.</div>';
+    content.dataset.rendered = '1';
+    return;
+  }
+  var html = '<table class="history-inner-table"><thead><tr><th>Previous Location</th><th>New Location</th><th>Date / Time</th><th>Changed By</th></tr></thead><tbody>';
+  entries.forEach(function(e) {
+    html += '<tr><td>' + escapeHtml(e.old_location || '—') + '</td><td><strong>' + escapeHtml(e.location || '—') + '</strong></td><td>' + escapeHtml(e.date || '—') + '</td><td>' + escapeHtml(e.by || '—') + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  content.innerHTML = html;
+  content.dataset.rendered = '1';
+}
+
+function toggleTableHistory(itemId, btn) {
+  var row = document.getElementById('table-history-row-' + itemId);
+  if (!row) return;
+  var opening = !row.classList.contains('open');
+  row.classList.toggle('open', opening);
+  btn.classList.toggle('open', opening);
+  btn.lastChild.textContent = opening ? ' Hide History' : ' View History';
+  if (opening) renderTableHistory(itemId);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"]/g, function(ch) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];
+  });
+}
+
+// Populate the history-count badge on every card and table row up front.
+document.addEventListener('DOMContentLoaded', function () {
+  var badges = document.querySelectorAll('[id^="hist-count-"]');
+  badges.forEach(function (badge) {
+    var itemId = parseInt(badge.id.replace('hist-count-', ''), 10);
+    var count = entriesFor(itemId).length;
+    badge.textContent = count;
+    var tableBadge = document.getElementById('table-hist-count-' + itemId);
+    if (tableBadge) tableBadge.textContent = count;
+  });
+  setHistoryView(localStorage.getItem('inventoryHistoryView') || 'card');
+  if (typeof feather !== 'undefined') feather.replace();
+});
+
+function toggleTimeline(itemId, btn) {
+  var wrap = document.getElementById('loc-timeline-wrap-' + itemId);
+  var list = document.getElementById('loc-timeline-' + itemId);
+  var isOpen = wrap.classList.contains('open');
+
+  if (isOpen) {
+    wrap.classList.remove('open');
+    btn.classList.remove('open');
+    return;
+  }
+
+  // Lazy-render the timeline the first time it's opened.
+  if (!list.dataset.rendered) {
+    var entries = entriesFor(itemId);
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="loc-empty-hist">No location changes recorded for this item yet.</div>';
+    } else {
+      list.innerHTML = entries.map(function (e, i) {
+        var typeLabel = e.type ? e.type.charAt(0).toUpperCase() + e.type.slice(1) : '';
+        return '<li class="' + (i === 0 ? 'is-latest' : '') + '">' +
+                 '<div class="tl-loc">' + e.location + '</div>' +
+                 '<div class="tl-meta">' +
+                   '<span>' + e.date + '</span>' +
+                   (typeLabel ? '<span class="tl-type ' + e.type + '">' + typeLabel + '</span>' : '') +
+                   (e.by ? '<span>by ' + e.by + '</span>' : '') +
+                 '</div>' +
+               '</li>';
+      }).join('');
+    }
+    list.dataset.rendered = '1';
+  }
+
+  wrap.classList.add('open');
+  btn.classList.add('open');
+}
+
+
+function setLocationSelectValue(id, value) {
+  var select = document.getElementById(id);
+  if (!select) return;
+  if (value && !Array.from(select.options).some(function(o){ return o.value === value; })) select.add(new Option(value, value));
+  select.value = value;
+}
+
+// ============================================================
+// CHANGE LOCATION MODAL
+// ============================================================
+function openLocModal(id, name, categoryId, location, purchaseDate, notes) {
+  document.getElementById('locModal').style.display = 'flex';
+  document.getElementById('locForm').action = '/m/inventory/items/' + id + '/change-location/';
+  document.getElementById('locItemId').value = id;
+  document.getElementById('locCategoryId').value = categoryId || '';
+  document.getElementById('locPurchaseDate').value = purchaseDate || '';
+  document.getElementById('locNotes').value = notes || '';
+  document.getElementById('locItemName').textContent = name;
+  setLocationSelectValue('locLocation', location || '');
+  document.getElementById('locLocation').focus();
+}
+
+function closeLocModal() {
+  document.getElementById('locModal').style.display = 'none';
+}
+
+document.getElementById('locModal').addEventListener('click', function (e) {
+  if (e.target === this) closeLocModal();
+});
+
+if (typeof feather !== 'undefined') {
+  feather.replace();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% load moducore_tags %}
+
+<style>
+.inv-page-header {
+  padding: 18px 22px !important;
+  border-radius: 12px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important;
+}
+.inv-page-header h2 {
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.inv-page-header h2 i,
+.inv-page-header h2 svg,
+.inv-page-header h2 [data-feather] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.inv-page-header p {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 13px !important;
+  margin: 3px 0 0 0 !important;
+}
+.inv-page-header .inv-header-acts .btn-pd {
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-primary {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+}
+.inv-page-header .inv-header-acts .btn-pd-primary:hover {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+</style>
+
+<div class="inv-page-header">
+  <div>
+    <h2><i data-feather="{{ icon }}" style="width:18px;height:18px;"></i> {{ title }}</h2>
+    <p><b>{{ subtitle }}</b></p>
+  </div>
+  <div class="inv-header-acts">
+    {% for action in extra_actions %}
+    <a href="{{ action.url }}" class="btn-pd btn-pd-secondary">
+      {% if action.icon %}<i data-feather="{{ action.icon }}"></i>{% endif %} {{ action.label }}
+    </a>
+    {% endfor %}
+    {% if can_create %}
+    <a href="{% url create_url %}" class="btn-pd btn-pd-primary">
+      <i data-feather="plus"></i> {{ create_label }}
+    </a>
+    {% endif %}
+    {% if list_url %}
+    <a href="{% url list_url %}" class="btn-pd btn-pd-secondary">
+      <i data-feather="list"></i> {{ list_label }}
+    </a>
+    {% endif %}
+  </div>
+</div>

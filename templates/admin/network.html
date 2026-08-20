@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Network Nodes{% endblock %}
+{% block page_title %}Network Nodes{% endblock %}
+
+{% block topbar_actions %}
+<a href="/network/add/" class="btn btn-primary btn-sm">
+  <i data-feather="plus"></i> Add Node
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats-row" style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+  <div class="stat-card card" style="flex:1;min-width:120px;padding:16px;text-align:center">
+    <div style="font-size:24px;font-weight:700;color:var(--success)">{{ stats.active }}</div>
+    <div class="text-muted">Active</div>
+  </div>
+  <div class="stat-card card" style="flex:1;min-width:120px;padding:16px;text-align:center">
+    <div style="font-size:24px;font-weight:700;color:var(--warning)">{{ stats.pending }}</div>
+    <div class="text-muted">Pending</div>
+  </div>
+  <div class="stat-card card" style="flex:1;min-width:120px;padding:16px;text-align:center">
+    <div style="font-size:24px;font-weight:700;color:var(--danger)">{{ stats.blocked }}</div>
+    <div class="text-muted">Blocked</div>
+  </div>
+  <div class="stat-card card" style="flex:1;min-width:120px;padding:16px;text-align:center">
+    <div style="font-size:24px;font-weight:700">{{ stats.total }}</div>
+    <div class="text-muted">Total</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:12px">
+  <div class="card-header">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="/network/" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-ghost{% endif %}">All</a>
+      <a href="/network/?status=active"  class="btn btn-sm {% if status_filter == 'active' %}btn-primary{% else %}btn-ghost{% endif %}">Active</a>
+      <a href="/network/?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-ghost{% endif %}">Pending</a>
+      <a href="/network/?status=blocked" class="btn btn-sm {% if status_filter == 'blocked' %}btn-primary{% else %}btn-ghost{% endif %}">Blocked</a>
+    </div>
+    <span class="text-muted" style="font-size:12px">Server: {{ server_ip }}</span>
+  </div>
+  <div class="card-body p0">
+    <table class="table">
+      <thead>
+        <tr><th>Name</th><th>IP</th><th>MAC</th><th>Role</th><th>Status</th><th>Last Seen</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for node in nodes %}
+        <tr>
+          <td><strong>{{ node.name }}</strong>{% if node.description %}<br><small class="text-muted">{{ node.description }}</small>{% endif %}</td>
+          <td><code>{{ node.ip_address }}</code></td>
+          <td class="text-muted">{{ node.mac_address|default:"—" }}</td>
+          <td>{{ node.node_role }}</td>
+          <td>
+            {% if node.status == 'active' %}<span class="badge badge-success">Active</span>
+            {% elif node.status == 'blocked' %}<span class="badge badge-danger">Blocked</span>
+            {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+          </td>
+          <td class="text-muted">{{ node.last_seen|date:"Y-m-d H:i"|default:"Never" }}</td>
+          <td>
+            <a href="/network/{{ node.id }}/edit/" class="btn btn-ghost btn-xs">Edit</a>
+            {% if node.status != 'active' %}
+            <form method="POST" action="/network/{{ node.id }}/status/" style="display:inline">
+              {% csrf_token %}<input type="hidden" name="status" value="active">
+              <button class="btn btn-ghost btn-xs">Approve</button>
+            </form>
+            {% endif %}
+            {% if node.status != 'blocked' %}
+            <form method="POST" action="/network/{{ node.id }}/status/" style="display:inline">
+              {% csrf_token %}<input type="hidden" name="status" value="blocked">
+              <button class="btn btn-ghost btn-xs btn-danger">Block</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="/network/{{ node.id }}/delete/" style="display:inline"
+                  onsubmit="return confirm('Delete node {{ node.name }}?')">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-xs btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state">No nodes found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "_pagination.html" with page_obj=nodes %}
+</div>
+{% endblock %}

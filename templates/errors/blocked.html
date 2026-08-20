@@ -1,0 +1,12 @@
+{% load static %}<!DOCTYPE html><html lang="en">
+<head><meta charset="UTF-8"><title>Blocked — ModuCore</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script></head>
+<body class="auth-page">
+<div class="auth-wrapper"><div class="auth-card" style="text-align:center">
+  <i data-feather="slash" style="width:48px;height:48px;color:var(--danger);margin-bottom:16px"></i>
+  <h2>Access Blocked</h2>
+  <p class="text-muted">Your IP address (<strong>{{ ip }}</strong>) has been blocked by the administrator.</p>
+  <p class="text-muted" style="font-size:13px">Contact your system administrator if you believe this is an error.</p>
+</div></div>
+<script>feather.replace();</script></body></html>

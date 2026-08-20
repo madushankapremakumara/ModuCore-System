@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Modules{% endblock %}
+{% block page_title %}Modules{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    <table class="table">
+      <thead>
+        <tr><th>Module</th><th>Slug</th><th>Version</th><th>Order</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for mod in modules %}
+        <tr>
+          <td>
+            <i data-feather="{{ mod.icon }}" style="width:14px;height:14px;vertical-align:middle;margin-right:6px"></i>
+            <strong>{{ mod.name }}</strong>
+            {% if mod.description %}<br><small class="text-muted">{{ mod.description }}</small>{% endif %}
+          </td>
+          <td><code>{{ mod.slug }}</code></td>
+          <td>{{ mod.version }}</td>
+          <td>{{ mod.sort_order }}</td>
+          <td>
+            {% if mod.is_enabled %}
+            <span class="badge badge-success">Enabled</span>
+            {% else %}
+            <span class="badge badge-secondary">Disabled</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="/admin/modules/{{ mod.id }}/toggle/" style="display:inline">
+              {% csrf_token %}
+              {% if mod.is_enabled %}
+              <input type="hidden" name="enabled" value="0">
+              <button class="btn btn-ghost btn-xs">Disable</button>
+              {% else %}
+              <input type="hidden" name="enabled" value="1">
+              <button class="btn btn-ghost btn-xs">Enable</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty-state">No modules registered.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

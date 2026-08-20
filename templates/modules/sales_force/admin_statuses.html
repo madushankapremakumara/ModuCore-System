@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load moducore_tags %}
+{% block title %}Manage Statuses &mdash; Sales Force{% endblock %}
+
+{% block content %}
+<div class="sf-wrap">
+
+{% module_page_header "Sale Statuses" "Built-in statuses can have their name and colour edited but cannot be deleted" "sliders" "sales_force" create_url="sf_status_add" create_label="Add Status" extra_actions=sf_extra_actions %}
+
+<!-- Status table -->
+<div class="sf-card">
+  <div class="sf-card-header">
+    <h3>All Statuses <span style="font-weight:400;color:var(--c-muted);">({{ statuses.paginator.count }})</span></h3>
+  </div>
+  <table class="sf-table">
+    <thead>
+      <tr>
+        <th style="width:42px;">Order</th>
+        <th>Preview</th>
+        <th>Name</th>
+        <th>Colour</th>
+        <th>Type</th>
+        <th style="text-align:right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for st in statuses %}
+      <!-- Data row -->
+      <tr class="data-row" id="row-{{ st.id }}">
+        <td>
+          <div class="sf-order">
+            <form method="post" action="{% url 'sf_status_move' st.id  %}">
+        {% csrf_token %}
+              <input type="hidden" name="direction" value="up">
+              <button type="submit" {% if forloop.first and not statuses.has_previous %}disabled{% endif %} title="Move up">▲</button>
+            </form>
+            <form method="post" action="{% url 'sf_status_move' st.id  %}">
+        {% csrf_token %}
+              <input type="hidden" name="direction" value="down">
+              <button type="submit" {% if forloop.last and not statuses.has_next %}disabled{% endif %} title="Move down">▼</button>
+            </form>
+          </div>
+        </td>
+        <td>
+          <span class="sf-badge" style="background:{{ st.color }};">{{ st.name }}</span>
+        </td>
+        <td style="font-weight:600;color:var(--c-text);">{{ st.name }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span style="display:inline-block;width:22px;height:22px;border-radius:5px;background:{{ st.color }};border:1px solid rgba(255,255,255,.15);flex-shrink:0;"></span>
+            <span style="font-family:monospace;font-size:12px;color:var(--c-muted);">{{ st.color }}</span>
+          </div>
+        </td>
+        <td>
+          {% if st.is_system %}
+          <span class="sf-lock">
+            <i data-feather="lock" style="width:11px;height:11px;"></i> Built-in
+          </span>
+          {% else %}
+          <span style="font-size:11px;color:var(--c-green);font-weight:600;">Custom</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex;gap:6px;align-items:center;">
+            <button type="button" class="btn-sf btn-secondary btn-sm"
+                    onclick="sfEditOpen({{ st.id }})">
+              <i data-feather="edit-2" style="width:12px;height:12px;"></i> Edit
+            </button>
+            {% if not st.is_system %}
+            <form method="post" action="{% url 'sf_status_delete' st.id  %}"
+                  onsubmit="return confirm('Delete \'{{ st.name }}\'? This cannot be undone.');">
+        {% csrf_token %}
+              <button type="submit" class="btn-sf btn-danger btn-sm">
+                <i data-feather="trash-2" style="width:12px;height:12px;"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+
+      <!-- Inline edit row (hidden) -->
+      <tr class="edit-row" id="edit-{{ st.id }}" style="display:none;">
+        <td colspan="6">
+          <form method="post" action="{% url 'sf_status_edit' st.id  %}">
+        {% csrf_token %}
+            <div class="edit-grid">
+              <div>
+                <label>Status Name *</label>
+                <input type="text" name="name" id="en-{{ st.id }}"
+                       value="{{ st.name }}" required placeholder="Status name">
+              </div>
+              <div>
+                <label>Colour</label>
+                <input type="color" name="color" id="ec-{{ st.id }}" value="{{ st.color }}">
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="submit" class="btn-sf btn-success btn-sm">
+                  <i data-feather="check" style="width:13px;height:13px;"></i> Save
+                </button>
+                <button type="button" class="btn-sf btn-secondary btn-sm"
+                        onclick="sfEditClose({{ st.id }})">Cancel</button>
+              </div>
+            </div>
+            <!-- Live preview -->
+            <div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+              <span style="font-size:11px;color:var(--c-muted);text-transform:uppercase;letter-spacing:.5px;">Preview:</span>
+              <span class="sf-badge" id="eprev-{{ st.id }}" style="background:{{ st.color }};">{{ st.name }}</span>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "_pagination.html" with page_obj=statuses %}
+</div>
+
+<!-- Add new status -->
+<div class="sf-card">
+  <div class="sf-card-header">
+    <h3><i data-feather="plus-circle" style="width:14px;height:14px;vertical-align:middle;margin-right:6px;color:var(--c-green);"></i>Add Custom Status</h3>
+  </div>
+  <div style="padding:20px 24px;">
+    <form method="post" action="{% url 'sf_status_add'  %}">
+        {% csrf_token %}
+      <div class="add-grid">
+        <div>
+          <label>Status Name *</label>
+          <input type="text" name="name" id="new-name"
+                 placeholder="e.g. On Hold, Revision, Delivered…" required>
+        </div>
+        <div>
+          <label>Colour</label>
+          <input type="color" name="color" id="new-color" value="#6366f1">
+        </div>
+        <div>
+          <label style="visibility:hidden;">Add</label>
+          <button type="submit" class="btn-sf btn-primary" style="width:100%;justify-content:center;">
+            <i data-feather="plus" style="width:14px;height:14px;"></i> Add
+          </button>
+        </div>
+      </div>
+      <!-- Live preview for new status -->
+      <div style="margin-top:14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:11px;color:var(--c-muted);text-transform:uppercase;letter-spacing:.5px;">Preview:</span>
+        <span class="sf-badge" id="new-preview" style="background:#6366f1;">New Status</span>
+      </div>
+      <p style="font-size:12px;color:var(--c-muted);margin:10px 0 0;">
+        New statuses are appended after existing ones and appear immediately in all dropdowns and status tabs.
+      </p>
+    </form>
+  </div>
+</div>
+
+</div><!-- /sf-wrap -->
+
+<script>
+/* ── Edit row toggle ── */
+function sfEditOpen(id) {
+  document.querySelectorAll('.edit-row').forEach(r => r.style.display = 'none');
+  document.getElementById('edit-' + id).style.display = 'table-row';
+  document.getElementById('en-' + id).focus();
+  // Wire up live preview for this row
+  const nameIn  = document.getElementById('en-' + id);
+  const colorIn = document.getElementById('ec-' + id);
+  const prev    = document.getElementById('eprev-' + id);
+  const update  = () => {
+    prev.textContent       = nameIn.value  || 'Preview';
+    prev.style.background  = colorIn.value;
+  };
+  nameIn.addEventListener('input',  update);
+  colorIn.addEventListener('input', update);
+}
+function sfEditClose(id) {
+  document.getElementById('edit-' + id).style.display = 'none';
+}
+
+/* ── New status live preview ── */
+const newName  = document.getElementById('new-name');
+const newColor = document.getElementById('new-color');
+const newPrev  = document.getElementById('new-preview');
+if(newName && newColor && newPrev){
+  const upd = () => {
+    newPrev.textContent      = newName.value  || 'New Status';
+    newPrev.style.background = newColor.value;
+  };
+  newName.addEventListener('input',  upd);
+  newColor.addEventListener('input', upd);
+}
+
+if(typeof feather !== 'undefined') feather.replace();
+</script>
+{% endblock %}
