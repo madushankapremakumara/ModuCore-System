@@ -70,9 +70,9 @@ def index(request):
         "subtitle_text": "All agents' sales" if is_manager(user) else "Your sales",
         "sf_extra_actions": [
             {"url": "/m/sales_force/admin/statuses/", "label": "Statuses", "icon": "sliders"},
-            {"url": "/m/sales_force/customers/", "label": "Customers", "icon": "users"},
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Details", "icon": "bank"},
         ] if is_manager(user) else [
-            {"url": "/m/sales_force/customers/", "label": "Customers", "icon": "users"},
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Details", "icon": "bank"},
         ],
     })
 

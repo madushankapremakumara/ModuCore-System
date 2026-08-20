@@ -23,6 +23,7 @@ def admin_banks(request):
         "unread": sf_unread(request.user.id),
         "sf_extra_actions": [
             {"url": "/m/sales_force/admin/statuses/", "label": "Manage Statuses", "icon": "sliders"},
+            {"url": "/m/sales_force/customers/", "label": "Customers", "icon": "users"},
         ],
     })
 
