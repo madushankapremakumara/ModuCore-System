@@ -161,15 +161,19 @@ body {
 <!-- Invoice paper -->
 <div class="paper">
 
-  <!-- ══ CUSTOMIZE: Replace company details below ══ -->
+  <!-- ══ CUSTOMIZE: Company details from Invoice Settings ══ -->
   <div class="inv-header">
     <div class="company-block">
-      <h1>Your Company Name</h1>  {# ← CHANGE THIS #}
+      {% if invoice_settings.logo %}
+      <img src="{{ invoice_settings.logo.url }}" alt="{{ invoice_settings.company_name|default:'Company Logo' }}" style="max-height: 60px; max-width: 180px; margin-bottom: 8px;">
+      {% endif %}
+      <h1>{{ invoice_settings.company_name|default:"Your Company Name" }}</h1>
       <p>
-        123 Business Street, Colombo 03<br>  {# ← CHANGE THIS #}
-        Sri Lanka<br>
-        Tel: +94 11 234 5678<br>            {# ← CHANGE THIS #}
-        info@yourcompany.com                {# ← CHANGE THIS #}
+        {% if invoice_settings.address %}{{ invoice_settings.address|linebreaksbr }}<br>{% endif %}
+        {% if invoice_settings.contact_number %}Tel: {{ invoice_settings.contact_number }}<br>{% endif %}
+        {% if invoice_settings.email %}Email: {{ invoice_settings.email }}{% endif %}
+        {% if invoice_settings.whatsapp_number %}<br>WhatsApp: {{ invoice_settings.whatsapp_number }}{% endif %}
+        {% if invoice_settings.website_url %}<br>Web: {{ invoice_settings.website_url }}{% endif %}
       </p>
     </div>
     <div class="invoice-meta">
@@ -345,16 +349,16 @@ body {
   </div>
   {% endif %}
 
-  <!-- ══ Footer &mdash; CUSTOMIZE notes/terms below ══ -->
+  <!-- ══ Footer &mdash; Contact from Invoice Settings ══ -->
   <div class="inv-footer">
     <div class="note">
       {% if invoice.invoice_type == 'proforma' %}
-      This is a <strong>Proforma Invoice</strong>. Please pay the 50% deposit amount to confirm your order.
+      This is a <strong>Proforma Invoice</strong>. Please pay the {{ invoice.deposit_pct|default:50 }}% deposit amount to confirm your order.
       Full invoice will be issued upon payment.<br>
       {% else %}
       Thank you for your business. Payment is due within 30 days of invoice date.
       {% endif %}<br>
-      For queries, contact us at info@yourcompany.com.  {# ← CHANGE THIS #}
+      {% if invoice_settings.email %}For queries, contact us at {{ invoice_settings.email }}.{% endif %}
     </div>
     <div class="stamp">
       <div class="sl">Invoice Status</div>
