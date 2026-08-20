@@ -53,6 +53,15 @@
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <h3>{{ invoices.paginator.count }} invoice{{ invoices.paginator.count|pluralize }}</h3>
       
+      {% if is_manager %}
+      <a href="{% url 'sf_invoice_settings' %}" 
+         class="btn-sf bs" 
+         style="font-size:12px;"
+         title="Configure company details for invoices">
+        <i data-feather="settings" style="width:12px;height:12px;"></i> Invoice Settings
+      </a>
+      {% endif %}
+      
       {% if pending_count > 0 and is_manager %}
       <span style="font-size:12px;font-weight:700;color:var(--c-amber);">{{ pending_count }} awaiting approval</span>
       {% endif %}
