@@ -103,6 +103,13 @@ MESSAGE_TAGS = {
 STATIC_URL       = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+# Media files (uploads)
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "/media/"
+
+# Ensure media directory exists
+(BASE_DIR / "media").mkdir(exist_ok=True)
+
 PAGE_SIZE    = _cfg.get("PAGE_SIZE", 20)
 SYSTEM_ROLES = _cfg.get("SYSTEM_ROLES", ["super_admin", "admin"])
 
