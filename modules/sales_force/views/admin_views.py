@@ -21,6 +21,10 @@ def admin_banks(request):
     return render(request, "modules/sales_force/admin_banks.html", {
         "banks":  paginate(request, banks),
         "unread": sf_unread(request.user.id),
+        "sf_extra_actions": [
+            {"url": "/m/sales_force/admin/statuses/", "label": "Manage Statuses", "icon": "sliders"},
+            {"url": "/m/sales_force/customers/", "label": "Customers", "icon": "users"},
+        ],
     })
 
 
@@ -99,7 +103,12 @@ def bank_delete(request, bid):
 @require_permission("sales_force", "admin")
 def admin_statuses(request):
     statuses = SfStatus.objects.order_by("order_index")
-    return render(request, "modules/sales_force/admin_statuses.html", {"statuses": paginate(request, statuses)})
+    return render(request, "modules/sales_force/admin_statuses.html", {
+        "statuses": paginate(request, statuses),
+        "sf_extra_actions": [
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Accounts", "icon": "credit-card"},
+        ],
+    })
 
 
 @require_permission("sales_force", "admin")
@@ -194,3 +203,58 @@ def status_delete(request, sid):
             st.delete()
             messages.warning(request, "Status deleted.")
     return redirect("/m/sales_force/admin/statuses/")
+
+
+# ── Invoice Settings ──────────────────────────────────────────────────────────
+
+@require_permission("sales_force", "admin")
+def invoice_settings(request):
+    """View/edit invoice template company settings."""
+    from modules.sales_force.models import SfInvoiceSettings
+    
+    settings = SfInvoiceSettings.get_settings()
+    
+    if request.method == "POST":
+        settings.company_name    = request.POST.get("company_name", "").strip()
+        settings.address         = request.POST.get("address", "").strip()
+        settings.contact_number  = request.POST.get("contact_number", "").strip()
+        settings.email           = request.POST.get("email", "").strip()
+        settings.whatsapp_number = request.POST.get("whatsapp_number", "").strip()
+        settings.website_url     = request.POST.get("website_url", "").strip()
+        
+        # Handle logo upload
+        logo_file = request.FILES.get("logo")
+        clear_logo = request.POST.get("clear_logo")
+        
+        if clear_logo:
+            settings.logo.delete(save=False)
+            settings.logo = None
+        elif logo_file:
+            settings.logo = logo_file
+        
+        settings.save(update_fields=[
+            "company_name", "address", "contact_number", "email",
+            "whatsapp_number", "website_url", "logo", "updated_at"
+        ])
+        
+        # Log the action for audit trail
+        log_action(
+            request.user.id,
+            request.user.username,
+            "sales_force.invoice_settings_updated",
+            target="invoice_settings",
+            detail=f"Updated invoice settings (company: {settings.company_name or 'N/A'})",
+            ip=request.META.get("REMOTE_ADDR"),
+        )
+        
+        messages.success(request, "Invoice settings saved successfully.")
+        return redirect("/m/sales_force/invoice-settings/")
+    
+    return render(request, "modules/sales_force/invoice_settings.html", {
+        "settings": settings,
+        "unread": sf_unread(request.user.id),
+        "sf_extra_actions": [
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Accounts", "icon": "credit-card"},
+            {"url": "/m/sales_force/admin/statuses/", "label": "Manage Statuses", "icon": "sliders"},
+        ],
+    })

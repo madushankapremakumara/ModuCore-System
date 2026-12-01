@@ -206,24 +206,57 @@ textarea.form-control { resize: vertical; }
 .inv-card-header.item-form-header h3{margin:0!important;text-align:left!important;font-weight:800!important}
 .inv-header-item-name{margin-left:auto;max-width:55%;font-size:14px;font-weight:800;color:var(--pd-blue);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.inv-header-item-name{max-width:48%;font-size:12px;white-space:normal}}
+
+
+
+/* ===== Standalone Item form header: ACTION LEFT / ITEM NAME RIGHT ===== */
+.inv-card-header.item-form-header{
+  display:flex !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:18px !important;
+}
+.inv-card-header.item-form-header h3{
+  order:1 !important;
+  margin:0 !important;
+  color:#ffffff !important;
+  font-size:16px !important;
+  font-weight:900 !important;
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+.inv-card-header.item-form-header .inv-header-item-name{
+  order:2 !important;
+  margin:0 0 0 auto !important;
+  max-width:62% !important;
+  color:#ffffff !important;
+  font-size:16px !important;
+  line-height:1.2 !important;
+  font-weight:900 !important;
+  text-align:right !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+@media(max-width:560px){
+  .inv-card-header.item-form-header h3{font-size:14px !important;}
+  .inv-card-header.item-form-header .inv-header-item-name{
+    max-width:58% !important;
+    font-size:14px !important;
+  }
+}
+
 </style>
 
 <div class="inv-wrap">
   <div class="inv-nav">
-    <a href="{% url 'inv_index' %}">
-      <i data-feather="package" style="width:13px;height:13px;"></i> Summary
-    </a>
     <a href="{% url 'inv_items' %}" class="active">
       <i data-feather="package" style="width:13px;height:13px;"></i> Items
     </a>
     <a href="{% url 'inv_categories' %}">
       <i data-feather="tag" style="width:13px;height:13px;"></i> Categories
-    </a>
-    <a href="{% url 'inv_transactions' %}">
+    </a>    <a href="{% url 'inv_transactions' %}">
       <i data-feather="activity" style="width:13px;height:13px;"></i> Logs
-    </a>
-    <a href="{% url 'inv_checkouts' %}">
-      <i data-feather="log-out" style="width:13px;height:13px;"></i> Checkouts
     </a>
     <a href="{% url 'inv_location_history' %}">
       <i data-feather="map-pin" style="width:13px;height:13px;"></i> Location History
@@ -322,8 +355,14 @@ textarea.form-control { resize: vertical; }
 
           <div class="form-group">
             <label class="form-label">Location / Room</label>
-            <input type="text" name="location" class="form-control"
-                   value="{{ item.location|default:'' }}" placeholder="e.g. Floor 2, Store Room">
+            <select name="location" class="form-control">
+              <option value="">Select location / room</option>
+              {% for loc in locations %}
+              <option value="{{ loc.name }}" {% if item.location == loc.name %}selected{% endif %}>{{ loc.name }}</option>
+              {% endfor %}
+              {% if item.location and not locations %}<option value="{{ item.location }}" selected>{{ item.location }}</option>{% endif %}
+            </select>
+            <small class="text-muted">Create new locations from the Items page.</small>
           </div>
 
           <div class="form-group">
@@ -353,7 +392,7 @@ textarea.form-control { resize: vertical; }
           <div class="form-group">
             <label class="form-label">Purchase Price</label>
             <input type="number" name="purchase_price" class="form-control" step="0.01" min="0"
-                   value="{% if item.purchase_price != None %}{{ item.purchase_price|floatformat:2 }}{% endif %}" placeholder="0.00">
+                   value="{{ item.purchase_price|default:'' }}" placeholder="0.00">
           </div>
 
           <div class="inv-full form-group">

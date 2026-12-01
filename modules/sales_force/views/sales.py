@@ -67,6 +67,13 @@ def index(request):
         "currency":      CURRENCY,
         "stats":         stats,
         "unread":        sf_unread(user.id),
+        "subtitle_text": "All agents' sales" if is_manager(user) else "Your sales",
+        "sf_extra_actions": [
+            {"url": "/m/sales_force/admin/statuses/", "label": "Statuses", "icon": "sliders"},
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Details", "icon": "bank"},
+        ] if is_manager(user) else [
+            {"url": "/m/sales_force/admin/banks/", "label": "Bank Details", "icon": "bank"},
+        ],
     })
 
 
@@ -100,6 +107,7 @@ def finished_sales(request):
         "is_manager": is_manager(user),
         "currency":   CURRENCY,
         "unread":     sf_unread(user.id),
+        "subtitle_text": "Completed orders",
     })
 
 

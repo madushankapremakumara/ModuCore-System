@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load sf_tags %}
+{% load moducore_tags sf_tags %}
 {% block title %}Invoices &mdash; Sales Force{% endblock %}
 {% block content %}
 <style>
@@ -32,21 +32,35 @@
 .modal-box textarea{width:100%;padding:9px 12px;border:1px solid var(--c-border);border-radius:7px;font-size:13px;resize:vertical;min-height:80px;box-sizing:border-box;color:var(--c-text);}
 .modal-box textarea:focus{outline:none;border-color:var(--c-red);}
 .modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+/* Page header gradient override */
+.inv-page-header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)!important;}
+.inv-page-header h2{color:#ffffff!important;}
+.inv-page-header h2 i,.inv-page-header h2 svg,.inv-page-header h2 [data-feather]{color:#ffffff!important;stroke:#ffffff!important;}
+.inv-page-header p{color:rgba(255,255,255,0.85)!important;}
+.inv-page-header .inv-header-acts .btn-pd{color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-secondary{background:rgba(255,255,255,0.2)!important;border:1px solid rgba(255,255,255,0.3)!important;color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover{background:rgba(255,255,255,0.3)!important;}
+.inv-page-header .inv-header-acts .btn-pd-primary{background:rgba(255,255,255,0.25)!important;border:1px solid rgba(255,255,255,0.4)!important;color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-primary:hover{background:rgba(255,255,255,0.35)!important;}
 </style>
 
 <div class="sf-wrap">
 {% include "modules/sales_force/_module_nav.html" with active_tab="invoices" %}
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-  <div>
-    <h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Invoices</h2>
-    <p style="margin:0;font-size:13px;color:var(--c-muted);">{% if is_manager %}All invoice requests{% else %}Your invoice requests{% endif %}</p>
-  </div>
-</div>
+{% module_page_header "Invoices" "Manage and track invoices" "file-text" "sales_force" %}
 
 <div class="sf-card">
   <div class="sf-card-hd" style="flex-direction:column;align-items:stretch;gap:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <h3>{{ invoices.paginator.count }} invoice{{ invoices.paginator.count|pluralize }}</h3>
+      
+      {% if is_manager %}
+      <a href="{% url 'sf_invoice_settings' %}" 
+         class="btn-sf bs" 
+         style="font-size:12px;"
+         title="Configure company details for invoices">
+        <i data-feather="settings" style="width:12px;height:12px;"></i> Invoice Settings
+      </a>
+      {% endif %}
       
       {% if pending_count > 0 and is_manager %}
       <span style="font-size:12px;font-weight:700;color:var(--c-amber);">{{ pending_count }} awaiting approval</span>

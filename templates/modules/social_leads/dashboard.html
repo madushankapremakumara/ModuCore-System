@@ -1,17 +1,9 @@
 {% extends "base.html" %}
-{% load sl_tags %}
+{% load moducore_tags sl_tags %}
 {% block title %}Leads Dashboard{% endblock %}
-{% block page_title %}Leads Dashboard{% endblock %}
-
-{% block topbar_actions %}
-<div style="display:flex;gap:8px;">
-  <a href="{% url 'sl_index' %}" class="btn btn-ghost">
-    <i data-feather="list"></i> All Leads
-  </a>
-</div>
-{% endblock %}
 
 {% block content %}
+{% module_page_header "Leads Dashboard" "Analytics and insights for social media leads" "bar-chart-2" "social_leads" list_url="sl_index" list_label="All Leads" %}
 
 {# ── KPI Cards ────────────────────────────────────────────────────────── #}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:20px;">

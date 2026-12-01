@@ -1,36 +1,20 @@
 {% extends "base.html" %}
-{% load sl_tags %}
+{% load moducore_tags sl_tags %}
 {% block title %}Social Leads{% endblock %}
-{% block page_title %}
-  {% if is_admin %}All Leads{% else %}My Leads{% endif %}
-{% endblock %}
-
-{% block topbar_actions %}
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    {% if is_admin %}
-      <a href="{% url 'sl_dashboard' %}" class="btn btn-ghost">
-        <i data-feather="bar-chart-2"></i> Dashboard
-      </a>
-    {% endif %}
-    <a href="{% url 'sl_my_stats' %}" class="btn btn-ghost">
-      <i data-feather="trending-up"></i> My Stats
-    </a>
-    {% if permissions.social_leads and 'create' in permissions.social_leads %}
-    <button onclick="document.getElementById('create-modal').style.display='flex'" class="btn btn-primary">
-      <i data-feather="plus"></i> New Lead
-    </button>
-    {% endif %}
-  </div>
-{% endblock %}
 
 {% block content %}
+{% if is_admin %}
+  {% module_page_header "All Leads" "Manage and track all social media leads" "users" "social_leads" create_url="sl_index" create_label="New Lead" %}
+{% else %}
+  {% module_page_header "My Leads" "Your assigned social media leads" "user" "social_leads" create_url="sl_index" create_label="New Lead" %}
+{% endif %}
 
 {# ── Follow-up Alert Banner ─────────────────────────────────────────────── #}
 {% if follow_ups %}
-<div class="alert alert-warning" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-  <i data-feather="bell" style="flex-shrink:0;color:#d97706"></i>
+<div class="alert" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;background:#ffffff;">
+  <i data-feather="bell" style="flex-shrink:0;color:#ed0924"></i>
   <div>
-    <strong>{{ follow_ups|length }} lead(s) due for follow-up today or overdue.</strong>
+    <strong style="color:#d9572b;">{{ follow_ups|length }} lead(s) due for follow-up today or overdue.</strong>
     {% for f in follow_ups|slice:":3" %}
       <a href="{% url 'sl_detail' f.id %}" style="margin-left:8px;">
         #{{ f.id }} {{ f.mobile }}

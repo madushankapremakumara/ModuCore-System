@@ -1,27 +1,10 @@
 {% extends "base.html" %}
-{% load sl_tags %}
+{% load moducore_tags sl_tags %}
 {% block title %}Lead #{{ lead.id }} — {{ lead.mobile }}{% endblock %}
-{% block page_title %}Lead #{{ lead.id }}{% endblock %}
-
-{% block topbar_actions %}
-<div style="display:flex;gap:8px;">
-  <a href="{% url 'sl_index' %}" class="btn btn-ghost">
-    <i data-feather="arrow-left"></i> Back
-  </a>
-  {% if permissions.social_leads and 'edit' in permissions.social_leads %}
-  <button onclick="document.getElementById('edit-modal').style.display='flex'" class="btn btn-primary">
-    <i data-feather="edit-2"></i> Edit
-  </button>
-  {% endif %}
-  {% if permissions.social_leads and 'delete' in permissions.social_leads %}
-  <button onclick="document.getElementById('delete-modal').style.display='flex'" class="btn btn-danger">
-    <i data-feather="trash-2"></i>
-  </button>
-  {% endif %}
-</div>
-{% endblock %}
 
 {% block content %}
+{% module_page_header "Lead #"|add:lead.id|stringformat:"s"|add:" — "|add:lead.mobile "View and manage lead details" "user" "social_leads" list_url="sl_index" list_label="Back" %}
+
 <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;">
 
   {# ── Left: Lead Info ─────────────────────────────────────────────────── #}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load sf_tags %}
+{% load moducore_tags sf_tags %}
 {% block title %}Finished Sales &mdash; Sales Force{% endblock %}
 {% block content %}
 <style>
@@ -32,13 +32,20 @@
 .sf-empty{text-align:center;padding:52px;background:var(--c-card);border:1px solid var(--c-border);border-radius:12px;}
 .sf-empty h3{margin:14px 0 6px;font-size:16px;font-weight:700;color:var(--c-text);}
 .sf-empty p{margin:0;font-size:13px;color:var(--c-muted);}
+/* Page header gradient override */
+.inv-page-header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)!important;}
+.inv-page-header h2{color:#ffffff!important;}
+.inv-page-header h2 i,.inv-page-header h2 svg,.inv-page-header h2 [data-feather]{color:#ffffff!important;stroke:#ffffff!important;}
+.inv-page-header p{color:rgba(255,255,255,0.85)!important;}
+.inv-page-header .inv-header-acts .btn-pd{color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-secondary{background:rgba(255,255,255,0.2)!important;border:1px solid rgba(255,255,255,0.3)!important;color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-secondary:hover{background:rgba(255,255,255,0.3)!important;}
+.inv-page-header .inv-header-acts .btn-pd-primary{background:rgba(255,255,255,0.25)!important;border:1px solid rgba(255,255,255,0.4)!important;color:#ffffff!important;}
+.inv-page-header .inv-header-acts .btn-pd-primary:hover{background:rgba(255,255,255,0.35)!important;}
 </style>
 <div class="sf-wrap">
 {% include "modules/sales_force/_module_nav.html" with active_tab="finished" %}
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-  <div><h2 style="margin:0 0 3px;font-size:20px;font-weight:700;">Finished Sales</h2>
-  <p style="margin:0;font-size:13px;color:var(--c-muted);">Completed orders</p></div>
-</div>
+{% module_page_header "Finished Sales" "Completed orders" "check-circle" "sales_force" %}
 <div class="sf-card">
   <div class="sf-card-hd">
     <h3>{{ sales.paginator.count }} sale{{ sales.paginator.count|pluralize }}</h3>

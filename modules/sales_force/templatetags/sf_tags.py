@@ -1,6 +1,10 @@
 """
 modules/sales_force/templatetags/sf_tags.py
-Template tags for the Sales Force module.
+Formatting filters for the Sales Force module.
+
+NOTE: page headers are rendered via the shared {% module_page_header %} tag in
+core.templatetags.moducore_tags — this library holds only the module's
+number/quantity formatting helpers.
 """
 from django import template
 

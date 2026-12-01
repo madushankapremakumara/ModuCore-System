@@ -1,0 +1,132 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyo
+*.pyd
+*.egg
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.env_venv/
+
+# Django runtime artifacts
+*.log
+*.pot
+*.pyc
+*.sqlite3
+*.db
+*.db-journal
+db/*
+!db/.gitkeep
+media/*
+!media/.gitkeep
+staticfiles/
+static/production_images/*
+static/inter_com_attachments/*
+static/admin/
+static/rest_framework/
+invoice_logos/*
+!invoice_logos/.gitkeep
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+local_settings.py
+settings_local.py
+
+# Test, coverage, and tooling caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+pip-wheel-metadata/
+.tox/
+.nox/
+*.cover
+.hypothesis/
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.vscode-oss/
+.project
+.pydevproject
+.settings/
+*.sublime-workspace
+*.sublime-project
+.spyproject
+.ropeproject
+.venv_*
+.DS_Store
+Thumbs.db
+.claude
+.ssh
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.orig
+*.rej
+*.swp~
+*~
+.~*
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Node.js (if used for frontend)
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Celery beat schedule
+celerybeat-schedule
+
+# Documentation builds
+docs/_build/
+docs/.doctrees/
+
+# IPython/Jupyter
+.ipynb_checkpoints
+*.ipynb
+
+# Misc
+.cache/
+.dmypy.json
+dmypy.json
+*.pid
+*.seed
+*.sage.py
+instance/
